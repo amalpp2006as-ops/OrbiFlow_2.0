@@ -1,0 +1,118 @@
+<style>
+    .of-nav-group {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #64748B;
+        padding: 14px 14px 6px;
+        margin-top: 4px;
+        user-select: none;
+    }
+
+    .of-nav-group:first-of-type {
+        margin-top: 0;
+        padding-top: 4px;
+    }
+
+    .of-nav-group {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #64748B;
+        padding: 10px 14px 4px;
+        margin: 0;
+        line-height: 1.2;
+        user-select: none;
+    }
+
+    .of-nav-group:first-of-type {
+        padding-top: 2px;
+    }
+
+    .of-nav-wrap a {
+        display: flex;
+        align-items: center;
+        padding: 8px 14px !important;
+        margin: 2px 0 !important;
+        font-size: 13.5px;
+        line-height: 1.3;
+        border-radius: 8px;
+    }
+
+    .of-nav-wrap hr {
+        margin: 10px 0;
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .of-nav-wrap .owner-logout {
+        padding: 8px 14px !important;
+        margin-top: 2px;
+        font-size: 13.5px;
+    }
+</style>
+
+{% with url_name=request.resolver_match.url_name %}
+
+<div class="of-nav-group">Overview</div>
+<a href="{% url 'owner-dashboard' %}" class="{% if url_name == 'owner-dashboard' %}active{% endif %}">
+    <i class="fa fa-th-large me-2"></i>Dashboard
+</a>
+<a href="{% url 'owner-reports' %}" class="{% if url_name == 'owner-reports' %}active{% endif %}">
+    <i class="fa fa-bar-chart me-2"></i>Reports
+</a>
+
+<div class="of-nav-group">Organization</div>
+<a href="{% url 'departments-list' %}" class="{% if url_name == 'departments-list' or url_name == 'add-department' or url_name == 'edit-department' %}active{% endif %}">
+    <i class="fa fa-sitemap me-2"></i>Departments
+</a>
+<a href="{% url 'managers-list' %}" class="{% if url_name == 'managers-list' or url_name == 'add-manager' %}active{% endif %}">
+    <i class="fa fa-id-badge me-2"></i>Managers
+</a>
+<a href="{% url 'employees-list' %}" class="{% if url_name == 'employees-list' or url_name == 'add-employee' %}active{% endif %}">
+    <i class="fa fa-users me-2"></i>Employees
+</a>
+<a href="{% url 'owner-careers' %}" class="{% if url_name == 'owner-careers' %}active{% endif %}">
+    <i class="fa fa-briefcase me-2"></i>Careers
+</a>
+
+<div class="of-nav-group">Operations</div>
+<a href="{% url 'projects:owner-projects-hub' %}" class="{% if url_name == 'owner-projects-hub' or url_name == 'review-project-request' %}active{% endif %}">
+    <i class="fa fa-briefcase me-2"></i>Projects
+</a>
+<a href="{% url 'projects:owner-tasks-board' %}" class="{% if url_name == 'owner-tasks-board' %}active{% endif %}">
+    <i class="fa fa-check-square-o me-2"></i>Tasks
+</a>
+<a href="{% url 'customers-list' %}" class="{% if url_name == 'customers-list' %}active{% endif %}">
+    <i class="fa fa-address-book-o me-2"></i>Customers
+</a>
+<a href="{% url 'chat-dashboard' %}" class="nav-link">
+    <span>Communication</span>
+</a>
+
+<div class="of-nav-group">System</div>
+<a href="{% url 'owner-ai-assistant' %}" class="{% if url_name == 'owner-ai-assistant' %}active{% endif %}">
+    <i class="fa fa-robot me-2"></i>AI Assistant
+</a>
+<a href="{% url 'owner-settings' %}" class="{% if url_name == 'owner-settings' %}active{% endif %}">
+        <i class="fa fa-cog me-2"></i>Settings
+    </a>
+
+<hr>
+
+<a href="{% url 'profile-page' %}" class="{% if url_name == 'profile-page' %}active{% endif %}">
+    <i class="fa fa-user-circle me-2"></i>My Profile
+</a>
+<a href="{% url 'home' %}">
+    <i class="fa fa-globe me-2"></i>Visit Website
+</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="owner-logout">
+        <i class="fa fa-sign-out me-2"></i>Logout
+    </button>
+</form>
+
+{% endwith %}

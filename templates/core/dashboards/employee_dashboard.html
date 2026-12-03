@@ -1,0 +1,399 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Dashboard | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Dashboard{% endblock %}
+
+{% block dashboard_nav %}
+
+<style>
+.employee-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #e18a8a;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+.employee-logout:hover {
+    background: rgba(190,90,90,.10);
+    border-color: rgba(190,90,90,.18);
+}
+</style>
+
+<a href="{% url 'employee-dashboard' %}" class="active">Dashboard</a>
+<a href="{% url 'projects:employee-projects' %}">Projects</a>
+<a href="{% url 'projects:employee-tasks' %}">Tasks</a>
+<a href="{% url 'projects:employee-rework-requests' %}">Rework Requests</a>
+<a href="{% url 'projects:employee-deadlines' %}">Deadlines</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'profile-page' %}">Profile</a>
+
+<hr>
+
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="employee-logout">Logout</button>
+</form>
+
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+.emp-dashboard {
+    color: #e7edf7;
+}
+
+.emp-welcome {
+    margin-bottom: 25px;
+}
+
+.emp-welcome h3 {
+    color: #e7edf7;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.emp-welcome p,
+.emp-muted {
+    color: #9eacc1;
+}
+
+.emp-card {
+    height: 100%;
+    padding: 22px;
+    border-radius: 15px;
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.20);
+}
+
+.emp-stat-label {
+    color: #a6b5cc;
+    font-size: 13px;
+}
+
+.emp-stat-number {
+    display: block;
+    margin-top: 12px;
+    color: #8bb8ff;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.emp-section-title {
+    color: #9bc2ff;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.emp-table {
+    width: 100%;
+    color: #dce6f5;
+    margin-bottom: 0;
+    --bs-table-bg: transparent;
+    --bs-table-color: #dce6f5;
+    --bs-table-border-color: rgba(130,160,200,.15);
+}
+
+.emp-table th {
+    color: #8bb8ff;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.emp-table td {
+    color: #dce6f5;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.emp-table td,
+.emp-table th {
+    background: transparent;
+}
+
+.emp-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(110,160,230,.12);
+    color: #a9c7ff;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.emp-priority {
+    color: #c6d5f2;
+    font-size: 12px;
+}
+
+.emp-empty {
+    padding: 25px;
+    text-align: center;
+    color: #9eacc1;
+}
+
+.emp-project {
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(130,160,200,.13);
+}
+
+.emp-project:last-child {
+    border-bottom: none;
+}
+
+.emp-project h6 {
+    color: #e7edf7;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.emp-project p {
+    color: #9eacc1;
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.emp-deadline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(130,160,200,.13);
+}
+
+.emp-deadline:last-child {
+    border-bottom: none;
+}
+
+.emp-deadline strong {
+    color: #e7edf7;
+    font-size: 13px;
+}
+
+.emp-deadline small {
+    color: #9eacc1;
+}
+
+@media(max-width:576px) {
+    .emp-card {
+        padding: 17px;
+        border-radius: 12px;
+    }
+
+    .emp-welcome h3 {
+        font-size: 21px;
+    }
+
+    .emp-stat-number {
+        font-size: 25px;
+    }
+
+    .emp-table {
+        min-width: 550px;
+    }
+}
+</style>
+
+
+<div class="emp-dashboard">
+
+    <!-- WELCOME -->
+
+    <div class="emp-welcome">
+        <h3>
+            Welcome, {{ request.user.first_name|default:request.user.username }}!
+        </h3>
+
+        <p>
+            Here's an overview of your work and activities.
+        </p>
+
+        {% if department %}
+            <span class="emp-muted">
+                {{ department.name }}
+                {% if request.user.designation %}
+                    &nbsp; | &nbsp; {{ request.user.designation }}
+                {% endif %}
+            </span>
+        {% endif %}
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="row g-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="emp-card">
+                <span class="emp-stat-label">Assigned Tasks</span>
+                <strong class="emp-stat-number">{{ total_tasks }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="emp-card">
+                <span class="emp-stat-label">Completed Tasks</span>
+                <strong class="emp-stat-number">{{ completed_tasks }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="emp-card">
+                <span class="emp-stat-label">In Progress</span>
+                <strong class="emp-stat-number">{{ in_progress_tasks }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="emp-card">
+                <span class="emp-stat-label">Pending Tasks</span>
+                <strong class="emp-stat-number">{{ pending_tasks }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- RECENT TASKS -->
+
+    <div class="emp-card mt-4">
+
+        <h5 class="emp-section-title">Recent Tasks</h5>
+
+        {% if recent_tasks %}
+
+        <div class="table-responsive">
+            <table class="table emp-table">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Project</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Deadline</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for task in recent_tasks %}
+                    <tr>
+                        <td>{{ task.title }}</td>
+                        <td>{{ task.project.title }}</td>
+                        <td class="emp-priority">{{ task.get_priority_display }}</td>
+                        <td>
+                            <span class="emp-status">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ task.due_date|date:"d M Y"|default:"Not set" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="emp-empty">
+            No tasks have been assigned to you yet.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PROJECTS AND DEADLINES -->
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-lg-6">
+
+            <div class="emp-card">
+
+                <h5 class="emp-section-title">Assigned Projects</h5>
+
+                {% if employee_projects %}
+
+                    {% for project in employee_projects %}
+                    <div class="emp-project">
+                        <h6>{{ project.title }}</h6>
+
+                        <p>
+                            {{ project.get_status_display }}
+                            &nbsp; | &nbsp;
+                            {{ project.get_priority_display }}
+                        </p>
+                    </div>
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="emp-empty">
+                        No projects assigned yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-6">
+
+            <div class="emp-card">
+
+                <h5 class="emp-section-title">Upcoming Deadlines</h5>
+
+                {% if upcoming_tasks %}
+
+                    {% for task in upcoming_tasks %}
+                    <div class="emp-deadline">
+
+                        <div>
+                            <strong>{{ task.title }}</strong>
+                            <br>
+                            <small>{{ task.project.title }}</small>
+                        </div>
+
+                        <span class="emp-status">
+                            {{ task.due_date|date:"d M Y" }}
+                        </span>
+
+                    </div>
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="emp-empty">
+                        No upcoming deadlines.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

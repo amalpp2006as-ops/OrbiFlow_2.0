@@ -1,0 +1,757 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zxx">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Staging Template">
+    <meta name="keywords" content="Staging, unica, creative, html">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Staging | Template</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aldrich&display=swap" rel="stylesheet">
+
+    <!-- Css Styles -->
+    <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/elegant-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/slicknav.min.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/slick.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+
+<body>
+    <!-- Page Preloder -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Offcanvas Menu Begin -->
+    <div class="offcanvas-menu-overlay"></div>
+    <div class="offcanvas-menu-wrapper">
+        <div class="offcanvas__logo">
+            <img src="{% static 'core/images/logo.png' %}" alt="OrbiFlow">
+        </div>
+        <div id="mobile-menu-wrap"></div>
+        <div class="offcanvas__widget">
+            <span>Call us for any questions</span>
+            <h4>+01 123 456 789</h4>
+        </div>
+    </div>
+    <!-- Offcanvas Menu End -->
+
+    <!-- Header Section Begin -->
+    <section class="hero">
+        <header class="orbiflow-header">
+
+            <div class="orbiflow-navbar">
+
+                <!-- LOGO -->
+
+                <a href="#" class="orbiflow-logo">OrbiFlow</a>
+
+                <!-- MOBILE MENU BUTTON -->
+
+                <input type="checkbox" id="menu-toggle">
+
+                <label for="menu-toggle" class="menu-icon">
+                    ☰
+                </label>
+
+                <!-- NAVIGATION -->
+
+                <nav class="orbiflow-nav">
+
+                    <!-- MAIN MENU -->
+
+                    <ul>
+
+                        <li class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                            <a href="{% url 'home' %}">Home</a>
+                        </li>
+
+                        <li class="has-dropdown {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                            <a href="{% url 'about' %}">About Us <span>⌄</span></a>
+                        </li>
+
+                        <li
+                            class="has-dropdown {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+                            <a href="{% url 'services' %}">Services <span>⌄</span></a>
+                        </li>
+
+                        <li
+                            class="has-dropdown {% if request.resolver_match.url_name == 'industries' %}active{% endif %}">
+                            <a href="{% url 'industries' %}">Industries <span>⌄</span></a>
+                        </li>
+
+                        <li
+                            class="has-dropdown {% if request.resolver_match.url_name == 'projects' %}active{% endif %}">
+                            <a href="{% url 'projects' %}">Portfolio <span>⌄</span></a>
+                        </li>
+
+                        <li class="has-dropdown {% if request.resolver_match.url_name == 'careers' %}active{% endif %}">
+                            <a href="{% url 'careers' %}">Careers <span>⌄</span></a>
+                        </li>
+
+                        <li class="has-dropdown {% if request.resolver_match.url_name == 'blog' %}active{% endif %}">
+                            <a href="{% url 'blog' %}">Blog <span>⌄</span></a>
+                        </li>
+
+                        <li class="has-dropdown {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
+                            <a href="{% url 'contact' %}">Contact Us <span>⌄</span></a>
+                        </li>
+
+                    </ul>
+
+                    <!-- LOGIN AND REGISTER -->
+
+                    <ul class="auth-nav">
+
+                        <li>
+                            <a href="{% url 'login-page' %}">Login</a>
+                        </li>
+
+                        <li>
+                            <a href="{% url 'register-page' %}" class="register-btn">Register</a>
+                        </li>
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        </header>
+    </section>
+    <!-- Header Section End -->
+
+    <!-- Hero Section Begin -->
+    <section class="hero">
+        <div class="hero__slider owl-carousel">
+            <div class="hero__items set-bg" data-setbg="{% static 'core/images/hero/hero-1.jpg' %}">
+                <div class="hero__text">
+                    <h2>Building Digital Solutions That Move Your Business Forward.</h2>
+                    <a href="{% url 'services' %}" class="primary-btn">Explore Our Services</a>
+                    <a href="#" class="more_btn">View Our Work</a>
+                    <div class="hero__social">
+                        <a href="#"><i class="fa fa-facebook"></i></a>
+                        <a href="#"><i class="fa fa-twitter"></i></a>
+                        <a href="#"><i class="fa fa-instagram"></i></a>
+                        <a href="#"><i class="fa fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="hero__items set-bg" data-setbg="{% static 'core/images/hero/hero-1.jpg' %}">
+                <div class="hero__text">
+                    <h2>Turning Ideas Into Powerful Digital Experiences.</h2>
+                    <a href="#" class="primary-btn">Start a Project</a>
+                    <a href="#" class="more_btn">Discover More</a>
+                    <div class="hero__social">
+                        <a href="#"><i class="fa fa-facebook"></i></a>
+                        <a href="#"><i class="fa fa-twitter"></i></a>
+                        <a href="#"><i class="fa fa-instagram"></i></a>
+                        <a href="#"><i class="fa fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num" id="snh-1"></div>
+        <div class="slider__progress"><span></span></div>
+    </section>
+    <!-- Hero Section End -->
+
+    <!-- About Section Begin -->
+    <section class="about spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="about__text">
+                        <div class="section-title">
+                            <span>WHO WE ARE</span>
+                            <h2>Your Technology Partner for Digital Growth</h2>
+                        </div>
+                        <div class="about__para__text">
+                            <p>OrbiFlow is a digital solutions platform focused on helping businesses establish, improve
+                                and grow their online presence. We bring together technology, creativity and practical
+                                thinking to build solutions that address real business needs.</p>
+
+                            <p>From responsive websites and web applications to custom software and digital experiences,
+                                our focus is on creating solutions that are functional, user-friendly and built with
+                                future growth in mind.</p>
+                        </div>
+                        <a href="#" class="primary-btn normal-btn">About OrbiFlow</a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="about__pic">
+                        <div class="about__pic__inner">
+                            <img src="{% static 'core/images/about-pic.jpg' %}" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- About Section End -->
+
+    <!-- Project Section Begin -->
+    <section class="project">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <div class="section-title">
+                        <span>OUR PORTFOLIO</span>
+                        <h2>Explore What We Create</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="project__slider owl-carousel">
+                    <div class="col-lg-3">
+                        <div class="project__slider__item set-bg"
+                            data-setbg="{% static 'core/images/project/project-1.jpg' %}">
+                            <div class="project__slider__item__hover">
+                                <span>Web Development</span>
+                                <h5> Business Website</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="project__slider__item set-bg"
+                            data-setbg="{% static 'core/images/project/project-2.jpg' %}">
+                            <div class="project__slider__item__hover">
+                                <span>Web Applications</span>
+                                <h5>Custom Management System</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="project__slider__item set-bg"
+                            data-setbg="{% static 'core/images/project/project-3.jpg' %}">
+                            <div class="project__slider__item__hover">
+                                <span>UI/UX Design</span>
+                                <h5>Digital Product Interface</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="project__slider__item set-bg"
+                            data-setbg="{% static 'core/images/project/project-4.jpg' %}">
+                            <div class="project__slider__item__hover">
+                                <span>E-commerce</span>
+                                <h5>Online Shopping Platform</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="project__slider__item set-bg"
+                            data-setbg="{% static 'core/images/project/project-3.jpg' %}">
+                            <div class="project__slider__item__hover">
+                                <span>Software Development</span>
+                                <h5>Custom Business Software</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Project Section End -->
+
+    <!-- Services Section Begin -->
+    <section class="services spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="section-title">
+                        <span>OUR EXPERTISE</span>
+                        <h2>Digital Services Built Around Your Needs</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="services__item">
+                        <img src="{% static 'core/images/services/services-1.png' %}" alt="">
+                        <h4>Web Development</h4>
+                        <p>We create responsive, modern and user-friendly websites that help businesses build a strong
+                            online presence and connect with their customers.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="services__item">
+                        <img src="{% static 'core/images/services/services-2.png' %}" alt="">
+                        <h4>Custom Software Development</h4>
+                        <p>We develop tailored software solutions designed to simplify business operations, improve
+                            productivity and support your business requirements.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="services__item">
+                        <img src="{% static 'core/images/services/services-3.png' %}" alt="">
+                        <h4>UI/UX Design</h4>
+                        <p>We design intuitive digital experiences with a focus on usability, accessibility and clean
+                            interfaces that make technology easier to use.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="services__item">
+                        <img src="{% static 'core/images/services/services-4.png' %}" alt="">
+                        <h4>Digital Solutions</h4>
+                        <p>From e-commerce platforms to business applications and digital integrations, we help turn
+                            ideas into practical technology solutions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="counter__content">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 col-sm-6">
+                        <div class="counter__item">
+                            <div class="counter__item__number">
+                                <h2 class="count">110</h2>
+                            </div>
+                            <div class="counter__item__text">
+                                <h5>Plan<br /> the Solution</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-sm-6">
+                        <div class="counter__item">
+                            <div class="counter__item__number">
+                                <h2 class="count">106</h2>
+                            </div>
+                            <div class="counter__item__text">
+                                <h5>Happy<br /> Clients</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-sm-6">
+                        <div class="counter__item">
+                            <div class="counter__item__number">
+                                <h2 class="count">36</h2>
+                            </div>
+                            <div class="counter__item__text">
+                                <h5>Support <br />& Improve</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-sm-6">
+                        <div class="counter__item">
+                            <div class="counter__item__number">
+                                <h2 class="count">74</h2>
+                            </div>
+                            <div class="counter__item__text">
+                                <h5>Develop <br /> & Deliver Of</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="counter__content">
+    </section>
+    <!-- Services Section End -->
+
+    <!-- Testimonial Section Begin -->
+    <section class="testimonial spad set-bg" data-setbg="{% static 'core/images/testimonial/testimonial-bg.jpg' %}">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <div class="section-title">
+                        <span>OUR APPROACH</span>
+                        <h2>How We Turn Ideas Into Solutions</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="testimonial__carousel">
+                        <div class="testimonial__item">
+                            <div class="row d-flex justify-content-center">
+                                <div class="col-xl-9 col-lg-10">
+                                    <p>We begin by understanding your business, your goals and the challenges you want
+                                        technology to solve.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial__item">
+                            <div class="row d-flex justify-content-center">
+                                <div class="col-xl-9 col-lg-10">
+                                    <p>Every successful digital product starts with a clear plan. We focus on defining
+                                        the right features, structure and user experience.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial__item">
+                            <div class="row d-flex justify-content-center">
+                                <div class="col-xl-9 col-lg-10">
+                                    <p>Our development process focuses on clean code, practical functionality and
+                                        responsive experiences across different devices.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial__item">
+                            <div class="row d-flex justify-content-center">
+                                <div class="col-xl-9 col-lg-10">
+                                    <p>Before delivery, we focus on testing functionality, improving usability and
+                                        making sure the solution works as expected.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial__item">
+                            <div class="row d-flex justify-content-center">
+                                <div class="col-lg-9">
+                                    <p>Technology keeps evolving. We believe in continuous improvement, maintenance and
+                                        building solutions that can grow with your needs.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row d-flex justify-content-center">
+                <div class="col-xl-6 col-lg-8 col-md-7 col-sm-10 ">
+                    <div class="testimonial__client">
+                        <div class="testimonial__client__item add">
+                            <div class="testimonial__client__pic">
+                                <img src="{% static 'core/images/testimonial/ta-1.png' %}" alt="">
+                            </div>
+                            <div class="testimonial__client__text">
+                                <h5>Discovery</h5>
+                                <span> Understanding Requirements</span>
+                            </div>
+                        </div>
+                        <div class="testimonial__client__item">
+                            <div class="testimonial__client__pic">
+                                <img src="{% static 'core/images/testimonial/ta-2.png' %}" alt="">
+                            </div>
+                            <div class="testimonial__client__text">
+                                <h5>Planning</h5>
+                                <span>Defining the Strategy</span>
+                            </div>
+                        </div>
+                        <div class="testimonial__client__item">
+                            <div class="testimonial__client__pic">
+                                <img src="{% static 'core/images/testimonial/ta-3.png' %}" alt="">
+                            </div>
+                            <div class="testimonial__client__text">
+                                <h5>Design</h5>
+                                <span>Creating User Experiences</span>
+                            </div>
+                        </div>
+                        <div class="testimonial__client__item">
+                            <div class="testimonial__client__pic">
+                                <img src="{% static 'core/images/testimonial/ta-4.png' %}" alt="">
+                            </div>
+                            <div class="testimonial__client__text">
+                                <h5>Development</h5>
+                                <span>Building Digital Solutions</span>
+                            </div>
+                        </div>
+                        <div class="testimonial__client__item">
+                            <div class="testimonial__client__pic">
+                                <img src="{% static 'core/images/testimonial/ta-5.png' %}" alt="">
+                            </div>
+                            <div class="testimonial__client__text">
+                                <h5>Delivery</h5>
+                                <span>Testing & Deployment</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="logo__carousel owl-carousel">
+                        <div class="logo__carousel__item">
+                            <a href="#"><img src="{% static 'core/images/logo/logo-1.png' %}" alt=""></a>
+                        </div>
+                        <div class="logo__carousel__item">
+                            <a href="#"><img src="{% static 'core/images/logo/logo-2.png' %}" alt=""></a>
+                        </div>
+                        <div class="logo__carousel__item">
+                            <a href="#"><img src="{% static 'core/images/logo/logo-3.png' %}" alt=""></a>
+                        </div>
+                        <div class="logo__carousel__item">
+                            <a href="#"><img src="{% static 'core/images/logo/logo-4.png' %}" alt=""></a>
+                        </div>
+                        <div class="logo__carousel__item">
+                            <a href="#"><img src="{% static 'core/images/logo/logo-5.png' %}" alt=""></a>
+                        </div>
+                        <div class="logo__carousel__item">
+                            <a href="#"><img src="{% static 'core/images/logo/logo-3.png' %}" alt=""></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Testimonial Section End -->
+
+    <!-- Team Section Begin -->
+    <section class="team spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9 col-md-8 col-sm-6">
+                    <div class="section-title">
+                        <span>WHY ORBIFLOW</span>
+                        <h2>Technology With a Purpose</h2>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="team__btn">
+                        <a href="{% url 'services' %}" class="primary-btn normal-btn">Explore Our Services</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-4 col-md-6">
+                    <div class="team__item set-bg" data-setbg="{% static 'core/images/team/team-1.jpg' %}">
+                        <div class="team__text">
+                            <div class="team__title">
+                                <h5>Business-Focused Solutions</h5>
+                                <span>Understanding Your Goals</span>
+                            </div>
+                            <p>We focus on understanding your requirements and developing digital solutions that address
+                                practical business challenges.</p>
+                            <div class="team__social">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="team__item set-bg" data-setbg="{% static 'core/images/team/team-2.jpg' %}">
+                        <div class="team__text">
+                            <div class="team__title">
+                                <h5>Modern Technology</h5>
+                                <span>Built for Today and Tomorrow</span>
+                            </div>
+                            <p>We use modern development technologies and structured approaches to create reliable,
+                                scalable and maintainable digital products.</p>
+                            <div class="team__social">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="team__item set-bg" data-setbg="{% static 'core/images/team/team-3.jpg' %}">
+                        <div class="team__text">
+                            <div class="team__title">
+                                <h5>User-Centered Design</h5>
+                                <span>Simple and Effective Experiences</span>
+                            </div>
+                            <p>We believe technology should be easy to use. Our approach prioritizes intuitive
+                                interfaces, accessibility and smooth user experiences.</p>
+                            <div class="team__social">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Team Section End -->
+
+    <!-- Call To Action Section Begin -->
+    <section class="callto spad set-bg" data-setbg="{% static 'core/images/call-bg.jpg' %}">
+        <div class="container">
+            <div class="row d-flex justify-content-center">
+                <div class="col-lg-10 text-center">
+                    <div class="callto__text">
+                        <span>LET'S BUILD SOMETHING GREAT</span>
+                        <h2>Have an Idea? Let's Turn It Into a Powerful Digital Solution.</h2>
+                        <a href="#" class="primary-btn">Start Your Project</a>
+                        <a href="#" class="primary-btn">Contact Us</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Call To Action Section End -->
+
+    <!-- Latest Section Begin -->
+    <section class="latest spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9 col-md-8 col-sm-6">
+                    <div class="section-title">
+                        <span>INSIGHTS & UPDATES</span>
+                        <h2>Explore Our Latest Articles</h2>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="latest__btn">
+                        <a href="#" class="primary-btn normal-btn">View All</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="latest__item">
+                        <div class="latest__item__pic">
+                            <img src="{% static 'core/images/blog/latest-1.jpg' %}" alt="">
+                        </div>
+                        <div class="latest__item__text">
+                            <span>Web Development</span>
+                            <h4>Why Every Business Needs a Professional Website</h4>
+                            <a href="#">Read More</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="latest__item">
+                        <div class="latest__item__pic">
+                            <img src="{% static 'core/images/blog/latest-2.jpg' %}" alt="">
+                        </div>
+                        <div class="latest__item__text">
+                            <span>Technology</span>
+                            <h4>How Custom Software Can Improve Business Productivity</h4>
+                            <a href="#">Read More</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="latest__item">
+                        <div class="latest__item__pic">
+                            <img src="{% static 'core/images/blog/latest-3.jpg' %}" alt="">
+                        </div>
+                        <div class="latest__item__text">
+                            <span>UI/UX Design</span>
+                            <h4>Creating Better Digital Experiences Through User-Centered Design</h4>
+                            <a href="#">Read More</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Latest Section End -->
+
+    <!-- Footer Section Begin -->
+    <footer class="footer set-bg" data-setbg="{% static 'core/images/footer-bg.jpg' %}">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-8 col-md-6">
+                        <div class="footer__top__text">
+                            <h2>Ready To Work With Us?</h2>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="footer__top__newslatter">
+                            <form action="#">
+                                <input type="text" placeholder="Enter your email...">
+                                <button type="submit"><i class="fa fa-send"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="footer__about">
+                        <div class="footer__logo">
+                            <a href="#"
+                                style="color: #ffffff; font-size: 36px; font-weight: 700; text-decoration: none;">
+                                OrbiFlow
+                            </a>
+                        </div>
+                        <p>Building digital experiences and technology solutions that help businesses move forward.</p>
+                        <ul>
+                            <li>Info.colorlib@gmail.com</li>
+                            <li>+84 123 456 789</li>
+                        </ul>
+                        <div class="footer__social">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                            <a href="#"><i class="fa fa-linkedin"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-2 offset-lg-1 col-md-3 col-sm-6">
+                    <div class="footer__widget">
+                        <h6>Company</h6>
+                        <ul>
+                            <li><a href="#">About Us</a></li>
+                            <li><a href="#">Our Services</a></li>
+                            <li><a href="#">Portfolio</a></li>
+                            <li><a href="#">Careers</a></li>
+                            <li><a href="#">Contact Us</a></li>
+
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-6">
+                    <div class="footer__widget">
+                        <h6>Services</h6>
+                        <ul>
+                            <li><a href="#">Web Development</a></li>
+                            <li><a href="#">Software Development</a></li>
+                            <li><a href="#">UI/UX Design</a></li>
+                            <li><a href="#">Digital Solutions</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="footer__address">
+                        <h6>Get In Touch</h6>
+                        <p>Have a project in mind or need a reliable technology partner? Get in touch with our team and
+                            let's discuss how we can help bring your ideas to life.</p>
+                        <ul>
+                            <li>Info.colorlib@gmail.com</li>
+                            <li>+84 123 456 789</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <div class="row">
+                    <div class="col-lg-8 col-md-7">
+                        <div class="copyright__text">
+                            <p>
+                                Copyright ©
+                                <script>document.write(new Date().getFullYear());</script>
+                                OrbiFlow. All rights reserved.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-5">
+                        <div class="copyright__widget">
+                            <a href="#">Terms of use</a>
+                            <a href="#">Privacy Policy</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="{% static 'core/js/jquery-3.3.1.min.js' %}"></script>
+    <script src="{% static 'core/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'core/js/jquery.slicknav.js' %}"></script>
+    <script src="{% static 'core/js/owl.carousel.min.js' %}"></script>
+    <script src="{% static 'core/js/slick.min.js' %}"></script>
+    <script src="{% static 'core/js/main.js' %}"></script>
+</body>
+
+</html>

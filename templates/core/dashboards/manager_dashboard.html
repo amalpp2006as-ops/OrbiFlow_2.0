@@ -1,0 +1,586 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Manager Dashboard | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Manager Dashboard{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}" class="active">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+{% if request.user.department and request.user.department.name == "Human Resources" %}
+<a href="{% url 'add-employee' %}">Employees</a>
+{% endif %}
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}">Tasks</a>
+<a href="{% url 'projects:manager-task-reviews' %}">Task Reviews</a>
+<a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:manager-reports' %}">Reports</a>
+<hr>
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="manager-welcome">
+    <div>
+        <h3>Welcome, {{ request.user.first_name|default:request.user.username }}!</h3>
+        <p>Manage your team, projects and assigned tasks from one place.</p>
+    </div>
+</div>
+
+<div class="row g-4 mt-2 manager-statistics">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-4 manager-stat-card">
+            <span>Team Members</span>
+            <strong>{{ team_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-4 manager-stat-card">
+            <span>Active Projects</span>
+            <strong>{{ active_projects_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-4 manager-stat-card">
+            <span>Assigned Tasks</span>
+            <strong>{{ assigned_tasks_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-4 manager-stat-card">
+            <span>Overdue Tasks</span>
+            <strong>{{ overdue_tasks_count }}</strong>
+        </div>
+    </div>
+</div>
+<!-- WORK SUBMISSIONS OVERVIEW -->
+<div class="row g-3 mt-3">
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h5 class="mb-1">Work Submissions Overview</h5>
+                    <p class="mb-0">Track employee work submitted for review.</p>
+                </div>
+                <a href="{% url 'projects:manager-task-reviews' %}" class="btn btn-outline-light btn-sm">
+                    Review Submissions &#8594;
+                </a>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <div class="manager-stat-card p-3">
+                        <span>Awaiting Review</span>
+                        <strong>{{ submission_pending_count }}</strong>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="manager-stat-card p-3">
+                        <span>Approved</span>
+                        <strong>{{ submission_approved_count }}</strong>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="manager-stat-card p-3">
+                        <span>Changes Requested</span>
+                        <strong>{{ submission_changes_count }}</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% if dashboard_mode == 'development' %}
+
+<!-- DEVELOPMENT DASHBOARD -->
+<div class="row g-4 mt-4">
+
+    <!-- DEVELOPMENT PROJECTS -->
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Development Projects</h5>
+                    <p>Projects handled by the Software Development department.</p>
+                </div>
+                <span>{{ company_projects|length }} Projects</span>
+            </div>
+
+            {% if company_projects %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for project in company_projects %}
+                        <tr>
+                            <td>
+                                <strong>{{ project.title }}</strong>
+                            </td>
+
+                            <td>{{ project.get_priority_display }}</td>
+
+                            <td>{{ project.get_status_display }}</td>
+
+                            <td>
+                                {{ project.deadline|default:"Not set" }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="manager-empty-inline">
+                    No development projects available.
+                </div>
+            {% endif %}
+
+        </section>
+    </div>
+
+    <!-- CREATE DEVELOPMENT TASK -->
+    <div class="col-lg-5">
+        <section class="card p-4 manager-panel h-100">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Create Development Task</h5>
+                    <p>Assign development work to your team.</p>
+                </div>
+            </div>
+
+            {% if company_projects %}
+            <form method="POST" action="{% url 'projects:manager-create-task' %}">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Task Title</label>
+                    <input type="text"
+                           name="title"
+                           class="form-control"
+                           placeholder="Enter task title"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Project</label>
+                    <select name="project" class="form-select" required>
+                        <option value="">Select Project</option>
+                        {% for project in company_projects %}
+                        <option value="{{ project.id }}">
+                            {{ project.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Assign Developer</label>
+                    <select name="assigned_to" class="form-select">
+                        <option value="">Unassigned</option>
+                        {% for member in team_members %}
+                        <option value="{{ member.id }}">
+                            {{ member.get_full_name|default:member.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Priority</label>
+                    <select name="priority" class="form-select">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM" selected>Medium</option>
+                        <option value="HIGH">High</option>
+                        <option value="URGENT">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Due Date</label>
+                    <input type="date"
+                           name="due_date"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Describe the development task"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Create Task
+                </button>
+
+            </form>
+
+            {% else %}
+                <div class="manager-empty-inline">
+                    Create a development project before assigning tasks.
+                </div>
+            {% endif %}
+
+        </section>
+    </div>
+
+    <!-- DEVELOPMENT TEAM -->
+    <div class="col-lg-7">
+        <section class="card p-4 manager-panel h-100">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Development Team</h5>
+                    <p>Employees in your department.</p>
+                </div>
+                <a href="{% url 'team-members' %}">View Team &#8594;</a>
+            </div>
+
+            {% if team_members %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Developer</th>
+                            <th>Username</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for member in team_members %}
+                        <tr>
+                            <td>
+                                {{ member.get_full_name|default:member.username }}
+                            </td>
+                            <td>{{ member.username }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="manager-empty-inline">
+                    No developers are currently assigned.
+                </div>
+            {% endif %}
+
+        </section>
+    </div>
+
+</div>
+
+<!-- DEVELOPMENT TASK BOARD -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Development Task Board</h5>
+                    <p>Monitor and update your developers' tasks.</p>
+                </div>
+            </div>
+
+            <form method="GET" class="mb-3">
+                <select name="task_status" class="form-select"
+                        style="max-width:220px;display:inline-block;">
+                    <option value="">All Tasks</option>
+                    <option value="TODO"
+                        {% if task_status_filter == 'TODO' %}selected{% endif %}>
+                        To Do
+                    </option>
+                    <option value="IN_PROGRESS"
+                        {% if task_status_filter == 'IN_PROGRESS' %}selected{% endif %}>
+                        In Progress
+                    </option>
+                    <option value="IN_REVIEW"
+                        {% if task_status_filter == 'IN_REVIEW' %}selected{% endif %}>
+                        In Review
+                    </option>
+                    <option value="COMPLETED"
+                        {% if task_status_filter == 'COMPLETED' %}selected{% endif %}>
+                        Completed
+                    </option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">
+                    Filter
+                </button>
+            </form>
+
+            {% if department_tasks %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Project</th>
+                            <th>Developer</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for task in department_tasks %}
+                        <tr>
+                            <td>{{ task.title }}</td>
+
+                            <td>{{ task.project.title }}</td>
+
+                            <td>
+                                {% if task.assigned_to %}
+                                    {{ task.assigned_to.username }}
+                                {% else %}
+                                    Unassigned
+                                {% endif %}
+                            </td>
+
+                            <td>{{ task.get_priority_display }}</td>
+
+                            <td>{{ task.due_date|default:"Not set" }}</td>
+
+                            <td>{{ task.get_status_display }}</td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'projects:manager-update-task-status' task.id %}">
+                                    {% csrf_token %}
+
+                                    <select name="status"
+                                            class="form-select mb-2">
+                                        <option value="TODO"
+                                            {% if task.status == 'TODO' %}selected{% endif %}>
+                                            To Do
+                                        </option>
+
+                                        <option value="IN_PROGRESS"
+                                            {% if task.status == 'IN_PROGRESS' %}selected{% endif %}>
+                                            In Progress
+                                        </option>
+
+                                        <option value="IN_REVIEW"
+                                            {% if task.status == 'IN_REVIEW' %}selected{% endif %}>
+                                            In Review
+                                        </option>
+
+                                        <option value="COMPLETED"
+                                            {% if task.status == 'COMPLETED' %}selected{% endif %}>
+                                            Completed
+                                        </option>
+                                    </select>
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <div class="manager-empty-inline">
+                    No development tasks available.
+                </div>
+            {% endif %}
+
+        </section>
+    </div>
+</div>
+
+{% endif %}
+
+{% if dashboard_mode == 'product_project' %}
+<div class="row g-4 mt-4">
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Incoming Project Requests</h5>
+                    <p>Review customer requests and manage project approvals.</p>
+                </div>
+                <span>{{ manager_project_requests|length }} Requests</span>
+            </div>
+
+            {% if manager_project_requests %}
+            <div class="table-responsive mt-3">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Customer</th>
+                            <th>Department</th>
+                            <th>Priority</th>
+                            <th>Budget</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for req in manager_project_requests %}
+                        <tr>
+                            <td>{{ req.title }}</td>
+
+                            <td>
+                                {{ req.requested_by.get_full_name|default:req.requested_by.username }}
+                            </td>
+
+                            <td>
+                                {{ req.department.name|default:"Unassigned" }}
+                            </td>
+
+                            <td>{{ req.get_priority_display }}</td>
+
+                            <td>
+                                {% if req.estimated_budget %}
+                                &#8377;{{ req.estimated_budget }}
+                                {% else %}
+                                Not specified
+                                {% endif %}
+                            </td>
+
+                            <td>{{ req.get_status_display }}</td>
+
+                            <td>
+                                <form method="POST" action="{% url 'projects:manager-review-request' req.id %}">
+                                    {% csrf_token %}
+
+                                    <select name="status" required>
+                                        <option value="UNDER_REVIEW">Under Review</option>
+                                        <option value="MORE_INFO">More Information</option>
+                                        <option value="APPROVED">Approve</option>
+                                        <option value="REJECTED">Reject</option>
+                                    </select>
+
+                                    <input type="text" name="review_note" placeholder="Review note (optional)">
+
+                                    <button type="submit">Update</button>
+                                </form>
+
+                                {% if req.status == 'APPROVED' %}
+                                <form method="POST" action="{% url 'projects:manager-convert-request' req.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit">
+                                        Convert to Project
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <div class="manager-empty-inline">
+                No incoming project requests at the moment.
+            </div>
+            {% endif %}
+
+        </section>
+    </div>
+</div>
+{% endif %}
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <section class="card p-4 manager-panel h-100">
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Team Overview</h5>
+                    <p>Keep track of your department at a glance.</p>
+                </div><a href="{% url 'team-members' %}">View <span>&#8594;</span></a>
+            </div>
+            <div class="manager-chart-placeholder">
+                <div class="chart-grid-lines"><span></span><span></span><span></span><span></span></div>
+                <div class="chart-empty-state"><span class="chart-empty-icon">&#128202;</span><strong>Your team overview will
+                        appear here</strong><small>Team and task activity will be displayed when records are
+                        available.</small></div>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card p-4 manager-panel h-100">
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Recent Activity</h5>
+                    <p>Latest updates from your team.</p>
+                </div>
+            </div>
+            <div class="manager-empty-list"><span class="manager-empty-icon">&#128221;</span><strong>No recent activity
+                    yet</strong><small>New team updates will appear here.</small></div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <section class="card p-4 manager-panel">
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Upcoming Deadlines</h5>
+                    <p>Stay on top of important work.</p>
+                </div><a href="{% url 'projects:manager-deadlines' %}">View All <span>&#8594;</span></a>
+            </div>
+            <div class="manager-empty-inline">No upcoming deadlines to show.</div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="card p-4 manager-cta">
+            <div><span class="manager-cta-kicker">ORGANIZE YOUR WORK</span>
+                <h5>Keep your team moving forward.</h5>
+                <p>Review your team and stay updated on ongoing work.</p><a href="{% url 'chat-dashboard' %}">Communication
+                    <span>&#8594;</span></a>
+            </div>
+            <div class="manager-cta-mark">&#8734;</div>
+        </section>
+    </div>
+</div>
+
+<style>
+    .manager-logout {
+        display: block;
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: transparent;
+        color: #e18a8a;
+        text-align: left;
+        cursor: pointer;
+        font: inherit
+    }
+
+    .manager-logout:hover {
+        background: rgba(190, 90, 90, .10);
+        border-color: rgba(190, 90, 90, .18)
+    }
+</style>
+{% endblock %}

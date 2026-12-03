@@ -1,0 +1,214 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}OrbiFlow | Digital Transformation{% endblock %}</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- HEADER -->
+{% block header %}
+<header class="main-header">
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+
+            <a class="navbar-brand brand-logo" href="{% url 'home' %}">
+                Orbi<span>Flow</span><small>.</small>
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavigation">
+
+                <ul class="navbar-nav mx-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About Us</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#services">Services</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#industries">Industries</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#portfolio">Portfolio</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+
+                </ul>
+
+                <div class="nav-actions">
+
+                    <a href="#" class="login-btn">Login</a>
+
+                    <a href="#" class="register-btn">
+                        Register <span>↗</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </nav>
+
+</header>
+{% endblock %}
+
+
+    <!-- PAGE CONTENT -->
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+
+<!-- FOOTER -->
+{% block footer %}
+
+<footer class="main-footer">
+
+    <div class="container">
+
+        <div class="row gy-4">
+
+            <!-- Company Description -->
+            <div class="col-lg-4 col-md-6">
+
+                <a href="{% url 'home' %}" class="footer-logo">
+                    Orbi<span>Flow</span>.
+                </a>
+
+                <p class="footer-description">
+                    OrbiFlow delivers innovative digital solutions
+                    designed to help businesses grow, improve
+                    efficiency and build a stronger digital presence.
+
+                    We turn ideas into meaningful technology.
+                </p>
+
+            </div>
+
+            <!-- Company Links -->
+            <div class="col-lg-2 col-md-6 col-6">
+
+                <h6>Company</h6>
+
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'about' %}">About Us</a>
+                <a href="{% url 'projects' %}">Our Work</a>
+                <a href="{% url 'careers' %}">Careers</a>
+                <a href="{% url 'contact' %}">Contact Us</a>
+
+            </div>
+
+            <!-- Services -->
+            <div class="col-lg-3 col-md-6 col-6">
+
+                <h6>Our Services</h6>
+
+                <a href="{% url 'services' %}">Web Development</a>
+                <a href="{% url 'services' %}">Mobile App Development</a>
+                <a href="{% url 'services' %}">UI/UX Design</a>
+                <a href="{% url 'services' %}">Cybersecurity</a>
+                <a href="{% url 'services' %}">AI & Automation</a>
+
+            </div>
+
+            <!-- Explore -->
+            <div class="col-lg-3 col-md-6">
+
+                <h6>Explore</h6>
+
+                <a href="{% url 'industries' %}">Industries</a>
+                <a href="{% url 'blog' %}">Insights & Blog</a>
+                <a href="{% url 'projects' %}">Portfolio</a>
+                <a href="{% url 'contact' %}">Get In Touch</a>
+
+                <div class="mt-3">
+                    <a href="{% url 'login-page' %}">Login</a>
+                    <a href="{% url 'register-page' %}">Create Account</a>
+                </div>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- Copyright -->
+        <div class="footer-bottom">
+
+            <p>
+                © <script>
+                    document.write(new Date().getFullYear());
+                </script>
+                OrbiFlow. All Rights Reserved.
+            </p>
+
+            <p>
+                Building a Smarter Digital Future.
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+{% endblock %}
+
+
+    <!-- BOOTSTRAP JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <!-- CUSTOM JS -->
+
+    <script src="{% static 'core/js/script.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html> 
+

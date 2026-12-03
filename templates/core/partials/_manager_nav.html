@@ -1,0 +1,10 @@
+<a href="{% url 'manager-dashboard' %}" {% if active_nav == 'dashboard' %}class="active"{% endif %}>Dashboard</a>
+<a href="{% url 'team-members' %}" {% if active_nav == 'team' %}class="active"{% endif %}>My Team</a>
+<a href="{% url 'chat-dashboard' %}" {% if active_nav == 'chat' %}class="active"{% endif %}>Communication</a>
+<hr>
+<a href="{% url 'profile-page' %}" {% if active_nav == 'profile' %}class="active"{% endif %}>My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>

@@ -1,0 +1,129 @@
+{% extends "core/layouts/customer_base.html" %}
+
+{% block title %}Dashboard | OrbiFlow Client Portal{% endblock %}
+
+{% block customer_content %}
+
+<div class="p-4 p-md-5 rounded-4 text-white mb-4 position-relative overflow-hidden" style="background: linear-gradient(120deg, #0B192C 0%, #1E3A8A 65%, #0D9488 100%);">
+    <div class="row align-items-center position-relative" style="z-index: 2;">
+        <div class="col-lg-8">
+            <span class="badge bg-white bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-1 rounded-pill mb-3">
+                Client Workspace
+            </span>
+            <h2 class="fw-bold mb-2">Welcome back, {{ request.user.first_name|default:request.user.username }}</h2>
+            <p class="text-light opacity-75 mb-4 mb-lg-0" style="max-width: 560px;">
+                Monitor active engagements, submit project specifications, and track delivery milestones across the OrbiFlow team.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{% url 'projects:customer-request-project' %}" class="btn btn-light text-primary fw-bold px-4 py-2.5 rounded-3 shadow-sm">
+                <i class="bi bi-plus-circle me-2"></i>Request a Project
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="text-muted fw-semibold small text-uppercase">Total Projects</span>
+                <div class="rounded-3 p-2 bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-layers fs-5"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1">0</h2>
+            <span class="text-muted small">All-time engagements</span>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="text-muted fw-semibold small text-uppercase">Ongoing Projects</span>
+                <div class="rounded-3 p-2 bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-lightning-charge fs-5"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1">0</h2>
+            <span class="text-muted small">Currently in production</span>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="text-muted fw-semibold small text-uppercase">Completed Projects</span>
+                <div class="rounded-3 p-2 bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check2-circle fs-5"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1">0</h2>
+            <span class="text-muted small">Delivered & approved</span>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="text-muted fw-semibold small text-uppercase">New Updates</span>
+                <div class="rounded-3 p-2 bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-bell fs-5"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1">0</h2>
+            <span class="text-muted small">Unread activity</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="portal-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h5 class="fw-bold mb-0">Project Overview</h5>
+                    <small class="text-muted">Live status, milestones, and recent deliverables</small>
+                </div>
+                <a href="{% url 'projects:customer-projects' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    All Projects <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="text-center py-5">
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                    <i class="bi bi-folder-plus text-primary fs-3"></i>
+                </div>
+                <h6 class="fw-bold">No active projects</h6>
+                <p class="text-muted small mx-auto mb-3" style="max-width: 380px;">
+                    Project specifications, progress timelines, and status updates will appear here once an engagement begins.
+                </p>
+                <a href="{% url 'projects:customer-request-project' %}" class="btn btn-primary btn-sm px-4 rounded-3">
+                    Submit a Project Request
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="portal-card p-4 h-100">
+            <h5 class="fw-bold border-bottom pb-3 mb-3">Workspace Shortcuts</h5>
+            <div class="d-grid gap-2">
+                <a href="{% url 'projects:customer-projects' %}" class="btn btn-light text-start p-3 rounded-3 d-flex align-items-center justify-content-between border">
+                    <span><i class="bi bi-kanban text-primary me-2"></i> Active Projects</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+                <a href="{% url 'projects:customer-project-requests' %}" class="btn btn-light text-start p-3 rounded-3 d-flex align-items-center justify-content-between border">
+                    <span><i class="bi bi-file-earmark-text text-success me-2"></i> Project Requests</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+                <a href="{% url 'profile-page' %}" class="btn btn-light text-start p-3 rounded-3 d-flex align-items-center justify-content-between border">
+                    <span><i class="bi bi-shield-check text-info me-2"></i> Account & Security</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,90 @@
+<footer class="footer public-footer">
+    <div class="container">
+        <div class="footer__top">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="footer__top__text">
+                        <h2>Have a Project in Mind?</h2>
+                        <p style="color: #ffffff; margin-top: 15px;">
+                            Let's discuss your ideas and turn them into meaningful digital solutions.
+                        </p>
+                        <a href="{% url 'contact' %}" class="primary-btn" style="margin-top: 20px;">
+                            Get In Touch
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <div class="footer__about">
+                    <div class="footer__logo">
+                        <a href="{% url 'home' %}" class="orbiflow-logo"
+                            style="color: #ffffff; font-size: 28px; font-weight: 700;">
+                            OrbiFlow
+                        </a>
+                    </div>
+                    <p>
+                        We create digital solutions that help businesses
+                        grow, improve their online presence and achieve
+                        their goals through technology.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-2 offset-lg-1 col-md-3 col-sm-6">
+                <div class="footer__widget">
+                    <h6>Company</h6>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'about' %}">About Us</a></li>
+                        <li><a href="{% url 'services' %}">Services</a></li>
+                        <li><a href="{% url 'projects' %}">Our Works</a></li>
+                        <li><a href="{% url 'careers' %}">Careers</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-sm-6">
+                <div class="footer__widget">
+                    <h6>Our Services</h6>
+                    <ul>
+                        <li><a href="{% url 'services' %}">Web Development</a></li>
+                        <li><a href="{% url 'services' %}">Mobile App Development</a></li>
+                        <li><a href="{% url 'services' %}">UI/UX Design</a></li>
+                        <li><a href="{% url 'services' %}">Cybersecurity</a></li>
+                        <li><a href="{% url 'services' %}">Digital Marketing</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-6">
+                <div class="footer__address">
+                    <h6>Get In Touch</h6>
+                    <p>
+                        Have questions or want to discuss a project?
+                        We'd love to hear from you.
+                    </p>
+                    <ul>
+                        <li><a href="{% url 'contact' %}">Visit Our Contact Page</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="copyright__text">
+                        <p>
+                            Copyright &copy;
+                            <script>document.write(new Date().getFullYear());</script>
+                            OrbiFlow. All rights reserved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

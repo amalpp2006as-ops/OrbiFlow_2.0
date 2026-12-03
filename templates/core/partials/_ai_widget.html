@@ -1,0 +1,441 @@
+<style>
+    @keyframes orbiFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+    @keyframes orbiBlink {
+        0%, 92%, 100% {
+            transform: scaleY(1);
+        }
+        96% {
+            transform: scaleY(0.15);
+        }
+    }
+    .of-ai-fab {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(142, 172, 245, 0.22);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(142, 172, 245, 0.45);
+        color: #F8FAFC;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 1050;
+        animation: orbiFloat 3s ease-in-out infinite;
+        transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .of-ai-fab:hover {
+        animation-play-state: paused;
+        transform: scale(1.1);
+        background: rgba(142, 172, 245, 0.35);
+        border-color: #8EACF5;
+        box-shadow: 0 12px 36px rgba(142, 172, 245, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .orbi-eye {
+        transform-origin: center;
+        transform-box: fill-box;
+        animation: orbiBlink 4s infinite;
+    }
+    .of-ai-box {
+        position: fixed;
+        bottom: 92px;
+        right: 24px;
+        width: 360px;
+        max-width: calc(100vw - 32px);
+        height: 480px;
+        background: #0F172A;
+        border: 1px solid #30415C;
+        border-radius: 16px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 1050;
+        color: #F8FAFC;
+    }
+    .of-ai-box.open {
+        display: flex;
+    }
+    .of-ai-head {
+        background: #0f1823;
+        padding: 12px 14px;
+        border-bottom: 1px solid #30415C;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .of-ai-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #F8FAFC;
+    }
+    .of-ai-role {
+        font-size: 11px;
+        color: #8EACF5;
+    }
+    .of-ai-icon-btn {
+        background: transparent;
+        border: 1px solid #30415C;
+        color: #AAB8CC;
+        border-radius: 8px;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .of-ai-icon-btn:hover, .of-ai-icon-btn.active {
+        transform: scale(1.06);
+        border-color: #8EACF5;
+        color: #8EACF5;
+    }
+    .of-ai-icon-btn.listening {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: #EF4444;
+        color: #EF4444;
+    }
+    .of-ai-messages {
+        flex: 1;
+        padding: 14px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 13px;
+    }
+    .of-ai-msg {
+        padding: 10px 13px;
+        border-radius: 12px;
+        max-width: 85%;
+        line-height: 1.45;
+    }
+    .of-ai-msg.bot {
+        background: #19273D;
+        border: 1px solid #30415C;
+        align-self: flex-start;
+        color: #F8FAFC;
+    }
+    .of-ai-msg.user {
+        background: #8EACF5;
+        color: #0F172A;
+        font-weight: 600;
+        align-self: flex-end;
+    }
+    .of-ai-foot {
+        padding: 10px;
+        background: #0f1823;
+        border-top: 1px solid #30415C;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .of-ai-input {
+        flex: 1;
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #F8FAFC;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 13px;
+        outline: none;
+    }
+    .of-ai-input:focus {
+        border-color: #8EACF5;
+    }
+    .of-ai-send {
+        background: #8EACF5;
+        color: #0F172A;
+        border: none;
+        border-radius: 10px;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .of-ai-send:hover {
+        transform: scale(1.06);
+    }
+    @media (max-width: 576px) {
+        .of-ai-fab {
+            bottom: 16px;
+            right: 16px;
+            width: 54px;
+            height: 54px;
+        }
+        .of-ai-box {
+            left: 12px;
+            right: 12px;
+            bottom: 80px;
+            width: auto;
+            max-width: none;
+            height: 70dvh;
+            max-height: calc(100dvh - 100px);
+            border-radius: 14px;
+        }
+        .of-ai-input {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<button type="button" class="of-ai-fab" id="ofAiToggle" title="Ask Orbi">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+        <line x1="18" y1="5" x2="18" y2="10" stroke="#8EACF5" stroke-width="2.2" stroke-linecap="round"></line>
+        <circle cx="18" cy="4" r="2.2" fill="#8EACF5"></circle>
+        <rect x="6" y="10" width="24" height="19" rx="9" fill="#0F172A" stroke="#8EACF5" stroke-width="2"></rect>
+        <rect x="4" y="16" width="2.5" height="6" rx="1.2" fill="#8EACF5"></rect>
+        <rect x="29.5" y="16" width="2.5" height="6" rx="1.2" fill="#8EACF5"></rect>
+        <circle class="orbi-eye" cx="13.5" cy="18.5" r="2.2" fill="#8EACF5"></circle>
+        <circle class="orbi-eye" cx="22.5" cy="18.5" r="2.2" fill="#8EACF5"></circle>
+        <path d="M15 23.5C16.2 24.8 19.8 24.8 21 23.5" stroke="#F8FAFC" stroke-width="1.8" stroke-linecap="round"></path>
+    </svg>
+</button>
+
+<div class="of-ai-box" id="ofAiBox">
+    <div class="of-ai-head">
+        <div>
+            <div class="of-ai-title">Orbi</div>
+            <div class="of-ai-role">{{ request.user.role|default:"USER" }} Workspace</div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="of-ai-icon-btn active" id="ofVoiceOutBtn" title="Toggle Voice Reply">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+            </button>
+            <button type="button" class="of-ai-icon-btn" id="ofAiClose" title="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="of-ai-messages" id="ofAiMessages">
+        <div class="of-ai-msg bot">
+            Hi {{ request.user.get_full_name|default:request.user.username }}! I'm Orbi. Ask me anything about your workspace, or tap the mic to speak.
+        </div>
+    </div>
+
+    <div class="of-ai-foot">
+        <button type="button" class="of-ai-icon-btn" id="ofMicBtn" title="Voice Input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+        </button>
+        <input type="text" id="ofAiInput" class="of-ai-input" placeholder="Ask Orbi or use mic...">
+        <button type="button" class="of-ai-send" id="ofAiSend" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script>
+(function () {
+    const toggleBtn = document.getElementById('ofAiToggle');
+    const closeBtn = document.getElementById('ofAiClose');
+    const box = document.getElementById('ofAiBox');
+    const messages = document.getElementById('ofAiMessages');
+    const input = document.getElementById('ofAiInput');
+    const sendBtn = document.getElementById('ofAiSend');
+    const micBtn = document.getElementById('ofMicBtn');
+    const voiceOutBtn = document.getElementById('ofVoiceOutBtn');
+
+    let voiceReplyEnabled = localStorage.getItem('orbi_voice_enabled') !== 'false';
+    let availableVoices = [];
+
+    voiceOutBtn.classList.toggle('active', voiceReplyEnabled);
+
+    function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        availableVoices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+    }
+
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    window.addEventListener('orbiSettingsUpdated', () => {
+        voiceReplyEnabled = localStorage.getItem('orbi_voice_enabled') !== 'false';
+        voiceOutBtn.classList.toggle('active', voiceReplyEnabled);
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function addMsg(text, sender) {
+        const div = document.createElement('div');
+        div.className = 'of-ai-msg ' + sender;
+        div.textContent = text;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function speakText(text) {
+        if (!voiceReplyEnabled || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const savedVoiceName = localStorage.getItem('orbi_voice_name');
+        const preferred = ['aria', 'ava', 'jenny', 'emma', 'sonia', 'google uk english female', 'google us english', 'samantha', 'zira'];
+
+        let chosen = availableVoices.find(v => v.name === savedVoiceName);
+        if (!chosen && availableVoices.length > 0) {
+            chosen = availableVoices.find(v => preferred.some(p => v.name.toLowerCase().includes(p))) || availableVoices[0];
+        }
+        if (chosen) utterance.voice = chosen;
+        utterance.lang = 'en-US';
+        utterance.rate = parseFloat(localStorage.getItem('orbi_voice_rate') || '0.98');
+        utterance.pitch = parseFloat(localStorage.getItem('orbi_voice_pitch') || '1.05');
+        window.speechSynthesis.speak(utterance);
+    }
+
+    async function sendMessage(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        addMsg(clean, 'user');
+        input.value = '';
+
+        try {
+            const res = await fetch("{% url 'ai-assistant-chat' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ message: clean })
+            });
+            const data = await res.json();
+            const reply = data.reply || 'No response available.';
+            addMsg(reply, 'bot');
+            speakText(reply);
+        } catch (err) {
+            addMsg('Connection error. Please try again.', 'bot');
+        }
+    }
+
+    toggleBtn.addEventListener('click', () => box.classList.toggle('open'));
+    closeBtn.addEventListener('click', () => box.classList.remove('open'));
+    sendBtn.addEventListener('click', () => sendMessage(input.value));
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendMessage(input.value);
+    });
+
+    voiceOutBtn.addEventListener('click', () => {
+        voiceReplyEnabled = !voiceReplyEnabled;
+        voiceOutBtn.classList.toggle('active', voiceReplyEnabled);
+        localStorage.setItem('orbi_voice_enabled', String(voiceReplyEnabled));
+        if (!voiceReplyEnabled && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        let isListening = false;
+        let finalTranscript = '';
+        let silenceTimer = null;
+        let hasSent = false;
+
+        function finishListening() {
+            if (!isListening) return;
+            isListening = false;
+            clearTimeout(silenceTimer);
+            recognition.stop();
+            micBtn.classList.remove('listening');
+
+            const textToSend = (finalTranscript || input.value).trim();
+            if (textToSend && !hasSent) {
+                hasSent = true;
+                sendMessage(textToSend);
+            }
+            finalTranscript = '';
+        }
+
+        micBtn.addEventListener('click', () => {
+            if (isListening) {
+                finishListening();
+                return;
+            }
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            finalTranscript = '';
+            hasSent = false;
+            isListening = true;
+            micBtn.classList.add('listening');
+            recognition.start();
+        });
+
+        recognition.onresult = (event) => {
+            let interim = '';
+            finalTranscript = '';
+            for (let i = 0; i < event.results.length; i++) {
+                if (event.results[i].isFinal) {
+                    finalTranscript += event.results[i][0].transcript + ' ';
+                } else {
+                    interim += event.results[i][0].transcript;
+                }
+            }
+            input.value = (finalTranscript + interim).trim();
+
+            clearTimeout(silenceTimer);
+            const timeoutMs = parseInt(localStorage.getItem('orbi_listen_timeout') || '1800', 10);
+            silenceTimer = setTimeout(finishListening, timeoutMs);
+        };
+
+        recognition.onerror = () => {
+            isListening = false;
+            clearTimeout(silenceTimer);
+            micBtn.classList.remove('listening');
+        };
+
+        recognition.onend = () => {
+            if (isListening) finishListening();
+        };
+    } else {
+        micBtn.style.display = 'none';
+    }
+})();
+</script>
