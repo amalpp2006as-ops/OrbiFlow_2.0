@@ -1,0 +1,169 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Department Deadlines | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Department Deadlines{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}">Tasks</a>
+<a href="{% url 'projects:manager-task-reviews' %}">Task Reviews</a>
+<a href="{% url 'projects:manager-deadlines' %}" class="active">Deadlines</a>
+<a href="{% url 'projects:manager-reports' %}">Reports</a>
+<hr>
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<!-- PAGE INTRO -->
+<div class="manager-welcome">
+    <div>
+        <h3>Deadline Overview</h3>
+        <p>
+            {% if department %}
+                Track projects and tasks for {{ department.name }}.
+            {% else %}
+                Track your assigned projects and tasks.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+
+<!-- DEADLINE STATISTICS -->
+<div class="row g-4 mt-3">
+
+    <div class="col-6 col-md-3">
+        <div class="manager-stat-card">
+            <span>Total Deadlines</span>
+            <strong>{{ total_deadlines }}</strong>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="manager-stat-card">
+            <span>Upcoming</span>
+            <strong>{{ upcoming_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="manager-stat-card">
+            <span>Overdue</span>
+            <strong>{{ overdue_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <div class="manager-stat-card">
+            <span>Completed</span>
+            <strong>{{ completed_count }}</strong>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- DEADLINE TABLE -->
+<div class="row g-4 mt-3">
+
+    <div class="col-12">
+
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Project & Task Deadlines</h5>
+                    <p>Monitor upcoming, overdue and completed work.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Assigned To</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in deadlines %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ item.title }}</strong>
+
+                                {% if item.related_project %}
+                                    <br>
+                                    <small>{{ item.related_project.title }}</small>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.type }}</td>
+
+                            <td>
+                                {% if item.assigned_person %}
+                                    {{ item.assigned_person.get_full_name|default:item.assigned_person.username }}
+                                {% else %}
+                                    Unassigned
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.priority }}</td>
+
+                            <td>
+                                {{ item.due_date|date:"d M Y" }}
+
+                                {% if item.due_date < today and item.status != 'COMPLETED' and item.status != 'CANCELLED' %}
+                                    <br>
+                                    <small>Overdue</small>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.status|cut:"_"|title }}</td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                No project or task deadlines found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

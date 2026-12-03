@@ -1,0 +1,562 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Task Reviews | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Task Reviews{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}">Tasks</a>
+<a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:manager-task-reviews' %}" class="active">Task Reviews</a>
+<a href="{% url 'projects:manager-reports' %}">Reports</a>
+
+<hr>
+
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+.review-page {
+    color: #e7edf7;
+}
+
+.review-heading {
+    margin-bottom: 25px;
+}
+
+.review-heading h3 {
+    color: #e7edf7;
+    font-size: 25px;
+}
+
+.review-heading p,
+.review-muted {
+    color: #9eacc1;
+}
+
+.review-stat,
+.review-card {
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.review-stat small {
+    color: #9eacc1;
+}
+
+.review-stat h3 {
+    color: #e7edf7;
+    margin-top: 10px;
+}
+
+.review-card {
+    margin-bottom: 18px;
+}
+
+.review-card h5 {
+    color: #e7edf7;
+    font-size: 17px;
+}
+
+.review-label {
+    color: #8fa5c2;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.review-feedback {
+    background: rgba(110,160,230,.07);
+    border: 1px solid rgba(110,160,230,.13);
+    padding: 14px;
+    border-radius: 10px;
+    color: #dce6f5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.review-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(110,160,230,.12);
+    color: #a9c7ff;
+    font-size: 11px;
+}
+
+.review-empty {
+    text-align: center;
+    padding: 45px 20px;
+    color: #9eacc1;
+}
+
+@media(max-width:576px) {
+    .review-card,
+    .review-stat {
+        padding: 16px;
+    }
+}
+</style>
+
+
+<div class="review-page">
+
+    <div class="review-heading">
+        <h3>Task Reviews & Revisions</h3>
+        <p>Monitor employee corrections and review resubmitted work.</p>
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-4">
+            <div class="review-stat">
+                <small>Awaiting Employee</small>
+                <h3>{{ pending_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+            <div class="review-stat">
+                <small>Awaiting Your Review</small>
+                <h3>{{ resubmitted_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+            <div class="review-stat">
+                <small>Approved</small>
+                <h3>{{ approved_count }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <hr class="my-4">
+    
+<style>
+
+.work-submissions-page {
+    color: #e7edf7;
+}
+
+.work-submissions-page .page-heading h3 {
+    color: #e7edf7;
+    font-size: 25px;
+}
+
+.work-submissions-page .muted {
+    color: #9eacc1;
+}
+
+.work-submissions-page .submission-stat,
+.work-submissions-page .submission-card {
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.work-submissions-page .submission-stat small {
+    color: #9eacc1;
+}
+
+.work-submissions-page .submission-stat h3 {
+    color: #e7edf7;
+    margin-top: 9px;
+}
+
+.work-submissions-page .submission-card {
+    margin-bottom: 18px;
+}
+
+.work-submissions-page .submission-card h5 {
+    color: #e7edf7;
+    font-size: 17px;
+}
+
+.work-submissions-page .label {
+    color: #8fa5c2;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.work-submissions-page .content-box {
+    background: rgba(110,160,230,.07);
+    border: 1px solid rgba(110,160,230,.13);
+    padding: 14px;
+    border-radius: 10px;
+    color: #dce6f5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.work-submissions-page .status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: rgba(110,160,230,.12);
+    color: #a9c7ff;
+}
+
+.work-submissions-page .status-approved {
+    background: rgba(40,167,69,.13);
+    color: #7de3a0;
+}
+
+.work-submissions-page .status-changes {
+    background: rgba(255,193,7,.13);
+    color: #ffd778;
+}
+
+.work-submissions-page .submission-link {
+    color: #9fc5ff;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.work-submissions-page .submission-link:hover {
+    text-decoration: underline;
+}
+
+.work-submissions-page textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+@media (max-width: 576px) {
+    .work-submissions-page .submission-card,
+    .work-submissions-page .submission-stat {
+        padding: 15px;
+    }
+
+    .work-submissions-page .page-heading h3 {
+        font-size: 21px;
+    }
+}
+
+</style>
+<div class="work-submissions-page">
+
+    <div class="page-heading mb-4">
+        <h3>Employee Work Submissions</h3>
+        <p class="muted mb-0">
+            Review submitted work, check attachments and provide feedback.
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-4">
+            <div class="submission-stat">
+                <small>Awaiting Review</small>
+                <h3>{{ submission_pending_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+            <div class="submission-stat">
+                <small>Approved</small>
+                <h3>{{ submission_approved_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="submission-stat">
+                <small>Changes Requested</small>
+                <h3>{{ submission_changes_count }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <h5 class="mb-3">Submission History</h5>
+
+    {% for submission in submissions %}
+
+        <div class="submission-card">
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                <div>
+                    <h5>{{ submission.task.title }}</h5>
+
+                    <p class="muted mb-1">
+                        Project: {{ submission.task.project.title|default:"No project" }}
+                    </p>
+
+                    <p class="muted mb-1">
+                        Employee:
+                        {{ submission.submitted_by.get_full_name|default:submission.submitted_by.username }}
+                    </p>
+
+                    <p class="muted mb-0">
+                        Submitted: {{ submission.submitted_at|date:"d M Y, h:i A" }}
+                    </p>
+                </div>
+
+                <span class="status-badge
+                    {% if submission.status == 'APPROVED' %}status-approved
+                    {% elif submission.status == 'CHANGES_REQUESTED' %}status-changes
+                    {% endif %}">
+                    {{ submission.get_status_display }}
+                </span>
+
+            </div>
+
+            <div class="mt-3">
+                <p class="label">Work Description</p>
+                <div class="content-box">{{ submission.description }}</div>
+            </div>
+
+            {% if submission.github_url or submission.commit_url %}
+                <div class="mt-3">
+                    <p class="label">Development Links</p>
+
+                    {% if submission.github_url %}
+                        <p class="mb-2">
+                            GitHub:
+                            <a class="submission-link"
+                               href="{{ submission.github_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                {{ submission.github_url }}
+                            </a>
+                        </p>
+                    {% endif %}
+
+                    {% if submission.commit_url %}
+                        <p class="mb-0">
+                            Commit / Pull Request:
+                            <a class="submission-link"
+                               href="{{ submission.commit_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                {{ submission.commit_url }}
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if submission.attachments.all %}
+                <div class="mt-3">
+                    <p class="label">Attachments</p>
+
+                    {% for attachment in submission.attachments.all %}
+                        <div class="mb-2">
+                            <a class="submission-link"
+                               href="{{ attachment.file.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                {{ attachment.file.name }}
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if submission.review_feedback %}
+                <div class="mt-3">
+                    <p class="label">Manager Feedback</p>
+                    <div class="content-box">{{ submission.review_feedback }}</div>
+                </div>
+            {% endif %}
+
+            {% if submission.reviewed_by %}
+                <p class="muted mt-3 mb-0">
+                    Reviewed by {{ submission.reviewed_by.get_full_name|default:submission.reviewed_by.username }}
+                    {% if submission.reviewed_at %}
+                        on {{ submission.reviewed_at|date:"d M Y, h:i A" }}
+                    {% endif %}
+                </p>
+            {% endif %}
+
+            {% if submission.status == 'PENDING' %}
+
+                <div class="mt-4 pt-3 border-top border-secondary">
+
+                    <form method="POST"
+                          action="{% url 'projects:manager-approve-submission' submission.id %}"
+                          class="mb-3">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-primary">
+                            Approve Work
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{% url 'projects:manager-request-submission-changes' submission.id %}">
+
+                        {% csrf_token %}
+
+                        <label class="label">Request Changes / Give Feedback</label>
+
+                        <textarea name="review_feedback"
+                                  class="form-control mb-3"
+                                  rows="3"
+                                  placeholder="Explain what needs correction..."
+                                  required></textarea>
+
+                        <button type="submit" class="btn btn-outline-warning">
+                            Request Changes
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="submission-card text-center py-5">
+            <h5>No Work Submissions Yet</h5>
+            <p class="muted mb-3">
+                Employee submissions will appear here when they submit completed work for review.
+            </p>
+            <a href="{% url 'projects:manager-tasks' %}"
+               class="btn btn-outline-primary">
+                View Tasks
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+<h5 class="mb-3">Revision History</h5>
+
+    {% for revision in revisions %}
+
+        <div class="review-card">
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                <div>
+                    <h5>{{ revision.task.title }}</h5>
+
+                    <p class="review-muted mb-2">
+                        Project: {{ revision.task.project.title }}
+                    </p>
+
+                    <p class="review-muted mb-2">
+                        Employee:
+                        {% if revision.task.assigned_to %}
+                            {{ revision.task.assigned_to.get_full_name|default:revision.task.assigned_to.username }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    </p>
+                </div>
+
+                <span class="review-badge">
+                    {{ revision.get_status_display }}
+                </span>
+
+            </div>
+
+
+            <div class="mt-3">
+                <p class="review-label">Manager Feedback</p>
+
+                <div class="review-feedback">
+                    {{ revision.feedback }}
+                </div>
+            </div>
+
+
+            {% if revision.employee_response %}
+                <div class="mt-3">
+                    <p class="review-label">Employee Response</p>
+
+                    <div class="review-feedback">
+                        {{ revision.employee_response }}
+                    </div>
+                </div>
+            {% endif %}
+
+
+            <div class="mt-3">
+                <p class="review-muted mb-1">
+                    Requested:
+                    {{ revision.requested_at|date:"d M Y, h:i A" }}
+                </p>
+
+                {% if revision.resubmitted_at %}
+                    <p class="review-muted mb-1">
+                        Resubmitted:
+                        {{ revision.resubmitted_at|date:"d M Y, h:i A" }}
+                    </p>
+                {% endif %}
+
+                {% if revision.reviewed_at %}
+                    <p class="review-muted mb-1">
+                        Approved:
+                        {{ revision.reviewed_at|date:"d M Y, h:i A" }}
+                    </p>
+                {% endif %}
+            </div>
+
+
+            {% if revision.status == 'RESUBMITTED' %}
+                <form method="POST"
+                      action="{% url 'projects:manager-approve-revision' revision.id %}"
+                      class="mt-3">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-primary">
+                        Approve Work
+                    </button>
+
+                </form>
+            {% elif revision.status == 'PENDING' %}
+                <p class="review-muted mt-3 mb-0">
+                    Waiting for the employee to complete the requested changes.
+                </p>
+            {% else %}
+                <p class="review-muted mt-3 mb-0">
+                    This revision has been approved.
+                </p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="review-card review-empty">
+            <h5>No Revision Requests Yet</h5>
+            <p>When you request changes to an employee's task, its revision history will appear here.</p>
+
+            <a href="{% url 'projects:manager-tasks' %}"
+               class="btn btn-outline-primary mt-2">
+                Go to Tasks
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,321 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Rework Requests | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Rework Requests{% endblock %}
+
+{% block dashboard_nav %}
+
+<style>
+.employee-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #e18a8a;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.employee-logout:hover {
+    background: rgba(190,90,90,.10);
+    border-color: rgba(190,90,90,.18);
+}
+</style>
+
+<a href="{% url 'employee-dashboard' %}">Dashboard</a>
+<a href="{% url 'projects:employee-projects' %}">Projects</a>
+<a href="{% url 'projects:employee-tasks' %}">Tasks</a>
+<a href="{% url 'projects:employee-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:employee-rework-requests' %}" class="active">Rework Requests</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'profile-page' %}">Profile</a>
+
+<hr>
+
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="employee-logout">Logout</button>
+</form>
+
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+.rework-page {
+    color: #e7edf7;
+}
+
+.rework-heading {
+    margin-bottom: 25px;
+}
+
+.rework-heading h3 {
+    color: #e7edf7;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.rework-heading p,
+.rework-muted {
+    color: #9eacc1;
+}
+
+.rework-stat,
+.rework-card {
+    padding: 22px;
+    height: 100%;
+    border-radius: 15px;
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+    box-shadow: 0 8px 30px rgba(0,0,0,.20);
+}
+
+.rework-stat small {
+    color: #9eacc1;
+}
+
+.rework-stat h3 {
+    color: #e7edf7;
+    margin: 10px 0 0;
+    font-size: 27px;
+}
+
+.rework-card h5 {
+    color: #e7edf7;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.rework-label {
+    color: #9eacc1;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.rework-feedback {
+    background: rgba(225,138,138,.08);
+    border: 1px solid rgba(225,138,138,.2);
+    border-radius: 10px;
+    padding: 15px;
+    color: #e7edf7;
+    white-space: pre-wrap;
+}
+
+.rework-response {
+    background: rgba(90,160,220,.08);
+    border: 1px solid rgba(90,160,220,.2);
+    border-radius: 10px;
+    padding: 15px;
+    color: #e7edf7;
+    white-space: pre-wrap;
+}
+
+.rework-card textarea {
+    background: #101e32;
+    border: 1px solid rgba(130,160,200,.25);
+    color: #e7edf7;
+}
+
+.rework-card textarea:focus {
+    background: #101e32;
+    color: #e7edf7;
+    border-color: #5b91d1;
+    box-shadow: none;
+}
+
+.rework-card textarea::placeholder {
+    color: #8292a8;
+}
+
+.rework-empty {
+    padding: 35px;
+    text-align: center;
+    color: #9eacc1;
+    border: 1px dashed rgba(130,160,200,.25);
+    border-radius: 14px;
+}
+
+@media (max-width: 576px) {
+    .rework-card,
+    .rework-stat {
+        padding: 17px;
+    }
+}
+</style>
+
+
+<div class="rework-page">
+
+    <div class="rework-heading">
+        <h3>Rework Requests</h3>
+        <p>Review manager feedback and resubmit your corrected work.</p>
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-4">
+            <div class="rework-stat">
+                <small>Changes Requested</small>
+                <h3>{{ pending_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+            <div class="rework-stat">
+                <small>Resubmitted</small>
+                <h3>{{ resubmitted_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-4">
+            <div class="rework-stat">
+                <small>Approved</small>
+                <h3>{{ approved_count }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- REVISION REQUESTS -->
+    <div class="row g-4">
+
+        {% for revision in revisions %}
+
+        <div class="col-12">
+
+            <div class="rework-card">
+
+                <div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+
+                    <div>
+                        <h5>{{ revision.task.title }}</h5>
+
+                        <p class="rework-muted mb-1">
+                            Project: {{ revision.task.project.title }}
+                        </p>
+
+                        <p class="rework-muted mb-0">
+                            Requested by: {{ revision.requested_by.username }}
+                        </p>
+                    </div>
+
+                    <div>
+                        {% if revision.status == 'PENDING' %}
+                            <span class="badge bg-warning text-dark">
+                                Changes Requested
+                            </span>
+                        {% elif revision.status == 'RESUBMITTED' %}
+                            <span class="badge bg-info text-dark">
+                                Awaiting Manager Review
+                            </span>
+                        {% elif revision.status == 'APPROVED' %}
+                            <span class="badge bg-success">
+                                Approved
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+                    <div class="rework-label">Manager Feedback</div>
+
+                    <div class="rework-feedback">
+                        {{ revision.feedback }}
+                    </div>
+                </div>
+
+
+                {% if revision.employee_response %}
+
+                    <div class="mb-3">
+                        <div class="rework-label">Your Response</div>
+
+                        <div class="rework-response">
+                            {{ revision.employee_response }}
+                        </div>
+                    </div>
+
+                {% endif %}
+
+
+                <div class="rework-muted small mb-3">
+                    Requested: {{ revision.requested_at|date:"d M Y, h:i A" }}
+
+                    {% if revision.resubmitted_at %}
+                        <br>
+                        Resubmitted: {{ revision.resubmitted_at|date:"d M Y, h:i A" }}
+                    {% endif %}
+
+                    {% if revision.reviewed_at %}
+                        <br>
+                        Approved: {{ revision.reviewed_at|date:"d M Y, h:i A" }}
+                    {% endif %}
+                </div>
+
+
+                {% if revision.status == 'PENDING' %}
+
+                    <hr>
+
+                    <h6 class="mb-3">Submit Corrected Work</h6>
+
+                    <form method="POST"
+                          action="{% url 'projects:employee-resubmit-revision' revision.id %}">
+
+                        {% csrf_token %}
+
+                        <textarea name="employee_response"
+                                  class="form-control mb-3"
+                                  rows="4"
+                                  placeholder="Explain what changes you have made..."
+                                  required></textarea>
+
+                        <button type="submit" class="btn btn-primary">
+                            Resubmit for Review
+                        </button>
+
+                    </form>
+
+                {% elif revision.status == 'RESUBMITTED' %}
+
+                    <div class="rework-muted">
+                        Your response has been submitted. Waiting for manager approval.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="rework-empty">
+                <h5>No Rework Requests</h5>
+                <p class="mb-0">
+                    You don't have any tasks returned for correction.
+                </p>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

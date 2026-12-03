@@ -1,0 +1,327 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Department Tasks | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Department Tasks{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}" class="active">Tasks</a>
+<a href="{% url 'projects:manager-task-reviews' %}">Task Reviews</a>
+<a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:manager-reports' %}">Reports</a>
+<hr>
+
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<!-- PAGE INTRO -->
+<div class="manager-welcome">
+    <div>
+        <h3>Task Management</h3>
+        <p>
+            {% if department %}
+            Manage tasks assigned to {{ department.name }}.
+            {% else %}
+            Manage your assigned department tasks.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+
+<!-- TASK STATISTICS -->
+<div class="row g-3 mt-3">
+
+    <div class="col-6 col-xl-3">
+        <div class="manager-stat-card">
+            <span>Total Tasks</span>
+            <strong>{{ total_tasks }}</strong>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="manager-stat-card">
+            <span>To Do</span>
+            <strong>{{ todo_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="manager-stat-card">
+            <span>In Progress</span>
+            <strong>{{ in_progress_count }}</strong>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="manager-stat-card">
+            <span>Completed</span>
+            <strong>{{ completed_count }}</strong>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- CREATE TASK -->
+<div class="row g-4 mt-3">
+    <div class="col-12">
+
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Create New Task</h5>
+                    <p>Create and assign a task to your department team.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'projects:manager-create-task' %}">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Enter task title" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Project</label>
+                        <select name="project" class="form-select" required>
+                            <option value="">Select Project</option>
+                            {% for project in projects %}
+                            <option value="{{ project.id }}">
+                                {{ project.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Assign Employee</label>
+                        <select name="assigned_to" class="form-select">
+                            <option value="">Unassigned</option>
+                            {% for employee in employees %}
+                            <option value="{{ employee.id }}">
+                                {{ employee.get_full_name|default:employee.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select">
+                            {% for value, label in priority_choices %}
+                            <option value="{{ value }}" {% if value == 'MEDIUM' %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" name="due_date" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"
+                            placeholder="Describe the task"></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    Create Task
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+</div>
+
+
+<!-- FILTER TASKS -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Department Tasks</h5>
+                    <p>View and monitor your department tasks.</p>
+                </div>
+
+                <span>{{ total_tasks }} Tasks</span>
+            </div>
+
+            <form method="GET" class="row g-3 mb-4">
+
+                <div class="col-12 col-md-5">
+                    <select name="project" class="form-select">
+                        <option value="">All Projects</option>
+                        {% for project in projects %}
+                        <option value="{{ project.id }}" {% if selected_project == project.id|stringformat:"s" %}selected{% endif %}>
+                            {{ project.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Filter
+                    </button>
+
+                    <a href="{% url 'projects:manager-tasks' %}" class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+
+
+            <!-- TASK TABLE -->
+            {% if tasks %}
+
+            <div class="table-responsive">
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Project</th>
+                            <th>Assigned To</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                            <th>Review / Rework</th>
+                        </tr>
+
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for task in tasks %}
+                        <tr>
+
+                            <td>
+                                <strong>{{ task.title }}</strong>
+                            </td>
+
+                            <td>{{ task.project.title }}</td>
+
+                            <td>
+                                {% if task.assigned_to %}
+                                {{ task.assigned_to.username }}
+                                {% else %}
+                                Unassigned
+                                {% endif %}
+                            </td>
+
+                            <td>{{ task.get_priority_display }}</td>
+
+                            <td>{{ task.due_date|default:"Not set" }}</td>
+
+                            <td>{{ task.get_status_display }}</td>
+
+                            <td>
+                                <form method="POST" action="{% url 'projects:manager-update-task-status' task.id %}">
+                                    {% csrf_token %}
+
+                                    <select name="status" class="form-select mb-2">
+                                        {% for value, label in status_choices %}
+                                        <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td>
+                                {% if task.assigned_to %}
+                                <details>
+                                    <summary class="btn btn-outline-warning btn-sm">
+                                        Request Changes
+                                    </summary>
+
+                                    <form method="POST" action="{% url 'projects:manager-request-changes' task.id %}"
+                                        class="mt-3">
+
+                                        {% csrf_token %}
+
+                                        <textarea name="feedback" class="form-control mb-2" rows="4"
+                                            placeholder="Explain what needs to be corrected..." required></textarea>
+
+                                        <button type="submit" class="btn btn-warning btn-sm">
+                                            Send Back to Employee
+                                        </button>
+
+                                    </form>
+                                </details>
+                                {% else %}
+                                <span class="text-muted">Not assigned</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="manager-empty-inline">
+                No tasks found for the selected filters.
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}
+

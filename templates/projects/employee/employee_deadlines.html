@@ -1,0 +1,407 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}My Deadlines | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Deadlines{% endblock %}
+
+{% block dashboard_nav %}
+
+<style>
+.employee-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #e18a8a;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.employee-logout:hover {
+    background: rgba(190,90,90,.10);
+    border-color: rgba(190,90,90,.18);
+}
+</style>
+
+<a href="{% url 'employee-dashboard' %}">Dashboard</a>
+<a href="{% url 'projects:employee-projects' %}">Projects</a>
+<a href="{% url 'projects:employee-tasks' %}">Tasks</a>
+<a href="{% url 'projects:employee-rework-requests' %}">Rework Requests</a>
+<a href="{% url 'projects:employee-deadlines' %}" class="active">Deadlines</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'profile-page' %}">Profile</a>
+
+<hr>
+
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="employee-logout">Logout</button>
+</form>
+
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+.emp-deadlines-page {
+    color: #e7edf7;
+}
+
+.emp-deadlines-heading {
+    margin-bottom: 25px;
+}
+
+.emp-deadlines-heading h3 {
+    color: #e7edf7;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.emp-deadlines-heading p {
+    color: #9eacc1;
+}
+
+.emp-deadline-stat {
+    padding: 20px;
+    height: 100%;
+    border-radius: 14px;
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+}
+
+.emp-deadline-stat small {
+    color: #9eacc1;
+}
+
+.emp-deadline-stat h3 {
+    color: #e7edf7;
+    margin: 10px 0 0;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.emp-deadline-section {
+    margin-bottom: 30px;
+}
+
+.emp-deadline-section h5 {
+    color: #e7edf7;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.emp-deadline-card {
+    padding: 20px;
+    height: 100%;
+    border-radius: 14px;
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+}
+
+.emp-deadline-card h6 {
+    color: #e7edf7;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.emp-deadline-card p {
+    color: #aab8ce;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.emp-deadline-card strong {
+    color: #e7edf7;
+    font-weight: 500;
+}
+
+.emp-deadline-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(110,160,230,.12);
+    color: #a9c7ff;
+    font-size: 11px;
+    margin: 5px 5px 10px 0;
+}
+
+.emp-deadline-empty {
+    padding: 25px;
+    text-align: center;
+    color: #9eacc1;
+    background: rgba(13,27,48,.45);
+    border: 1px solid rgba(110,160,230,.12);
+    border-radius: 12px;
+}
+
+@media(max-width:576px) {
+    .emp-deadlines-heading h3 {
+        font-size: 21px;
+    }
+
+    .emp-deadline-card,
+    .emp-deadline-stat {
+        padding: 17px;
+    }
+}
+</style>
+
+
+<div class="emp-deadlines-page">
+
+    <div class="emp-deadlines-heading">
+        <h3>My Deadlines</h3>
+        <p>Track your overdue, today's and upcoming task deadlines.</p>
+
+        {% if department %}
+            <small style="color:#9eacc1;">
+                {{ department.name }}
+            </small>
+        {% endif %}
+    </div>
+
+
+    <!-- Deadline Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-deadline-stat">
+                <small>Total Deadlines</small>
+                <h3>{{ total_deadlines }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-deadline-stat">
+                <small>Overdue</small>
+                <h3>{{ overdue_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-deadline-stat">
+                <small>Due Today</small>
+                <h3>{{ today_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-deadline-stat">
+                <small>Completed</small>
+                <h3>{{ completed_count }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Overdue Tasks -->
+
+    <div class="emp-deadline-section">
+
+        <h5>Overdue Tasks</h5>
+
+        <div class="row g-3">
+
+            {% for task in overdue_tasks %}
+
+            <div class="col-12 col-lg-6">
+                <div class="emp-deadline-card">
+
+                    <h6>{{ task.title }}</h6>
+
+                    <span class="emp-deadline-badge">Overdue</span>
+                    <span class="emp-deadline-badge">
+                        {{ task.get_priority_display }} Priority
+                    </span>
+
+                    <p>
+                        Project:
+                        <strong>{{ task.project.title }}</strong>
+                    </p>
+
+                    <p>
+                        Due Date:
+                        <strong>{{ task.due_date|date:"d M Y" }}</strong>
+                    </p>
+
+                    <p>
+                        Status:
+                        <strong>{{ task.get_status_display }}</strong>
+                    </p>
+
+                </div>
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+                <div class="emp-deadline-empty">
+                    No overdue tasks. You're on track!
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Due Today -->
+
+    <div class="emp-deadline-section">
+
+        <h5>Due Today</h5>
+
+        <div class="row g-3">
+
+            {% for task in today_tasks %}
+
+            <div class="col-12 col-lg-6">
+                <div class="emp-deadline-card">
+
+                    <h6>{{ task.title }}</h6>
+
+                    <span class="emp-deadline-badge">Due Today</span>
+                    <span class="emp-deadline-badge">
+                        {{ task.get_priority_display }} Priority
+                    </span>
+
+                    <p>
+                        Project:
+                        <strong>{{ task.project.title }}</strong>
+                    </p>
+
+                    <p>
+                        Due Date:
+                        <strong>{{ task.due_date|date:"d M Y" }}</strong>
+                    </p>
+
+                    <p>
+                        Status:
+                        <strong>{{ task.get_status_display }}</strong>
+                    </p>
+
+                </div>
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+                <div class="emp-deadline-empty">
+                    No tasks are due today.
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Upcoming Tasks -->
+
+    <div class="emp-deadline-section">
+
+        <h5>Upcoming Tasks (Next 7 Days)</h5>
+
+        <div class="row g-3">
+
+            {% for task in upcoming_tasks %}
+
+            <div class="col-12 col-lg-6">
+                <div class="emp-deadline-card">
+
+                    <h6>{{ task.title }}</h6>
+
+                    <span class="emp-deadline-badge">Upcoming</span>
+                    <span class="emp-deadline-badge">
+                        {{ task.get_priority_display }} Priority
+                    </span>
+
+                    <p>
+                        Project:
+                        <strong>{{ task.project.title }}</strong>
+                    </p>
+
+                    <p>
+                        Due Date:
+                        <strong>{{ task.due_date|date:"d M Y" }}</strong>
+                    </p>
+
+                    <p>
+                        Status:
+                        <strong>{{ task.get_status_display }}</strong>
+                    </p>
+
+                </div>
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+                <div class="emp-deadline-empty">
+                    No upcoming deadlines in the next seven days.
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- Completed Tasks -->
+
+    <div class="emp-deadline-section">
+
+        <h5>Completed Tasks</h5>
+
+        <div class="row g-3">
+
+            {% for task in completed_tasks %}
+
+            <div class="col-12 col-lg-6">
+                <div class="emp-deadline-card">
+
+                    <h6>{{ task.title }}</h6>
+
+                    <span class="emp-deadline-badge">Completed</span>
+
+                    <p>
+                        Project:
+                        <strong>{{ task.project.title }}</strong>
+                    </p>
+
+                    <p>
+                        Deadline:
+                        <strong>{{ task.due_date|date:"d M Y" }}</strong>
+                    </p>
+
+                </div>
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+                <div class="emp-deadline-empty">
+                    No completed tasks yet.
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

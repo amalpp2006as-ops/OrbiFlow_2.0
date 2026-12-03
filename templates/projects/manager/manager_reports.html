@@ -1,0 +1,821 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Department Reports | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Department Reports{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}">Tasks</a>
+<a href="{% url 'projects:manager-task-reviews' %}">Task Reviews</a>
+<a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:manager-reports' %}" class="active">Reports</a>
+<hr>
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+.mgr-rep-page {
+    color: #e8edf7;
+}
+
+/* PAGE INTRO */
+.mgr-rep-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.mgr-rep-intro h3 {
+    color: #8bb8ff;
+    margin-bottom: 8px;
+}
+
+.mgr-rep-intro p,
+.mgr-rep-muted {
+    color: #a6b5cc;
+}
+
+/* GLASS DATE CARD */
+.mgr-rep-date {
+    background: rgba(13, 27, 48, 0.65);
+    border: 1px solid rgba(110, 160, 230, 0.2);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* GLASS REPORT CARDS */
+.mgr-rep-card {
+    background: rgba(13, 27, 48, 0.72);
+    border: 1px solid rgba(110, 160, 230, 0.16);
+    border-radius: 15px;
+    padding: 22px;
+    height: 100%;
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+
+    transition: border-color 0.25s ease,
+                background 0.25s ease;
+}
+
+.mgr-rep-card:hover {
+    background: rgba(18, 38, 66, 0.82);
+    border-color: rgba(110, 160, 230, 0.35);
+}
+
+/* STATISTICS */
+.mgr-rep-stat span {
+    color: #a6b5cc;
+    font-size: 13px;
+}
+
+.mgr-rep-stat strong {
+    display: block;
+    color: #8bb8ff;
+    font-size: 28px;
+    margin-top: 10px;
+}
+
+/* SECTION HEADINGS */
+.mgr-rep-section-title {
+    color: #9bc2ff;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+/* CHARTS */
+.mgr-rep-chart {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+.mgr-rep-card canvas {
+    max-width: 100%;
+}
+
+/* EMPLOYEE TABLE */
+.mgr-rep-table {
+    color: #dce6f5;
+    margin-top: 15px;
+    background: transparent;
+    --bs-table-bg: transparent;
+    --bs-table-color: #dce6f5;
+    --bs-table-border-color: rgba(130, 160, 200, 0.15);
+}
+
+.mgr-rep-table th {
+    color: #8bb8ff;
+    font-size: 12px;
+    white-space: nowrap;
+    border-bottom-color: rgba(130, 160, 200, 0.25);
+    background: transparent;
+}
+
+.mgr-rep-table td {
+    color: #dce6f5;
+    border-bottom-color: rgba(130, 160, 200, 0.13);
+    vertical-align: middle;
+    background: transparent;
+}
+
+.mgr-rep-table tbody tr:hover {
+    background: rgba(70, 120, 190, 0.09);
+}
+
+/* COMPLETION PROGRESS */
+.mgr-rep-progress {
+    height: 7px;
+    background: #17263c;
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 75px;
+}
+
+.mgr-rep-progress div {
+    height: 100%;
+    background: linear-gradient(90deg, #3978c9, #91bdff);
+    border-radius: 10px;
+}
+
+/* EMPTY STATE */
+.mgr-rep-empty {
+    color: #9eacc1;
+    text-align: center;
+    padding: 25px;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 576px) {
+    .mgr-rep-card {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .mgr-rep-chart {
+        height: 240px;
+    }
+
+    .mgr-rep-stat strong {
+        font-size: 23px;
+    }
+
+    .mgr-rep-date {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="mgr-rep-page">
+
+    <!-- REPORT INTRO -->
+    <div class="mgr-rep-intro">
+
+        <div>
+            <h3>Business Intelligence & Analytics</h3>
+
+            <p>
+                {% if department %}
+                    Performance and operational analytics for
+                    {{ department.name }}.
+                {% else %}
+                    Performance and operational analytics for your projects and tasks.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="mgr-rep-date">
+            <strong>Report Generated:</strong>
+            {% now "d M Y" %}
+            <br>
+            <strong>Reporting Period:</strong>
+            All Time
+        </div>
+
+    </div>
+
+
+    <!-- OVERVIEW -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-6 col-md-3">
+            <div class="mgr-rep-card mgr-rep-stat">
+                <span>Total Projects</span>
+                <strong>{{ total_projects }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="mgr-rep-card mgr-rep-stat">
+                <span>Total Tasks</span>
+                <strong>{{ total_tasks }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="mgr-rep-card mgr-rep-stat">
+                <span>Completed Projects</span>
+                <strong>{{ completed_projects }}</strong>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="mgr-rep-card mgr-rep-stat">
+                <span>Task Completion Rate</span>
+                <strong>{{ task_completion_rate }}%</strong>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- PROJECT AND TASK CHARTS -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-12 col-lg-6">
+            <div class="mgr-rep-card">
+
+                <h5 class="mgr-rep-section-title">Project Status</h5>
+                <p class="mgr-rep-muted small">
+                    Distribution of projects by current status.
+                </p>
+
+                <div class="mgr-rep-chart">
+                    <canvas id="projectStatusChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-lg-6">
+            <div class="mgr-rep-card">
+
+                <h5 class="mgr-rep-section-title">Task Status</h5>
+                <p class="mgr-rep-muted small">
+                    Current progress of department tasks.
+                </p>
+
+                <div class="mgr-rep-chart">
+                    <canvas id="taskStatusChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MONTHLY ACTIVITY -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-12">
+            <div class="mgr-rep-card">
+
+                <h5 class="mgr-rep-section-title">
+                    Monthly Task Creation Trend
+                </h5>
+
+                <p class="mgr-rep-muted small">
+                    Number of tasks created each month.
+                </p>
+
+                <div class="mgr-rep-chart">
+                    <canvas id="monthlyActivityChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- DEADLINE ANALYSIS -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-12 col-lg-6">
+            <div class="mgr-rep-card">
+
+                <h5 class="mgr-rep-section-title">
+                    Deadline Analysis
+                </h5>
+
+                <p class="mgr-rep-muted small">
+                    Overdue and upcoming projects and tasks.
+                </p>
+
+                <div class="mgr-rep-chart">
+                    <canvas id="deadlineChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-lg-6">
+
+            <div class="mgr-rep-card">
+
+                <h5 class="mgr-rep-section-title">
+                    Deadline Summary
+                </h5>
+
+                <p class="mgr-rep-muted small">
+                    Current deadline overview.
+                </p>
+
+                <div class="row g-3 mt-2">
+
+                    <div class="col-6">
+                        <div class="mgr-rep-stat">
+                            <span>Overdue Projects</span>
+                            <strong>{{ overdue_projects }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="mgr-rep-stat">
+                            <span>Overdue Tasks</span>
+                            <strong>{{ overdue_tasks }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="mgr-rep-stat">
+                            <span>Upcoming Projects</span>
+                            <strong>{{ upcoming_projects }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="mgr-rep-stat">
+                            <span>Upcoming Tasks</span>
+                            <strong>{{ upcoming_tasks }}</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- EMPLOYEE WORKLOAD -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-12">
+
+            <div class="mgr-rep-card">
+
+                <h5 class="mgr-rep-section-title">
+                    Employee Workload & Performance
+                </h5>
+
+                <p class="mgr-rep-muted small">
+                    Task assignments and completion by employee.
+                </p>
+
+                {% if employee_reports %}
+
+                <div class="mgr-rep-chart mb-4">
+                    <canvas id="employeeWorkloadChart"></canvas>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table mgr-rep-table">
+
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Total Tasks</th>
+                                <th>Completed</th>
+                                <th>Pending</th>
+                                <th>Completion Rate</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for employee in employee_reports %}
+
+                            <tr>
+                                <td><strong>{{ employee.name }}</strong></td>
+
+                                <td>{{ employee.total_tasks }}</td>
+
+                                <td>{{ employee.completed_tasks }}</td>
+
+                                <td>{{ employee.pending_tasks }}</td>
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {{ employee.completion_rate }}%
+
+                                        <div class="mgr-rep-progress">
+                                            <div style="width: {{ employee.completion_rate }}%;"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="mgr-rep-empty">
+                    No employee workload data available yet.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHART DATA -->
+{{ project_status|json_script:"project-status-data" }}
+{{ task_status|json_script:"task-status-data" }}
+{{ monthly_reports|json_script:"monthly-activity-data" }}
+{{ employee_reports|json_script:"employee-workload-data" }}
+
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const gold = "#dfa667";
+    const textColor = "#c9c9c9";
+    const gridColor = "rgba(255,255,255,0.08)";
+
+    const projectData = JSON.parse(
+        document.getElementById("project-status-data").textContent
+    );
+
+    const taskData = JSON.parse(
+        document.getElementById("task-status-data").textContent
+    );
+
+    const monthlyData = JSON.parse(
+        document.getElementById("monthly-activity-data").textContent
+    );
+
+    const employeeData = JSON.parse(
+        document.getElementById("employee-workload-data").textContent
+    );
+
+
+    // PROJECT STATUS DOUGHNUT
+    new Chart(document.getElementById("projectStatusChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: [
+                "Not Started",
+                "In Progress",
+                "On Hold",
+                "Completed",
+                "Cancelled"
+            ],
+
+            datasets: [{
+                data: [
+                    projectData.not_started,
+                    projectData.in_progress,
+                    projectData.on_hold,
+                    projectData.completed,
+                    projectData.cancelled
+                ],
+
+                backgroundColor: [
+                    "#6c757d",
+                    "#dfa667",
+                    "#d97706",
+                    "#198754",
+                    "#dc3545"
+                ],
+
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        color: textColor,
+                        padding: 18
+                    }
+                }
+            }
+        }
+    });
+
+
+    // TASK STATUS BAR
+    new Chart(document.getElementById("taskStatusChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: [
+                "To Do",
+                "In Progress",
+                "In Review",
+                "Completed"
+            ],
+
+            datasets: [{
+                label: "Tasks",
+
+                data: [
+                    taskData.todo,
+                    taskData.in_progress,
+                    taskData.in_review,
+                    taskData.completed
+                ],
+
+                backgroundColor: gold,
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: textColor,
+                        precision: 0
+                    },
+                    grid: {
+                        color: gridColor
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: textColor
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+
+    // MONTHLY TASK CREATION TREND
+    new Chart(document.getElementById("monthlyActivityChart"), {
+
+        type: "line",
+
+        data: {
+            labels: monthlyData.map(item => item.month),
+
+            datasets: [{
+                label: "Tasks Created",
+
+                data: monthlyData.map(item => item.total),
+
+                borderColor: gold,
+                backgroundColor: "rgba(223,166,103,0.15)",
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: textColor,
+                        precision: 0
+                    },
+                    grid: {
+                        color: gridColor
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: textColor
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: textColor
+                    }
+                }
+            }
+        }
+    });
+
+
+    // DEADLINE ANALYSIS
+    new Chart(document.getElementById("deadlineChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: ["Projects", "Tasks"],
+
+            datasets: [
+                {
+                    label: "Overdue",
+
+                    data: [
+                        {{ overdue_projects }},
+                        {{ overdue_tasks }}
+                    ],
+
+                    backgroundColor: "#dc3545",
+                    borderRadius: 5
+                },
+
+                {
+                    label: "Upcoming",
+
+                    data: [
+                        {{ upcoming_projects }},
+                        {{ upcoming_tasks }}
+                    ],
+
+                    backgroundColor: gold,
+                    borderRadius: 5
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: textColor,
+                        precision: 0
+                    },
+                    grid: {
+                        color: gridColor
+                    }
+                },
+
+                x: {
+                    ticks: {
+                        color: textColor
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: textColor
+                    }
+                }
+            }
+        }
+    });
+
+
+    // EMPLOYEE WORKLOAD
+    const employeeCanvas = document.getElementById("employeeWorkloadChart");
+
+    if (employeeCanvas && employeeData.length > 0) {
+
+        new Chart(employeeCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: employeeData.map(item => item.name),
+
+                datasets: [
+                    {
+                        label: "Total Tasks",
+                        data: employeeData.map(item => item.total_tasks),
+                        backgroundColor: "#555",
+                        borderRadius: 5
+                    },
+
+                    {
+                        label: "Completed Tasks",
+                        data: employeeData.map(item => item.completed_tasks),
+                        backgroundColor: gold,
+                        borderRadius: 5
+                    }
+                ]
+            },
+
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: textColor,
+                            precision: 0
+                        },
+                        grid: {
+                            color: gridColor
+                        }
+                    },
+
+                    y: {
+                        ticks: {
+                            color: textColor
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: textColor
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

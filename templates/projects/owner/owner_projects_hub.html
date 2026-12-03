@@ -1,0 +1,309 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Departments | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Department Management
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+    .prj-shell { color: #E7EDF7; }
+    .prj-panel {
+        background: rgba(25, 39, 61, 0.85);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+    .prj-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .prj-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #E7EDF7; }
+    .prj-sub { font-size: 12px; color: #AAB8CC; }
+    .prj-stat {
+        background: #19273D;
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 18px 20px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .prj-stat:hover { transform: scale(1.02); border-color: #8EACF5; }
+    .prj-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #AAB8CC; font-weight: 700; }
+    .prj-stat-val { font-size: 28px; font-weight: 800; color: #E7EDF7; margin-top: 6px; }
+    .prj-btn {
+        background: #8EACF5;
+        color: #0B1424 !important;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 15px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .prj-btn:hover { background: #AFC5FA; transform: scale(1.03); }
+    .prj-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .prj-table th {
+        background: #16263D;
+        color: #AAB8CC;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .prj-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #30415C;
+        color: #E7EDF7;
+        vertical-align: middle;
+    }
+    .prj-table tr:last-child td { border-bottom: none; }
+    .prj-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(142, 172, 245, 0.14);
+        color: #AFC5FA;
+    }
+    .prj-badge-warn { background: rgba(223, 166, 103, 0.18); color: #dfa667; }
+    .prj-badge-ok { background: rgba(25, 135, 84, 0.18); color: #4cd964; }
+    .prj-badge-danger { background: rgba(220, 53, 69, 0.18); color: #ff6b6b; }
+    .prj-input, .prj-select {
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #E7EDF7;
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 13px;
+    }
+    .prj-input:focus, .prj-select:focus { border-color: #8EACF5; outline: none; }
+    .prj-modal-content { background: #19273D; border: 1px solid #30415C; color: #E7EDF7; border-radius: 14px; }
+</style>
+
+<div class="prj-shell">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="prj-stat">
+                <div class="prj-stat-label">Pending Requests</div>
+                <div class="prj-stat-val">{{ pending_requests_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="prj-stat">
+                <div class="prj-stat-label">Active Projects</div>
+                <div class="prj-stat-val">{{ active_projects_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="prj-stat">
+                <div class="prj-stat-label">Completed</div>
+                <div class="prj-stat-val">{{ completed_projects_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 d-flex align-items-center justify-content-md-end">
+            <button type="button" class="prj-btn" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+                <i class="fa fa-plus"></i> New Official Project
+            </button>
+        </div>
+    </div>
+
+    <div class="prj-panel">
+        <div class="prj-header">
+            <div>
+                <h5>Customer Project Requests</h5>
+                <span class="prj-sub">Review incoming client requests and convert approved ones into official projects</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="prj-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Customer</th>
+                        <th>Priority</th>
+                        <th>Budget</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in project_requests %}
+                    <tr>
+                        <td class="fw-semibold">{{ req.title }}</td>
+                        <td>{{ req.requested_by.get_full_name|default:req.requested_by.username }}</td>
+                        <td><span class="prj-badge">{{ req.get_priority_display }}</span></td>
+                        <td>{% if req.estimated_budget %}${{ req.estimated_budget }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if req.status == 'CONVERTED' or req.status == 'APPROVED' %}
+                                <span class="prj-badge prj-badge-ok">{{ req.get_status_display }}</span>
+                            {% elif req.status == 'REJECTED' %}
+                                <span class="prj-badge prj-badge-danger">{{ req.get_status_display }}</span>
+                            {% else %}
+                                <span class="prj-badge prj-badge-warn">{{ req.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'projects:review-project-request' req.id %}" class="prj-btn" style="padding: 5px 12px; font-size: 12px;">
+                                Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 prj-sub">No customer project requests submitted yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="prj-panel mb-0">
+        <div class="prj-header">
+            <div>
+                <h5>Official Company Projects ({{ total_projects_count }})</h5>
+                <span class="prj-sub">Active and completed initiatives across your departments</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="prj-table">
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Department</th>
+                        <th>Project Manager</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ project.title }}</div>
+                            <div class="prj-sub">
+                                {% if project.customer %}Client: {{ project.customer.get_full_name|default:project.customer.username }}{% else %}Internal Project{% endif %}
+                            </div>
+                        </td>
+                        <td><span class="prj-badge">{{ project.department.name|default:"Unassigned" }}</span></td>
+                        <td>{% if project.project_manager %}{{ project.project_manager.get_full_name|default:project.project_manager.username }}{% else %}—{% endif %}</td>
+                        <td>{{ project.deadline|date:"M d, Y"|default:"—" }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'projects:update-project-status' project.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <select name="status" class="prj-select" onchange="this.form.submit()">
+                                    {% for code, label in status_choices %}
+                                        <option value="{{ code }}" {% if project.status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 prj-sub">No official projects yet. Convert a customer request or create a new project.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createProjectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content prj-modal-content">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold">Create Official Project</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'projects:create-official-project' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small">Project Title</label>
+                        <input type="text" name="title" class="form-control prj-input" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Description</label>
+                        <textarea name="description" rows="3" class="form-control prj-input" required></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small">Department</label>
+                            <select name="department" class="form-select prj-select">
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Project Manager</label>
+                            <select name="project_manager" class="form-select prj-select">
+                                <option value="">Select Manager</option>
+                                {% for mgr in managers %}
+                                    <option value="{{ mgr.id }}">{{ mgr.get_full_name|default:mgr.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Priority</label>
+                            <select name="priority" class="form-select prj-select">
+                                {% for code, label in priority_choices %}
+                                    <option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small">Start Date</label>
+                            <input type="date" name="start_date" class="form-control prj-input">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Deadline</label>
+                            <input type="date" name="deadline" class="form-control prj-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="prj-btn">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,332 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}My Tasks | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Tasks{% endblock %}
+
+{% block dashboard_nav %}
+
+<style>
+.employee-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #e18a8a;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.employee-logout:hover {
+    background: rgba(190,90,90,.10);
+    border-color: rgba(190,90,90,.18);
+}
+</style>
+
+<a href="{% url 'employee-dashboard' %}">Dashboard</a>
+<a href="{% url 'projects:employee-projects' %}">Projects</a>
+<a href="{% url 'projects:employee-tasks' %}" class="active">Tasks</a>
+<a href="{% url 'projects:employee-rework-requests' %}">Rework Requests</a>
+<a href="{% url 'projects:employee-deadlines' %}">Deadlines</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'profile-page' %}">Profile</a>
+
+<hr>
+
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="employee-logout">Logout</button>
+</form>
+
+{% endblock %}
+
+
+{% block dashboard_content %}
+
+<style>
+.emp-tasks-page {
+    color: #e7edf7;
+}
+
+.emp-tasks-heading {
+    margin-bottom: 25px;
+}
+
+.emp-tasks-heading h3 {
+    color: #e7edf7;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.emp-tasks-heading p {
+    color: #9eacc1;
+}
+
+.emp-task-stat {
+    padding: 20px;
+    height: 100%;
+    border-radius: 14px;
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+}
+
+.emp-task-stat small {
+    color: #9eacc1;
+}
+
+.emp-task-stat h3 {
+    color: #e7edf7;
+    margin: 10px 0 0;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.emp-task-card {
+    padding: 22px;
+    height: 100%;
+    border-radius: 15px;
+    background: rgba(13,27,48,.72);
+    border: 1px solid rgba(110,160,230,.16);
+    box-shadow: 0 8px 30px rgba(0,0,0,.20);
+}
+
+.emp-task-card h5 {
+    color: #e7edf7;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.emp-task-description {
+    color: #9eacc1;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.emp-task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 15px 0;
+}
+
+.emp-task-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(110,160,230,.12);
+    color: #a9c7ff;
+    font-size: 11px;
+}
+
+.emp-task-details {
+    border-top: 1px solid rgba(130,160,200,.15);
+    padding-top: 14px;
+}
+
+.emp-task-details p {
+    color: #aab8ce;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.emp-task-details strong {
+    color: #e7edf7;
+    font-weight: 500;
+}
+
+.emp-task-button {
+    display: inline-block;
+    padding: 9px 15px;
+    border-radius: 8px;
+    background: rgba(110,160,230,.13);
+    border: 1px solid rgba(110,160,230,.25);
+    color: #a9c7ff;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.emp-task-button:hover {
+    background: rgba(110,160,230,.22);
+    color: #dce6f5;
+}
+
+.emp-task-empty {
+    padding: 45px 20px;
+    text-align: center;
+    color: #9eacc1;
+}
+
+.emp-task-empty h5 {
+    color: #dce6f5;
+    margin-bottom: 10px;
+}
+
+@media(max-width:576px) {
+    .emp-tasks-heading h3 {
+        font-size: 21px;
+    }
+
+    .emp-task-card,
+    .emp-task-stat {
+        padding: 17px;
+    }
+}
+</style>
+
+
+<div class="emp-tasks-page">
+
+    <div class="emp-tasks-heading">
+        <h3>My Tasks</h3>
+        <p>View and track the tasks assigned to you.</p>
+
+        {% if department %}
+            <small style="color:#9eacc1;">
+                {{ department.name }}
+            </small>
+        {% endif %}
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-task-stat">
+                <small>Total Tasks</small>
+                <h3>{{ total_tasks }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-task-stat">
+                <small>Pending</small>
+                <h3>{{ pending_tasks }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-task-stat">
+                <small>In Progress</small>
+                <h3>{{ in_progress_tasks }}</h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="emp-task-stat">
+                <small>Completed</small>
+                <h3>{{ completed_tasks }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        {% for task in tasks %}
+
+        <div class="col-12 col-lg-6">
+
+            <div class="emp-task-card">
+
+                <h5>{{ task.title }}</h5>
+
+                <p class="emp-task-description">
+                    {{ task.description|default:"No task description available." }}
+                </p>
+
+                <div class="emp-task-meta">
+
+                    <span class="emp-task-badge">
+                        {{ task.get_status_display }}
+                    </span>
+
+                    <span class="emp-task-badge">
+                        {{ task.get_priority_display }} Priority
+                    </span>
+
+                </div>
+
+                <div class="emp-task-details">
+
+                    <p>
+                        Project:
+                        <strong>{{ task.project.title }}</strong>
+                    </p>
+
+                    <p>
+                        Department:
+                        <strong>
+                            {{ task.department.name|default:"Not assigned" }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Assigned By:
+                        <strong>
+                            {{ task.created_by.get_full_name|default:task.created_by.username }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Due Date:
+                        <strong>
+                            {{ task.due_date|date:"d M Y"|default:"Not set" }}
+                        </strong>
+                    </p>
+
+                    <a href="{% url 'projects:employee-projects' %}"
+                       class="emp-task-button">
+                        View Projects
+                    </a>
+                    {% if task.status != 'COMPLETED' %}
+                    <details style="margin-top:15px;">
+                        <summary class="emp-task-button" style="cursor:pointer;">Submit Work</summary>
+                        <form method="POST" action="{% url 'projects:employee-submit-work' task.id %}" enctype="multipart/form-data" style="margin-top:15px;">
+                            {% csrf_token %}
+                            <label>Work Description</label>
+                            <textarea name="description" required rows="4" class="form-control mb-3"></textarea>
+                            <label>GitHub Repository URL</label>
+                            <input type="url" name="github_url" class="form-control mb-3">
+                            <label>Commit / Pull Request URL</label>
+                            <input type="url" name="commit_url" class="form-control mb-3">
+                            <label>Attachments (Maximum 5 files, 10 MB each)</label>
+                            <input type="file" name="attachments" multiple class="form-control mb-3">
+                            <button type="submit" class="emp-task-button">Submit for Review</button>
+                        </form>
+                    </details>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="emp-task-card emp-task-empty">
+                <h5>No Tasks Assigned Yet</h5>
+                <p>Your manager's assigned tasks will appear here.</p>
+
+                <a href="{% url 'projects:employee-projects' %}"
+                   class="emp-task-button">
+                    View Projects
+                </a>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

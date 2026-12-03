@@ -1,0 +1,416 @@
+{% extends "core/layouts/customer_base.html" %}
+
+{% block title %}My Project Requests | OrbiFlow{% endblock %}
+
+{% block customer_content %}
+
+<style>
+.my-requests-page {
+    width: 100%;
+}
+
+.my-requests-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.my-requests-header h3 {
+    color: #0B192C;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.my-requests-header p {
+    color: #64748B;
+    font-size: 14px;
+    margin: 0;
+}
+
+.new-request-btn {
+    background: #2563EB;
+    color: #FFFFFF;
+    padding: 11px 19px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.new-request-btn:hover {
+    background: #1D4ED8;
+    color: #FFFFFF;
+}
+
+.request-list-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.request-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.request-card-top h5 {
+    color: #0B192C;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.request-category {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.request-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+.status-review {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.status-info {
+    background: #EDE9FE;
+    color: #6D28D9;
+}
+
+.status-approved {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.status-rejected {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.status-converted {
+    background: #E0E7FF;
+    color: #3730A3;
+}
+
+.request-description {
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 21px;
+}
+
+.request-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 19px;
+}
+
+.request-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.request-detail-item span:first-child {
+    color: #64748B;
+    font-size: 11px;
+}
+
+.request-detail-item span:last-child {
+    color: #0B192C;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.request-review-note {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-left: 3px solid #2563EB;
+    padding: 14px 16px;
+    border-radius: 9px;
+    margin-top: 19px;
+}
+
+.request-review-note h6 {
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.request-review-note p {
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.request-timeline {
+    margin-top: 22px;
+    padding-top: 19px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.request-timeline h6 {
+    color: #0B192C;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.timeline-item {
+    position: relative;
+    border-left: 2px solid #BFDBFE;
+    padding: 0 0 17px 17px;
+    margin-left: 5px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2563EB;
+}
+
+.timeline-item strong {
+    display: block;
+    color: #1E293B;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.timeline-item p {
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.timeline-item small {
+    display: block;
+    color: #94A3B8;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.request-empty {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.request-empty h5 {
+    color: #0B192C;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.request-empty p {
+    color: #64748B;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .request-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .request-list-card {
+        padding: 19px;
+    }
+
+    .my-requests-header {
+        align-items: stretch;
+    }
+
+    .new-request-btn {
+        text-align: center;
+    }
+}
+</style>
+
+
+<div class="my-requests-page">
+
+    <div class="my-requests-header">
+
+        <div>
+            <h3>My Project Requests</h3>
+            <p>Track your submitted requests, company reviews and service progress.</p>
+        </div>
+
+        <a href="{% url 'projects:customer-request-project' %}" class="new-request-btn">
+            <i class="bi bi-plus-lg me-1"></i> New Project Request
+        </a>
+
+    </div>
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    {% for project_request in project_requests %}
+
+        <div class="request-list-card">
+
+            <div class="request-card-top">
+
+                <div>
+                    <h5>{{ project_request.title }}</h5>
+
+                    <span class="request-category">
+                        {{ project_request.get_category_display }}
+                    </span>
+                </div>
+
+                {% if project_request.status == 'PENDING' %}
+                    <span class="request-status status-pending">Pending</span>
+
+                {% elif project_request.status == 'UNDER_REVIEW' %}
+                    <span class="request-status status-review">Under Review</span>
+
+                {% elif project_request.status == 'MORE_INFO' %}
+                    <span class="request-status status-info">More Information Required</span>
+
+                {% elif project_request.status == 'APPROVED' %}
+                    <span class="request-status status-approved">Approved</span>
+
+                {% elif project_request.status == 'REJECTED' %}
+                    <span class="request-status status-rejected">Rejected</span>
+
+                {% elif project_request.status == 'CONVERTED' %}
+                    <span class="request-status status-converted">Converted to Project</span>
+                {% endif %}
+
+            </div>
+
+
+            <p class="request-description">
+                {{ project_request.description|truncatewords:35 }}
+            </p>
+
+
+            <div class="request-details">
+
+                <div class="request-detail-item">
+                    <span>Priority</span>
+                    <span>{{ project_request.get_priority_display }}</span>
+                </div>
+
+                <div class="request-detail-item">
+                    <span>Department</span>
+                    <span>{{ project_request.department.name|default:"Awaiting assignment" }}</span>
+                </div>
+
+                <div class="request-detail-item">
+                    <span>Submitted On</span>
+                    <span>{{ project_request.created_at|date:"d M Y" }}</span>
+                </div>
+
+                <div class="request-detail-item">
+                    <span>Expected Completion</span>
+                    <span>{{ project_request.expected_completion_date|date:"d M Y"|default:"Not specified" }}</span>
+                </div>
+
+            </div>
+
+
+            {% if project_request.review_note %}
+                <div class="request-review-note">
+                    <h6><i class="bi bi-chat-left-text me-1"></i> Company Response</h6>
+                    <p>{{ project_request.review_note }}</p>
+                </div>
+            {% endif %}
+
+
+            <div class="request-timeline">
+
+                <h6><i class="bi bi-clock-history me-1"></i> Request Activity</h6>
+
+                {% for activity in project_request.activities.all|slice:":3" %}
+
+                    <div class="timeline-item">
+                        <strong>{{ activity.action|title }}</strong>
+                        <p>{{ activity.description }}</p>
+                        <small>{{ activity.created_at|date:"d M Y, h:i A" }}</small>
+                    </div>
+
+                {% empty %}
+
+                    <p class="text-muted small">
+                        Your request has been submitted. Further updates will appear here.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="request-empty">
+
+            <h5>No Project Requests Yet</h5>
+
+            <p>
+                You haven't submitted any service requests yet.
+                Start by sharing your requirements with OrbiFlow.
+            </p>
+
+            <a href="{% url 'projects:customer-request-project' %}" class="new-request-btn">
+                <i class="bi bi-plus-lg me-1"></i> Submit Your First Request
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,364 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Review Project Request | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Review Project Request
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+    .review-page {
+        color: #E7EDF7;
+    }
+
+    .review-card {
+        background: #19273D;
+        border: 1px solid #30415C;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .review-card h5 {
+        color: #E7EDF7;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .review-label {
+        color: #AAB8CC;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .review-value {
+        color: #E7EDF7;
+        margin-bottom: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .review-page input,
+    .review-page select,
+    .review-page textarea {
+        background: #111C2D;
+        color: #E7EDF7;
+        border: 1px solid #30415C;
+        border-radius: 7px;
+        padding: 10px;
+        width: 100%;
+        margin-bottom: 14px;
+    }
+
+    .review-page option {
+        background: #111C2D;
+    }
+
+    .review-btn {
+        border: none;
+        border-radius: 7px;
+        padding: 10px 16px;
+        font-weight: 600;
+        margin: 4px;
+        cursor: pointer;
+    }
+
+    .btn-review {
+        background: #DFA667;
+        color: #111;
+    }
+
+    .btn-info {
+        background: #477FAE;
+        color: white;
+    }
+
+    .btn-reject {
+        background: #A94452;
+        color: white;
+    }
+
+    .btn-convert {
+        background: #38866A;
+        color: white;
+    }
+
+    .review-link {
+        color: #DFA667;
+        text-decoration: none;
+    }
+
+    .review-link:hover {
+        text-decoration: underline;
+    }
+
+    .review-activity {
+        border-left: 2px solid #DFA667;
+        padding: 4px 0 14px 16px;
+        margin-left: 5px;
+    }
+
+    .review-muted {
+        color: #AAB8CC;
+        font-size: 13px;
+    }
+</style>
+
+<div class="review-page">
+
+    <!-- Request information -->
+    <div class="review-card">
+        <h5>Project Request Information</h5>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="review-label">Project Title</div>
+                <div class="review-value">{{ project_request.title }}</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="review-label">Customer</div>
+                <div class="review-value">
+                    {{ project_request.requested_by.get_full_name|default:project_request.requested_by.username }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="review-label">Category</div>
+                <div class="review-value">{{ project_request.get_category_display }}</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="review-label">Priority</div>
+                <div class="review-value">{{ project_request.get_priority_display }}</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="review-label">Current Status</div>
+                <div class="review-value">{{ project_request.get_status_display }}</div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="review-label">Submitted On</div>
+                <div class="review-value">{{ project_request.created_at|date:"d M Y, h:i A" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project description -->
+    <div class="review-card">
+        <h5>Project Details</h5>
+
+        <div class="review-label">Description</div>
+        <div class="review-value">{{ project_request.description|linebreaksbr }}</div>
+
+        {% if project_request.problem_statement %}
+            <div class="review-label">Problem Statement</div>
+            <div class="review-value">{{ project_request.problem_statement|linebreaksbr }}</div>
+        {% endif %}
+
+        {% if project_request.expected_outcome %}
+            <div class="review-label">Expected Outcome</div>
+            <div class="review-value">{{ project_request.expected_outcome|linebreaksbr }}</div>
+        {% endif %}
+
+        {% if project_request.technologies %}
+            <div class="review-label">Technologies</div>
+            <div class="review-value">{{ project_request.technologies }}</div>
+        {% endif %}
+
+        {% if project_request.reason %}
+            <div class="review-label">Reason</div>
+            <div class="review-value">{{ project_request.reason|linebreaksbr }}</div>
+        {% endif %}
+
+        {% if project_request.additional_notes %}
+            <div class="review-label">Additional Notes</div>
+            <div class="review-value">{{ project_request.additional_notes|linebreaksbr }}</div>
+        {% endif %}
+    </div>
+
+    <!-- Budget and dates -->
+    <div class="review-card">
+        <h5>Estimated Budget and Timeline</h5>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="review-label">Estimated Budget</div>
+                <div class="review-value">
+                    {% if project_request.estimated_budget %}
+                        ₹{{ project_request.estimated_budget }}
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-label">Estimated Start</div>
+                <div class="review-value">
+                    {{ project_request.estimated_start_date|default:"Not specified" }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="review-label">Expected Completion</div>
+                <div class="review-value">
+                    {{ project_request.expected_completion_date|default:"Not specified" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attachments -->
+    <div class="review-card">
+        <h5>Attachments</h5>
+
+        {% for attachment in attachments %}
+            <div class="mb-3">
+                <a class="review-link"
+                   href="{{ attachment.file.url }}"
+                   target="_blank">
+                    {{ attachment.original_name }}
+                </a>
+
+                <div class="review-muted">
+                    Uploaded {{ attachment.uploaded_at|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+        {% empty %}
+            <p class="review-muted">No attachments provided.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Review history -->
+    <div class="review-card">
+        <h5>Activity History</h5>
+
+        {% for activity in activities %}
+            <div class="review-activity">
+                <strong>{{ activity.action }}</strong>
+
+                <p class="review-value mb-1">
+                    {{ activity.description }}
+                </p>
+
+                <div class="review-muted">
+                    {% if activity.performed_by %}
+                        {{ activity.performed_by.username }}
+                    {% else %}
+                        System
+                    {% endif %}
+                    · {{ activity.created_at|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+        {% empty %}
+            <p class="review-muted">No activity recorded yet.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Update status -->
+    {% if project_request.status != "CONVERTED" %}
+    <div class="review-card">
+        <h5>Update Request Status</h5>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Review Note</label>
+            <textarea name="review_note"
+                      rows="4"
+                      placeholder="Enter your review comments...">{{ project_request.review_note }}</textarea>
+
+            <button type="submit"
+                    name="action"
+                    value="UNDER_REVIEW"
+                    class="review-btn btn-review">
+                Under Review
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="MORE_INFO"
+                    class="review-btn btn-info">
+                Request More Information
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="REJECTED"
+                    class="review-btn btn-reject">
+                Reject Request
+            </button>
+        </form>
+    </div>
+
+    <!-- Convert into official project -->
+    <div class="review-card">
+        <h5>Convert into Official Project</h5>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="convert">
+
+            <label>Assign Department</label>
+            <select name="department">
+                <option value="">Use requested department</option>
+
+                {% for department in departments %}
+                    <option value="{{ department.id }}"
+                        {% if project_request.department_id == department.id %}selected{% endif %}>
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Assign Project Manager</label>
+            <select name="project_manager">
+                <option value="">Select a manager</option>
+
+                {% for manager in managers %}
+                    <option value="{{ manager.id }}">
+                        {{ manager.get_full_name|default:manager.username }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Project Start Date</label>
+            <input type="date"
+                   name="start_date"
+                   value="{{ project_request.estimated_start_date|date:'Y-m-d' }}">
+
+            <label>Project Deadline</label>
+            <input type="date"
+                   name="deadline"
+                   value="{{ project_request.expected_completion_date|date:'Y-m-d' }}">
+
+            <label>Conversion Note</label>
+            <textarea name="review_note"
+                      rows="3"
+                      placeholder="Add an approval or conversion note..."></textarea>
+
+            <button type="submit" class="review-btn btn-convert">
+                Convert to Official Project
+            </button>
+        </form>
+    </div>
+    {% else %}
+        <div class="review-card">
+            <h5>Project Conversion</h5>
+            <p class="review-muted">
+                This request has already been converted into an official project.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Department Projects | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Department Projects{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}" class="active">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}">Tasks</a>
+<a href="{% url 'projects:manager-task-reviews' %}">Task Reviews</a>
+<a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:manager-reports' %}">Reports</a>
+<hr>
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="manager-welcome">
+    <div>
+        <h3>Project Management</h3>
+        <p>
+            {% if department %}
+                Manage projects for {{ department.name }}.
+            {% else %}
+                Manage your assigned projects.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- PROJECT STATISTICS -->
+<div class="row g-4 mt-3">
+
+    <div class="col-md-3">
+        <div class="manager-stat-card">
+            <span>Total Projects</span>
+            <strong>{{ total_projects }}</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="manager-stat-card">
+            <span>Active Projects</span>
+            <strong>{{ active_projects }}</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="manager-stat-card">
+            <span>Completed</span>
+            <strong>{{ completed_projects }}</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="manager-stat-card">
+            <span>Overdue</span>
+            <strong>{{ overdue_projects }}</strong>
+        </div>
+    </div>
+
+</div>
+
+<!-- CREATE PROJECT -->
+<div class="row g-4 mt-3">
+
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Create New Project</h5>
+                    <p>Create a project for your department.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'projects:manager-create-project' %}">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Project Title</label>
+                        <input type="text" name="title" class="form-control"
+                               placeholder="Enter project title" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Department</label>
+                        <select name="department" id="departmentSelect" class="form-select" required
+                                onchange="document.getElementById('createProjectButton').disabled = !this.value;">
+                            <option value="">Select a department</option>
+                            {% for dept_option in departments %}
+                                <option value="{{ dept_option.id }}">{{ dept_option.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="start_date" class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Deadline</label>
+                        <input type="date" name="deadline" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control"
+                                  rows="3"
+                                  placeholder="Describe the project"></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" id="createProjectButton" class="btn btn-primary mt-3" disabled>
+                    Create Project
+                </button>
+
+            </form>
+
+        </section>
+    </div>
+
+</div>
+
+<!-- PROJECT LIST -->
+<div class="row g-4 mt-2">
+
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Department Projects</h5>
+                    <p>Projects assigned to your department.</p>
+                </div>
+                <span>{{ total_projects }} Projects</span>
+            </div>
+
+            {% if projects %}
+
+            <div class="table-responsive">
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Start Date</th>
+                            <th>Deadline</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for project in projects %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ project.title }}</strong>
+                            </td>
+
+                            <td>{{ project.get_priority_display }}</td>
+
+                            <td>{{ project.get_status_display }}</td>
+
+                            <td>{{ project.start_date|default:"Not set" }}</td>
+
+                            <td>{{ project.deadline|default:"Not set" }}</td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'projects:manager-update-project-status' project.id %}">
+
+                                    {% csrf_token %}
+
+                                    <select name="status" class="form-select mb-2">
+
+                                        <option value="NOT_STARTED" {% if project.status == 'NOT_STARTED' %}selected{% endif %}>Not Started</option>
+
+                                        <option value="IN_PROGRESS" {% if project.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+
+                                        <option value="ON_HOLD" {% if project.status == 'ON_HOLD' %}selected{% endif %}>On Hold</option>
+
+                                        <option value="COMPLETED" {% if project.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+
+                                        <option value="CANCELLED" {% if project.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+
+                                    </select>
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Update
+                                    </button>
+
+                                </form>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% else %}
+
+            <div class="manager-empty-inline">
+                No projects have been created for this department yet.
+            </div>
+
+            {% endif %}
+
+        </section>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+

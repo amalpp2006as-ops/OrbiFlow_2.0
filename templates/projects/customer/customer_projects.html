@@ -1,0 +1,499 @@
+{% extends "core/layouts/customer_base.html" %}
+
+{% block title %}My Projects | OrbiFlow{% endblock %}
+
+{% block customer_content %}
+
+<style>
+.customer-projects-page {
+    width: 100%;
+}
+
+.projects-header {
+    margin-bottom: 28px;
+}
+
+.projects-header h3 {
+    color: #0B192C;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.projects-header p {
+    color: #64748B;
+    font-size: 14px;
+    margin: 0;
+}
+
+.projects-section {
+    margin-bottom: 35px;
+}
+
+.projects-section-title {
+    color: #0B192C;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.project-card,
+.request-card {
+    height: 100%;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+}
+
+.project-card {
+    margin-bottom: 4px;
+}
+
+.project-card h5,
+.request-card h5 {
+    color: #0B192C;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.card-subtitle {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending,
+.status-not-started {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+.status-under-review,
+.status-in-progress {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.status-more-info,
+.status-on-hold {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.status-approved,
+.status-completed {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.status-rejected,
+.status-cancelled {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.status-converted {
+    background: #EDE9FE;
+    color: #6D28D9;
+}
+
+.card-description {
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 18px 0;
+}
+
+.project-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.detail-item small {
+    display: block;
+    color: #64748B;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.detail-item strong {
+    display: block;
+    color: #0B192C;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.progress-area {
+    margin-top: 22px;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #2563EB;
+    border-radius: 20px;
+}
+
+.request-timeline {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.request-timeline h6 {
+    color: #0B192C;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.timeline-item {
+    border-left: 2px solid #CBD5E1;
+    padding: 0 0 13px 13px;
+    margin-left: 4px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item strong {
+    display: block;
+    color: #334155;
+    font-size: 12px;
+}
+
+.timeline-item small {
+    display: block;
+    color: #64748B;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.request-review-note {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 12px;
+    color: #475569;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.empty-state {
+    padding: 35px 22px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.empty-state h5 {
+    color: #0B192C;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.empty-state p {
+    color: #64748B;
+    font-size: 13px;
+    margin: 8px 0 0;
+}
+
+.new-request-btn {
+    display: inline-block;
+    background: #1D4ED8;
+    color: #FFFFFF;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.new-request-btn:hover {
+    background: #1E40AF;
+    color: #FFFFFF;
+}
+
+@media (max-width: 576px) {
+    .project-card,
+    .request-card {
+        padding: 19px;
+    }
+
+    .project-details {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+
+<div class="customer-projects-page">
+
+    <div class="projects-header">
+        <h3>My Projects</h3>
+        <p>Track your submitted requests, project approvals and ongoing work with OrbiFlow.</p>
+    </div>
+
+    <!-- PROJECT REQUESTS -->
+
+    <section class="projects-section">
+
+        <h4 class="projects-section-title">My Project Requests</h4>
+
+        <div class="row g-4">
+
+            {% for item in project_requests %}
+
+            <div class="col-md-6 col-xl-4">
+                <div class="request-card">
+
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h5>{{ item.title }}</h5>
+                            <div class="card-subtitle">
+                                {{ item.get_category_display }}
+                            </div>
+                        </div>
+
+                        <span class="status-badge
+                            {% if item.status == 'PENDING' %}status-pending
+                            {% elif item.status == 'UNDER_REVIEW' %}status-under-review
+                            {% elif item.status == 'MORE_INFO' %}status-more-info
+                            {% elif item.status == 'APPROVED' %}status-approved
+                            {% elif item.status == 'REJECTED' %}status-rejected
+                            {% elif item.status == 'CONVERTED' %}status-converted
+                            {% endif %}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </div>
+
+                    <p class="card-description">
+                        {{ item.description|truncatewords:25 }}
+                    </p>
+
+                    <div class="project-details">
+
+                        <div class="detail-item">
+                            <small>Submitted On</small>
+                            <strong>{{ item.created_at|date:"d M Y" }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Priority</small>
+                            <strong>{{ item.get_priority_display }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Department</small>
+                            <strong>{{ item.department.name|default:"Awaiting assignment" }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Expected Completion</small>
+                            <strong>{{ item.expected_completion_date|date:"d M Y"|default:"Not specified" }}</strong>
+                        </div>
+
+                    </div>
+
+                    {% if item.review_note %}
+                    <div class="request-review-note">
+                        <strong>Company Response:</strong><br>
+                        {{ item.review_note }}
+                    </div>
+                    {% endif %}
+
+                    <div class="request-timeline">
+
+                        <h6>Latest Updates</h6>
+
+                        {% for activity in item.activities.all|slice:":3" %}
+                        <div class="timeline-item">
+                            <strong>{{ activity.action|title }}</strong>
+                            <div class="card-subtitle">{{ activity.description }}</div>
+                            <small>{{ activity.created_at|date:"d M Y, h:i A" }}</small>
+                        </div>
+                        {% empty %}
+                        <div class="card-subtitle">Your request has been submitted. Updates will appear here.</div>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+                <div class="empty-state">
+                    <h5>No project requests yet</h5>
+                    <p>Submit a service request to get started with OrbiFlow.</p>
+                    <a href="{% url 'projects:customer-request-project' %}" class="new-request-btn">
+                        Request a Service
+                    </a>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- OFFICIAL PROJECTS -->
+
+    <section class="projects-section">
+
+        <h4 class="projects-section-title">Active Projects</h4>
+
+        <div class="row g-4">
+
+            {% for project in projects %}
+
+            <div class="col-md-6 col-xl-4">
+                <div class="project-card">
+
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+
+                        <div>
+                            <h5>{{ project.title }}</h5>
+                            <div class="card-subtitle">{{ project.company.name }}</div>
+                        </div>
+
+                        <span class="status-badge
+                            {% if project.status == 'NOT_STARTED' %}status-not-started
+                            {% elif project.status == 'IN_PROGRESS' %}status-in-progress
+                            {% elif project.status == 'ON_HOLD' %}status-on-hold
+                            {% elif project.status == 'COMPLETED' %}status-completed
+                            {% elif project.status == 'CANCELLED' %}status-cancelled
+                            {% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+
+                    </div>
+
+                    <p class="card-description">
+                        {{ project.description|default:"Project details will be updated here."|truncatewords:25 }}
+                    </p>
+
+                    <div class="project-details">
+
+                        <div class="detail-item">
+                            <small>Priority</small>
+                            <strong>{{ project.get_priority_display }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Department</small>
+                            <strong>{{ project.department.name|default:"Not assigned" }}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Project Manager</small>
+                            <strong>
+                                {% if project.project_manager %}
+                                    {{ project.project_manager.get_full_name|default:project.project_manager.username }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <small>Expected Completion</small>
+                            <strong>{{ project.deadline|date:"d M Y"|default:"Not specified" }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="progress-area">
+
+                        <div class="progress-heading">
+                            <strong>Task Progress</strong>
+
+                            {% if project.total_tasks %}
+                                <span>{% widthratio project.completed_tasks project.total_tasks 100 %}%</span>
+                            {% else %}
+                                <span>0%</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                style="width: {% if project.total_tasks %}{% widthratio project.completed_tasks project.total_tasks 100 %}{% else %}0{% endif %}%;">
+                            </div>
+                        </div>
+
+                        <div class="card-subtitle mt-2">
+                            {{ project.completed_tasks }} of {{ project.total_tasks }} tasks completed
+                        </div>
+
+                    </div>
+
+                    {% if project.project_request %}
+                    <div class="request-timeline">
+                        <h6>Project Updates</h6>
+
+                        {% for activity in project.project_request.activities.all|slice:":3" %}
+                        <div class="timeline-item">
+                            <strong>{{ activity.action|title }}</strong>
+                            <div class="card-subtitle">{{ activity.description }}</div>
+                            <small>{{ activity.created_at|date:"d M Y, h:i A" }}</small>
+                        </div>
+                        {% empty %}
+                        <div class="card-subtitle">Project updates will appear here.</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+                <div class="empty-state">
+                    <h5>No active projects yet</h5>
+                    <p>Once your request is approved and converted into a project, its progress will appear here.</p>
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
