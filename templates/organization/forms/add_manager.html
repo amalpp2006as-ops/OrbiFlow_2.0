@@ -1,0 +1,229 @@
+
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Add Manager | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Add Manager{% endblock %}
+
+{% block dashboard_nav %}
+
+<a href="{% url 'owner-dashboard' %}">Dashboard</a>
+<a href="{% url 'managers-list' %}">Managers</a>
+<a href="#">Departments</a>
+<a href="#">Employees</a>
+<a href="#">Projects</a>
+<a href="#">Tasks</a>
+
+<hr>
+
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="add-logout">Logout</button>
+</form>
+
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+.add-manager-container {
+    max-width: 750px;
+}
+
+.add-manager-card {
+    background: #19273D;
+    border: 1px solid #30415C;
+    border-radius: 10px;
+    padding: 30px;
+    color: #E7EDF7;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.add-manager-card label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #AAB8CC;
+}
+
+.add-manager-card input {
+    padding: 12px;
+    border-radius: 6px;
+    background: #16263D;
+    border: 1px solid #30415C;
+    color: #E7EDF7;
+    width: 100%;
+}
+
+.add-manager-card input::placeholder {
+    color: #8292AA;
+}
+
+.add-manager-card input:focus {
+    border-color: #8EACF5;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(142, 172, 245, 0.12);
+}
+
+.add-manager-submit {
+    background: #8EACF5;
+    color: #0B1424;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.add-manager-submit:hover {
+    background: #668EDB;
+    color: #ffffff;
+}
+
+.add-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #F28B82;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+    transition: all 0.2s ease;
+}
+
+.add-logout:hover {
+    background: rgba(231, 76, 60, 0.12);
+    color: #FF9B91;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .add-manager-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .add-manager-card {
+        padding: 17px;
+    }
+
+    .add-manager-submit {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="add-manager-container">
+
+    <div class="mb-4">
+        <h3>Add New Manager</h3>
+        <p class="text-muted">
+            Invite a manager to join your company on OrbiFlow.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="add-manager-card">
+
+        <h5 class="mb-4">Manager Information</h5>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label for="email">Manager Email Address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    class="form-control"
+                    placeholder="manager@example.com"
+                    required
+                >
+
+                <small class="text-muted">
+                    An invitation link will be sent to this email address.
+                </small>
+            </div>
+
+            <!-- DEPARTMENT -->
+<div class="mb-4">
+    <label for="department">Select Department</label>
+
+    <select
+        name="department"
+        id="department"
+        class="form-control"
+        required
+    >
+        <option value="">Choose Department</option>
+
+        {% for department in departments %}
+            <option value="{{ department.id }}">
+                {{ department.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <small class="text-muted">
+        Select the department this manager will handle.
+    </small>
+</div>
+
+<!-- DESIGNATION -->
+<div class="mb-4">
+    <label for="designation">Manager Designation</label>
+
+    <input
+        type="text"
+        name="designation"
+        id="designation"
+        class="form-control"
+        placeholder="Example: Development Manager"
+        required
+    >
+
+    <small class="text-muted">
+        Enter the manager's official designation in the company.
+    </small>
+    </div>
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <button type="submit" class="add-manager-submit">
+                    Send Invitation
+                </button>
+
+                <a href="{% url 'managers-list' %}"
+                   class="btn btn-light px-4 py-2">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

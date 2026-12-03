@@ -1,0 +1,483 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Departments | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Department Management
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .emp-shell {
+        color: #E7EDF7;
+    }
+
+    .emp-panel {
+        background: rgba(25, 39, 61, 0.85);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .emp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+
+    .emp-header h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #E7EDF7;
+    }
+
+    .emp-sub {
+        font-size: 12px;
+        color: #AAB8CC;
+    }
+
+    .emp-btn-primary {
+        background: #8EACF5;
+        color: #0B1424 !important;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .emp-btn-primary:hover {
+        background: #AFC5FA;
+        transform: scale(1.03);
+    }
+
+    .emp-dept-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 14px;
+    }
+
+    .emp-dept-card {
+        display: block;
+        text-decoration: none;
+        background: #16263D;
+        border: 1px solid #30415C;
+        border-radius: 12px;
+        padding: 16px;
+        color: #E7EDF7;
+        transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .emp-dept-card:hover {
+        transform: scale(1.02);
+        border-color: #8EACF5;
+        background: #202F46;
+        color: #E7EDF7;
+    }
+
+    .emp-dept-card.active {
+        background: #263A56;
+        border-color: #8EACF5;
+        box-shadow: 0 0 0 2px rgba(142, 172, 245, 0.2);
+    }
+
+    .emp-dept-name {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #E7EDF7;
+    }
+
+    .emp-dept-meta {
+        font-size: 12px;
+        color: #AAB8CC;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .emp-manager-banner {
+        background: linear-gradient(135deg, #16263D 0%, #202F46 100%);
+        border: 1px solid #30415C;
+        border-left: 4px solid #8EACF5;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .emp-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #263A56;
+        color: #8EACF5;
+        border: 2px solid #8EACF5;
+        font-weight: 800;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        object-fit: cover;
+    }
+
+    .emp-filter-input {
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #E7EDF7;
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 13px;
+        min-width: 220px;
+    }
+
+    .emp-filter-input:focus {
+        border-color: #8EACF5;
+        outline: none;
+    }
+
+    .emp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .emp-table th {
+        background: #16263D;
+        color: #AAB8CC;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #30415C;
+    }
+
+    .emp-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #30415C;
+        color: #E7EDF7;
+        vertical-align: middle;
+    }
+
+    .emp-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .emp-badge {
+        background: rgba(142, 172, 245, 0.14);
+        color: #AFC5FA;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .emp-status-active {
+        background: rgba(25, 135, 84, 0.18);
+        color: #4cd964;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .emp-status-inactive {
+        background: rgba(220, 53, 69, 0.18);
+        color: #ff6b6b;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .emp-btn-sm {
+        border: 1px solid #30415C;
+        background: #16263D;
+        color: #E7EDF7;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .emp-btn-sm:hover {
+        border-color: #8EACF5;
+        background: #263A56;
+    }
+
+    .emp-btn-warn:hover {
+        border-color: #dfa667;
+        color: #dfa667;
+    }
+
+    .emp-btn-danger:hover {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+</style>
+
+<div class="emp-shell">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="emp-panel">
+        <div class="emp-header">
+            <div>
+                <h5>Departments</h5>
+                <span class="emp-sub">Select a department to view its manager and team members</span>
+            </div>
+            <a href="{% url 'add-employee' %}" class="emp-btn-primary">
+                <i class="fa fa-user-plus"></i> Invite Employee
+            </a>
+        </div>
+
+        <div class="emp-dept-grid">
+            <a href="{% url 'employees-list' %}" class="emp-dept-card {% if not selected_department %}active{% endif %}">
+                <div class="emp-dept-name"><i class="fa fa-th-large me-2"></i>All Departments</div>
+                <div class="emp-dept-meta">
+                    <span>Full Company</span>
+                    <span class="emp-badge">{{ departments|length }} Units</span>
+                </div>
+            </a>
+
+            {% for dept in departments %}
+            <a href="{% url 'employees-list' %}?dept={{ dept.id }}" class="emp-dept-card {% if selected_department and selected_department.id == dept.id %}active{% endif %}">
+                <div class="emp-dept-name">{{ dept.name }}</div>
+                <div class="emp-dept-meta">
+                    <span>
+                        {% if dept.manager %}
+                            {{ dept.manager.get_full_name|default:dept.manager.username }}
+                        {% else %}
+                            No Manager
+                        {% endif %}
+                    </span>
+                    <span class="emp-badge">{{ dept.emp_count }} Staff</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if selected_department %}
+    <div class="emp-manager-banner">
+        <div class="d-flex align-items-center gap-3">
+            {% if selected_department.manager %}
+                {% if selected_department.manager.profile_picture %}
+                    <img src="{{ selected_department.manager.profile_picture.url }}" alt="Manager" class="emp-avatar">
+                {% else %}
+                    <div class="emp-avatar">
+                        {{ selected_department.manager.first_name|default:selected_department.manager.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+                <div>
+                    <div class="emp-sub text-uppercase fw-bold" style="letter-spacing:0.6px;">
+                        {{ selected_department.name }} &bull; Department Manager
+                    </div>
+                    <h5 class="mb-1 fw-bold" style="color:#E7EDF7;">
+                        {{ selected_department.manager.get_full_name|default:selected_department.manager.username }}
+                        {% if selected_department.manager.is_active %}
+                            <span class="emp-status-active ms-2">Active</span>
+                        {% else %}
+                            <span class="emp-status-inactive ms-2">Deactivated</span>
+                        {% endif %}
+                    </h5>
+                    <div class="emp-sub">
+                        {{ selected_department.manager.email }} &bull; {{ selected_department.manager.designation|default:"Department Manager" }}
+                    </div>
+                </div>
+            {% else %}
+                <div>
+                    <div class="emp-sub text-uppercase fw-bold">{{ selected_department.name }}</div>
+                    <h5 class="mb-1 fw-bold" style="color:#E7EDF7;">No Manager Assigned</h5>
+                    <div class="emp-sub">Assign a department manager to lead this team.</div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            {% if selected_department.manager %}
+                <form method="POST" action="{% url 'toggle-staff-status' selected_department.manager.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="emp-btn-sm emp-btn-warn">
+                        {% if selected_department.manager.is_active %}
+                            <i class="fa fa-ban me-1"></i> Deactivate Manager
+                        {% else %}
+                            <i class="fa fa-check me-1"></i> Activate Manager
+                        {% endif %}
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'remove-staff-member' selected_department.manager.id %}" onsubmit="return confirm('Remove this manager from the organization?');">
+                    {% csrf_token %}
+                    <button type="submit" class="emp-btn-sm emp-btn-danger">
+                        <i class="fa fa-trash me-1"></i> Remove
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'add-manager' %}" class="emp-btn-primary">
+                    <i class="fa fa-id-badge"></i> Assign Manager
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="emp-panel">
+        <div class="emp-header">
+            <div>
+                <h5>
+                    {% if selected_department %}
+                        {{ selected_department.name }} Employees ({{ employee_count }})
+                    {% else %}
+                        All Employees ({{ employee_count }})
+                    {% endif %}
+                </h5>
+                <span class="emp-sub">Manage staff access and team assignments</span>
+            </div>
+            <input type="text" id="emp-search" class="emp-filter-input" placeholder="Search name, email, designation...">
+        </div>
+
+        <div class="table-responsive">
+            <table class="emp-table" id="emp-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr>
+                        <td class="fw-semibold">{{ emp.get_full_name|default:emp.username }}</td>
+                        <td>{{ emp.email }}</td>
+                        <td><span class="emp-badge">{{ emp.department.name|default:"Unassigned" }}</span></td>
+                        <td>{{ emp.designation|default:"—" }}</td>
+                        <td>
+                            {% if emp.is_active %}
+                                <span class="emp-status-active">Active</span>
+                            {% else %}
+                                <span class="emp-status-inactive">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <form method="POST" action="{% url 'toggle-staff-status' emp.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="emp-btn-sm emp-btn-warn">
+                                        {% if emp.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{% url 'remove-staff-member' emp.id %}" onsubmit="return confirm('Remove this employee from the organization?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="emp-btn-sm emp-btn-danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 emp-sub">
+                            No employees found in this view.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="emp-panel mb-0">
+        <div class="emp-header">
+            <div>
+                <h5>Pending Invitations ({{ invitation_count }})</h5>
+                <span class="emp-sub">Employees invited who have not completed registration yet</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="emp-table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Expires</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invitations %}
+                    <tr>
+                        <td class="fw-semibold">{{ inv.email }}</td>
+                        <td><span class="emp-badge">{{ inv.department.name|default:"—" }}</span></td>
+                        <td>{{ inv.designation|default:"—" }}</td>
+                        <td>{{ inv.expires_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 emp-sub">
+                            No pending invitations.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        const searchInput = document.getElementById("emp-search");
+        const rows = document.querySelectorAll("#emp-table tbody tr");
+
+        if (searchInput) {
+            searchInput.addEventListener("input", () => {
+                const q = searchInput.value.trim().toLowerCase();
+                rows.forEach((row) => {
+                    if (row.children.length === 1) return;
+                    row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+                });
+            });
+        }
+    })();
+</script>
+{% endblock %}

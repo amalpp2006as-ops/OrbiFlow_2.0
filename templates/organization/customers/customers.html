@@ -1,0 +1,238 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Customers | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Customers
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .cst-shell { color: #E7EDF7; }
+    .cst-panel {
+        background: rgba(25, 39, 61, 0.85);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 22px 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+    .cst-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .cst-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #E7EDF7; }
+    .cst-sub { font-size: 12px; color: #AAB8CC; }
+    .cst-stat {
+        background: #19273D;
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 18px 20px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .cst-stat:hover { transform: scale(1.02); border-color: #8EACF5; }
+    .cst-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #AAB8CC; font-weight: 700; }
+    .cst-stat-val { font-size: 28px; font-weight: 800; color: #E7EDF7; margin-top: 6px; }
+    .cst-input, .cst-select {
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #E7EDF7;
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 13px;
+    }
+    .cst-input:focus, .cst-select:focus { border-color: #8EACF5; outline: none; }
+    .cst-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cst-table th {
+        background: #16263D;
+        color: #AAB8CC;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .cst-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #30415C;
+        color: #E7EDF7;
+        vertical-align: middle;
+    }
+    .cst-table tr:last-child td { border-bottom: none; }
+    .cst-user-cell { display: flex; align-items: center; gap: 12px; }
+    .cst-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #30415C;
+        flex-shrink: 0;
+    }
+    .cst-avatar-fallback {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(142, 172, 245, 0.16);
+        color: #AFC5FA;
+        border: 1px solid #30415C;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+    .cst-badge-active {
+        background: rgba(46, 204, 113, 0.12);
+        color: #65D99A;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .cst-badge-inactive {
+        background: rgba(231, 76, 60, 0.12);
+        color: #F28B82;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .cst-toggle-btn {
+        background: #202F46;
+        color: #AAB8CC;
+        border: 1px solid #30415C;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .cst-toggle-btn:hover {
+        background: #263A56;
+        border-color: #8EACF5;
+        color: #E7EDF7;
+    }
+</style>
+
+<div class="cst-shell">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="cst-stat">
+                <div class="cst-stat-label">Registered Customers</div>
+                <div class="cst-stat-val">{{ total_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="cst-stat">
+                <div class="cst-stat-label">Active Accounts</div>
+                <div class="cst-stat-val">{{ active_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="cst-stat">
+                <div class="cst-stat-label">Inactive Accounts</div>
+                <div class="cst-stat-val">{{ inactive_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cst-panel">
+        <div class="cst-header">
+            <div>
+                <h5>Registered Customers</h5>
+                <span class="cst-sub">Customers who registered with {{ request.user.company.name }}</span>
+            </div>
+            <form method="GET" class="d-flex gap-2 flex-wrap">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search name, username, email..." class="cst-input">
+                <select name="status" class="cst-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="cst-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>
+                            <div class="cst-user-cell">
+                                {% if customer.profile_photo %}
+                                    <img src="{{ customer.profile_photo.url }}" alt="{{ customer.username }}" class="cst-avatar">
+                                {% elif customer.profile_picture %}
+                                    <img src="{{ customer.profile_picture.url }}" alt="{{ customer.username }}" class="cst-avatar">
+                                {% else %}
+                                    <div class="cst-avatar-fallback">
+                                        {{ customer.first_name|default:customer.username|slice:":1" }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-semibold">{{ customer.get_full_name|default:customer.username }}</div>
+                                    <div class="cst-sub">@{{ customer.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.phone|default:"—" }}</td>
+                        <td>{{ customer.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            {% if customer.is_active %}
+                                <span class="cst-badge-active">Active</span>
+                            {% else %}
+                                <span class="cst-badge-inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <form method="POST" action="{% url 'toggle-customer-status' customer.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="cst-toggle-btn">
+                                    {% if customer.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 cst-sub">
+                            No customers have registered with your company yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

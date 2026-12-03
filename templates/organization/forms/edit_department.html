@@ -1,0 +1,105 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Edit Department | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Edit Department
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .ed-shell { color: #F8FAFC; max-width: 720px; }
+    .ed-panel {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+    }
+    .ed-header {
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .ed-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #F8FAFC; }
+    .ed-sub { font-size: 12px; color: #AAB8CC; }
+    .ed-label { font-size: 12px; font-weight: 600; color: #AAB8CC; margin-bottom: 6px; display: block; }
+    .ed-input, .ed-textarea {
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #F8FAFC;
+        border-radius: 10px;
+        padding: 10px 13px;
+        font-size: 13px;
+        width: 100%;
+    }
+    .ed-input:focus, .ed-textarea:focus {
+        border-color: #8EACF5;
+        outline: none;
+        background: #16263D;
+        color: #F8FAFC;
+    }
+    .ed-btn {
+        background: #8EACF5;
+        color: #0B1424 !important;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .ed-btn:hover { background: #AFC5FA; transform: scale(1.03); }
+    .ed-cancel {
+        background: #202F46;
+        color: #AAB8CC !important;
+        border: 1px solid #30415C;
+        border-radius: 10px;
+        padding: 9px 16px;
+        font-size: 13px;
+        text-decoration: none;
+    }
+    .ed-cancel:hover { border-color: #8EACF5; color: #F8FAFC !important; }
+</style>
+
+<div class="ed-shell">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="ed-panel">
+        <div class="ed-header">
+            <h5>Edit Department</h5>
+            <span class="ed-sub">Update department name and description</span>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="ed-label">Department Name</label>
+                <input type="text" name="name" value="{{ department.name }}" class="ed-input" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="ed-label">Description</label>
+                <textarea name="description" rows="4" class="ed-textarea">{{ department.description|default:'' }}</textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="ed-btn">Save Changes</button>
+                <a href="{% url 'departments-list' %}" class="ed-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

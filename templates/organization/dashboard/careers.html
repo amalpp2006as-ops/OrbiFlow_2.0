@@ -1,0 +1,349 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Careers | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Careers & Recruitment
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .car-shell { color: #F8FAFC; }
+    .car-panel {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+    }
+    .car-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .car-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #F8FAFC; }
+    .car-sub { font-size: 12px; color: #AAB8CC; }
+    .car-stat {
+        background: #0F172A;
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 18px 20px;
+        height: 100%;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .car-stat:hover { transform: scale(1.02); border-color: #8EACF5; }
+    .car-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #AAB8CC; font-weight: 700; }
+    .car-stat-val { font-size: 28px; font-weight: 800; color: #F8FAFC; margin-top: 6px; }
+    .car-btn {
+        background: #8EACF5;
+        color: #0B1424 !important;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 15px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .car-btn:hover { background: #AFC5FA; transform: scale(1.03); }
+    .car-btn-outline {
+        background: transparent;
+        color: #8EACF5;
+        border: 1px solid #30415C;
+        border-radius: 8px;
+        padding: 5px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .car-btn-outline:hover { transform: scale(1.04); border-color: #8EACF5; }
+    .car-input, .car-select, .car-textarea {
+        width: 100%;
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #F8FAFC;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 13px;
+        outline: none;
+    }
+    .car-input:focus, .car-select:focus, .car-textarea:focus { border-color: #8EACF5; }
+    .car-label { font-size: 12px; font-weight: 600; color: #AAB8CC; margin-bottom: 6px; display: block; }
+    .car-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .car-table th {
+        background: #16263D;
+        color: #AAB8CC;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .car-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #30415C;
+        color: #F8FAFC;
+        vertical-align: middle;
+    }
+    .car-table tr:last-child td { border-bottom: none; }
+    .car-badge-open {
+        background: rgba(46, 204, 113, 0.12);
+        color: #65D99A;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .car-badge-draft {
+        background: rgba(245, 158, 11, 0.14);
+        color: #FBBF24;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+</style>
+
+<div class="car-shell">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h4 class="mb-1 fw-bold">{{ company.name|default:"Company" }} — Hiring Hub</h4>
+            <div class="car-sub">Publish job vacancies and track candidate applications</div>
+        </div>
+        <button type="button" class="car-btn" id="toggleVacancyForm">+ Post Job Vacancy</button>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="car-stat">
+                <div class="car-stat-label">Total Vacancies</div>
+                <div class="car-stat-val">{{ vacancies.count }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="car-stat">
+                <div class="car-stat-label">Published</div>
+                <div class="car-stat-val">{{ published_count }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="car-stat">
+                <div class="car-stat-label">Applications</div>
+                <div class="car-stat-val">{{ applications.count }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="car-stat">
+                <div class="car-stat-label">Shortlisted / Hired</div>
+                <div class="car-stat-val">{{ shortlisted_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="car-panel" id="vacancyFormPanel" style="display: none;">
+        <div class="car-header">
+            <h5>Create New Job Vacancy</h5>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_vacancy">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="car-label">Job Title *</label>
+                    <input type="text" name="title" class="car-input" required placeholder="e.g., Full-Stack Python Developer">
+                </div>
+                <div class="col-md-6">
+                    <label class="car-label">Department</label>
+                    <select name="department" class="car-select">
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="car-label">Employment Type</label>
+                    <select name="employment_type" class="car-select">
+                        {% for val, label in employment_types %}
+                            <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="car-label">Location *</label>
+                    <input type="text" name="location" class="car-input" required placeholder="e.g., Kochi / Remote">
+                </div>
+                <div class="col-md-4">
+                    <label class="car-label">Experience *</label>
+                    <input type="text" name="experience" class="car-input" required placeholder="e.g., 1-3 years">
+                </div>
+                <div class="col-md-4">
+                    <label class="car-label">Salary Range</label>
+                    <input type="text" name="salary_range" class="car-input" placeholder="e.g., 4 - 7 LPA">
+                </div>
+                <div class="col-md-4">
+                    <label class="car-label">Openings *</label>
+                    <input type="number" name="openings" class="car-input" min="1" value="1" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="car-label">Deadline *</label>
+                    <input type="date" name="deadline" class="car-input" required>
+                </div>
+                <div class="col-12">
+                    <label class="car-label">Skills (comma-separated) *</label>
+                    <input type="text" name="skills" class="car-input" required placeholder="Python, Django, React, SQL">
+                </div>
+                <div class="col-12">
+                    <label class="car-label">Description *</label>
+                    <textarea name="description" rows="2" class="car-textarea" required></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="car-label">Responsibilities *</label>
+                    <textarea name="responsibilities" rows="2" class="car-textarea" required></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="car-label">Qualifications *</label>
+                    <textarea name="qualifications" rows="2" class="car-textarea" required></textarea>
+                </div>
+                <div class="col-12 d-flex justify-content-between align-items-center mt-2">
+                    <label class="d-flex align-items-center gap-2" style="font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="is_published" checked> Publish immediately
+                    </label>
+                    <button type="submit" class="car-btn">Save Vacancy</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="car-panel">
+        <div class="car-header">
+            <div>
+                <h5>Job Vacancies</h5>
+                <span class="car-sub">Manage open roles across your departments</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="car-table">
+                <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Type</th>
+                        <th>Deadline</th>
+                        <th>Applicants</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in vacancies %}
+                    <tr>
+                        <td class="fw-semibold">{{ job.title }}</td>
+                        <td>{{ job.department.name|default:"General" }}</td>
+                        <td>{{ job.get_employment_type_display }}</td>
+                        <td>{{ job.deadline }}</td>
+                        <td>{{ job.applications.count }}</td>
+                        <td>
+                            {% if job.is_published %}
+                                <span class="car-badge-open">Published</span>
+                            {% else %}
+                                <span class="car-badge-draft">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_publish">
+                                <input type="hidden" name="vacancy_id" value="{{ job.id }}">
+                                <button type="submit" class="car-btn-outline">
+                                    {% if job.is_published %}Unpublish{% else %}Publish{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 car-sub">No job vacancies posted yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="car-panel mb-0">
+        <div class="car-header">
+            <div>
+                <h5>Candidate Applications</h5>
+                <span class="car-sub">Review resumes and update hiring stages</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="car-table">
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Role</th>
+                        <th>Experience</th>
+                        <th>Resume</th>
+                        <th>Stage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ app.full_name }}</div>
+                            <div class="car-sub">{{ app.email }} · {{ app.phone }}</div>
+                        </td>
+                        <td>{{ app.vacancy.title }}</td>
+                        <td>{{ app.experience }}</td>
+                        <td>
+                            {% if app.resume %}
+                                <a href="{{ app.resume.url }}" target="_blank" class="car-btn-outline" style="text-decoration:none;">View PDF</a>
+                            {% else %}
+                                <span class="car-sub">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_status">
+                                <input type="hidden" name="application_id" value="{{ app.id }}">
+                                <select name="status" class="car-select" style="width:auto; padding:5px 10px;" onchange="this.form.submit()">
+                                    {% for val, label in status_choices %}
+                                        <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 car-sub">No applications received yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('toggleVacancyForm').addEventListener('click', function () {
+    const panel = document.getElementById('vacancyFormPanel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+});
+</script>
+{% endblock %}

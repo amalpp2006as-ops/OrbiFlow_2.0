@@ -1,0 +1,355 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Add Employee | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Add Employee{% endblock %}
+
+{% block dashboard_nav %}
+
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">My Team</a>
+<a href="#">Projects</a>
+<a href="#">Tasks</a>
+<a href="#">Deadlines</a>
+<a href="#">Reports</a>
+
+<hr>
+
+<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="add-employee-logout">
+        Logout
+    </button>
+</form>
+
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+
+.add-employee-container {
+    max-width: 750px;
+}
+
+.add-employee-card {
+    background: rgba(25, 39, 61, 0.78);
+    border: 1px solid rgba(142, 172, 245, 0.16);
+    border-radius: 10px;
+    padding: 30px;
+    color: #E7EDF7;
+    backdrop-filter: blur(14px);
+}
+
+.add-employee-card label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #AAB8CC;
+}
+
+.add-employee-card input,
+.add-employee-card select {
+    padding: 12px;
+    border-radius: 6px;
+    background: rgba(10, 20, 36, 0.75);
+    border: 1px solid #30415C;
+    color: #E7EDF7;
+}
+
+.add-employee-card input::placeholder {
+    color: #8292AA;
+}
+
+.add-employee-card input:focus,
+.add-employee-card select:focus {
+    background: rgba(10, 20, 36, 0.9);
+    border-color: #8EACF5;
+    color: #E7EDF7;
+    box-shadow: 0 0 0 3px rgba(142, 172, 245, 0.12);
+    outline: none;
+}
+
+.add-employee-card select option {
+    background: #19273D;
+    color: #E7EDF7;
+}
+
+.add-employee-card small {
+    color: #8292AA !important;
+}
+
+.add-employee-submit {
+    background: #668EDB;
+    color: #FFFFFF;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.add-employee-submit:hover {
+    background: #7FA2EB;
+    color: #FFFFFF;
+}
+
+.add-employee-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #FF9292;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.add-employee-logout:hover {
+    background: rgba(220, 80, 80, 0.10);
+}
+
+@media (max-width: 576px) {
+
+    .add-employee-card {
+        padding: 20px;
+    }
+
+    .add-employee-submit {
+        width: 100%;
+    }
+
+}
+
+</style>
+
+
+<div class="add-employee-container">
+
+    <div class="mb-4">
+
+        <h3>Add New Employee</h3>
+
+        <p class="text-muted">
+            Invite a new employee to join your company at OrbiFlow.
+        </p>
+
+    </div>
+
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <div class="add-employee-card">
+
+        <h5 class="mb-4">Employee Information</h5>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <div class="mb-4">
+
+                <label for="email">
+                    Employee Email Address
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    class="form-control"
+                    placeholder="employee@example.com"
+                    required
+                >
+
+                <small class="text-muted">
+                    An invitation link will be sent to this email.
+                </small>
+
+            </div>
+
+
+            <div class="mb-4">
+
+                <label for="department">
+                    Department
+                </label>
+
+                {% if can_choose_department %}
+
+                    <select
+                        name="department"
+                        id="department"
+                        class="form-control"
+                        required
+                    >
+
+                        <option value="">
+                            Select Department
+                        </option>
+
+                        {% for item in departments %}
+
+                            <option
+                                value="{{ item.id }}"
+                                {% if department.id == item.id %}selected{% endif %}
+                            >
+                                {{ item.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                {% else %}
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        value="{{ department.name }}"
+                        readonly
+                    >
+
+                {% endif %}
+
+                <small class="text-muted">
+                    Select the department where the employee will work.
+                </small>
+
+            </div>
+
+
+            <div class="mb-4">
+
+                <label for="designation">
+                    Employee Job Designation
+                </label>
+
+                <select
+                    name="designation"
+                    id="designation"
+                    class="form-control"
+                    required
+                >
+
+                    <option value="">
+                        Select Employee Designation
+                    </option>
+
+                    {% for designation in designations %}
+
+                        <option value="{{ designation }}">
+                            {{ designation }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <small class="text-muted">
+                    Available designations change based on the selected department.
+                </small>
+
+            </div>
+
+
+            <div class="d-flex gap-3 flex-wrap">
+
+                <button
+                    type="submit"
+                    class="add-employee-submit"
+                >
+                    Send Invitation
+                </button>
+
+                <a
+                    href="{% url 'team-members' %}"
+                    class="btn btn-light px-4 py-2"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{{ designations_by_department|json_script:"designations-data" }}
+
+<script>
+
+const departmentSelect = document.getElementById('department');
+const designationSelect = document.getElementById('designation');
+
+const designationsData = JSON.parse(
+    document.getElementById('designations-data').textContent
+);
+
+function updateDesignations() {
+
+    if (!departmentSelect) {
+        return;
+    }
+
+    const selectedOption = departmentSelect.options[
+        departmentSelect.selectedIndex
+    ];
+
+    const departmentName = selectedOption.text.trim();
+
+    const designations = designationsData[departmentName] || [];
+
+    designationSelect.innerHTML = '';
+
+    const defaultOption = document.createElement('option');
+
+    defaultOption.value = '';
+    defaultOption.textContent = 'Select Employee Designation';
+
+    designationSelect.appendChild(defaultOption);
+
+    designations.forEach(function(designation) {
+
+        const option = document.createElement('option');
+
+        option.value = designation;
+        option.textContent = designation;
+
+        designationSelect.appendChild(option);
+
+    });
+
+}
+
+if (departmentSelect) {
+
+    departmentSelect.addEventListener('change', updateDesignations);
+
+    updateDesignations();
+
+}
+
+</script>
+
+{% endblock %}

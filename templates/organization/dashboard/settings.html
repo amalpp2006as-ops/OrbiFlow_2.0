@@ -1,0 +1,172 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Settings | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Company Settings
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .set-shell { color: #F8FAFC; }
+    .set-panel {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+    }
+    .set-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .set-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #F8FAFC; }
+    .set-sub { font-size: 12px; color: #AAB8CC; }
+    .set-label { font-size: 12px; font-weight: 600; color: #AAB8CC; margin-bottom: 6px; }
+    .set-input, .set-textarea {
+        background: #16263D;
+        border: 1px solid #30415C;
+        color: #F8FAFC;
+        border-radius: 10px;
+        padding: 10px 13px;
+        font-size: 13px;
+        width: 100%;
+    }
+    .set-input:focus, .set-textarea:focus {
+        border-color: #8EACF5;
+        outline: none;
+        background: #16263D;
+        color: #F8FAFC;
+    }
+    .set-btn {
+        background: #8EACF5;
+        color: #0B1424 !important;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .set-btn:hover { background: #AFC5FA; transform: scale(1.03); }
+    .set-info-card {
+        background: #16263D;
+        border: 1px solid #30415C;
+        border-radius: 12px;
+        padding: 16px 18px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .set-info-card:hover { transform: scale(1.02); border-color: #8EACF5; }
+</style>
+
+<div class="set-shell">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="set-panel mb-0">
+                <div class="set-header">
+                    <div>
+                        <h5>Workspace &amp; Company Profile</h5>
+                        <span class="set-sub">Update your organization's core identity and contact details</span>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="set-label">Company Name</label>
+                            <input type="text" name="name" value="{{ company.name|default:'' }}" class="set-input" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="set-label">Industry</label>
+                            <input type="text" name="industry" value="{{ company.industry|default:'' }}" class="set-input" placeholder="e.g. Software, Retail">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="set-label">Business Email</label>
+                            <input type="email" name="email" value="{{ company.email|default:'' }}" class="set-input" placeholder="contact@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="set-label">Phone Number</label>
+                            <input type="text" name="phone" value="{{ company.phone|default:'' }}" class="set-input" placeholder="+91 98765 43210">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="set-label">Website</label>
+                            <input type="url" name="website" value="{{ company.website|default:'' }}" class="set-input" placeholder="https://yourcompany.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="set-label">Address</label>
+                            <input type="text" name="address" value="{{ company.address|default:'' }}" class="set-input" placeholder="Street, City, State">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="set-label">About Company</label>
+                        <textarea name="description" rows="3" class="set-textarea" placeholder="Brief summary of your company">{{ company.description|default:'' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="set-btn">
+                        <i class="fa fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="set-panel mb-0">
+                <div class="set-header">
+                    <div>
+                        <h5>Account Summary</h5>
+                        <span class="set-sub">Current workspace metadata</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <div class="set-info-card">
+                        <div class="set-sub">Owner Account</div>
+                        <div class="fw-bold mt-1">{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <div class="set-sub">{{ request.user.email }}</div>
+                    </div>
+                    <div class="set-info-card">
+                        <div class="set-sub">Role</div>
+                        <div class="fw-bold mt-1">Business Owner</div>
+                    </div>
+                    <div class="set-info-card">
+                        <div class="set-sub">Workspace Status</div>
+                        <div class="fw-bold mt-1 text-success">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

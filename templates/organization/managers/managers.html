@@ -1,0 +1,398 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Departments | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Department Management
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+.manager-page {
+    width: 100%;
+    color: #E7EDF7;
+}
+
+.manager-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.manager-header h3 {
+    margin-bottom: 7px;
+    color: #E7EDF7;
+}
+
+.manager-add-btn {
+    background: #8EACF5;
+    color: #0B1424;
+    padding: 11px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.manager-add-btn:hover {
+    background: #668EDB;
+    color: #ffffff;
+}
+
+.manager-card {
+    background: #19273D;
+    border: 1px solid #30415C;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.manager-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.manager-table th,
+.manager-table td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #30415C;
+}
+
+.manager-table th {
+    color: #AAB8CC;
+    font-size: 12px;
+    text-transform: uppercase;
+    background: #16263D;
+}
+
+.manager-table td {
+    font-size: 14px;
+    color: #E7EDF7;
+}
+
+.manager-table tr:last-child td {
+    border-bottom: none;
+}
+
+.manager-status {
+    background: rgba(46, 204, 113, 0.12);
+    color: #65D99A;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.manager-pending {
+    background: rgba(142, 172, 245, 0.12);
+    color: #AFC5FA;
+}
+
+.manager-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #F28B82;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+    transition: all 0.2s ease;
+}
+
+.manager-logout:hover {
+    background: rgba(231, 76, 60, 0.12);
+    color: #FF9B91;
+}
+
+.manager-search {
+    max-width: 350px;
+    margin-bottom: 20px;
+    background: #16263D;
+    border: 1px solid #30415C;
+    color: #E7EDF7;
+    border-radius: 7px;
+    padding: 10px 12px;
+    width: 100%;
+}
+
+.manager-search::placeholder {
+    color: #8292AA;
+}
+
+.manager-search:focus {
+    outline: none;
+    border-color: #8EACF5;
+    box-shadow: 0 0 0 3px rgba(142, 172, 245, 0.12);
+}
+
+.manager-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #8292AA;
+}
+
+/* Responsive Design */
+
+@media(max-width: 768px) {
+    .manager-card {
+        padding: 18px;
+    }
+
+    .manager-table {
+        min-width: 650px;
+    }
+
+    .manager-table-container {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .manager-header {
+        align-items: flex-start;
+    }
+
+    .manager-add-btn {
+        padding: 10px 16px;
+    }
+}
+
+@media(max-width: 480px) {
+    .manager-card {
+        padding: 14px;
+    }
+
+    .manager-header h3 {
+        font-size: 20px;
+    }
+
+    .manager-add-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+
+<div class="manager-page">
+
+    <div class="manager-header">
+
+        <div>
+            <h3>Managers</h3>
+            <p class="text-muted mb-0">
+                Manage your company's managers and invitations.
+            </p>
+        </div>
+
+        <a href="{% url 'add-manager' %}" class="manager-add-btn">
+            + Add Manager
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm p-4">
+                <p class="text-muted mb-2">Total Managers</p>
+                <h2>{{ managers|length }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm p-4">
+                <p class="text-muted mb-2">Pending Invitations</p>
+                <h2>{{ invitations|length }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm p-4">
+                <p class="text-muted mb-2">Company</p>
+                <h5 class="mt-2">
+                    {{ request.user.company.name|default:"Not available" }}
+                </h5>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MESSAGES -->
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- MANAGERS TABLE -->
+
+    <div class="manager-card">
+
+        <h5 class="mb-4">All Managers</h5>
+
+        <input
+            type="text"
+            id="managerSearch"
+            class="form-control manager-search"
+            placeholder="Search managers..."
+        >
+
+        <div class="manager-table-container">
+
+            <table class="manager-table" id="managerTable">
+
+                <thead>
+                    <tr>
+                        <th>Manager</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for manager in managers %}
+
+                        <tr>
+                            <td>
+                                {{ manager.get_full_name|default:manager.username }}
+                            </td>
+
+                            <td>{{ manager.email }}</td>
+
+                            <td>{{ manager.phone|default:"Not provided" }}</td>
+
+                            <td>
+                                {% for department in manager.managed_departments.all %}
+                                    {{ department.name }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    Not assigned
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                <span class="manager-status">
+                                    Active
+                                </span>
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="manager-empty">
+                                <h6>No managers added yet.</h6>
+                                <p>Click Add Manager to invite your first manager.</p>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- PENDING INVITATIONS -->
+
+    <div class="manager-card">
+
+        <h5 class="mb-4">Pending Invitations</h5>
+
+        <div class="manager-table-container">
+
+            <table class="manager-table">
+
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Invited On</th>
+                        <th>Expires On</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for invitation in invitations %}
+
+                        <tr>
+                            <td>{{ invitation.email }}</td>
+                            <td>{{ invitation.get_role_display }}</td>
+                            <td>{{ invitation.created_at|date:"d M Y" }}</td>
+                            <td>{{ invitation.expires_at|date:"d M Y" }}</td>
+                            <td>
+                                <span class="manager-status manager-pending">
+                                    Pending
+                                </span>
+                            </td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="manager-empty">
+                                No pending invitations.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.getElementById("managerSearch").addEventListener("keyup", function () {
+
+    let searchValue = this.value.toLowerCase();
+
+    let rows = document.querySelectorAll("#managerTable tbody tr");
+
+    rows.forEach(function (row) {
+
+        let rowText = row.innerText.toLowerCase();
+
+        row.style.display = rowText.includes(searchValue) ? "" : "none";
+
+    });
+
+});
+</script>
+
+{% endblock %}

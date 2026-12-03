@@ -1,0 +1,230 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Reports | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Executive Reports
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .rep-shell { color: #F8FAFC; }
+    .rep-panel {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+    }
+    .rep-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .rep-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #F8FAFC; }
+    .rep-sub { font-size: 12px; color: #AAB8CC; }
+    .rep-stat {
+        background: #0F172A;
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 18px 20px;
+        height: 100%;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .rep-stat:hover { transform: scale(1.02); border-color: #8EACF5; }
+    .rep-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #AAB8CC; font-weight: 700; }
+    .rep-stat-val { font-size: 28px; font-weight: 800; color: #F8FAFC; margin-top: 6px; }
+    .rep-stat-meta { font-size: 12px; color: #8EACF5; margin-top: 4px; }
+    .rep-btn {
+        background: #8EACF5;
+        color: #0B1424 !important;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 15px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .rep-btn:hover { background: #AFC5FA; transform: scale(1.03); }
+    .rep-progress-track {
+        width: 100%;
+        height: 10px;
+        background: #16263D;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid #30415C;
+    }
+    .rep-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #668EDB, #8EACF5);
+        border-radius: 999px;
+    }
+    .rep-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rep-table th {
+        background: #16263D;
+        color: #AAB8CC;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 11px 12px;
+        border-bottom: 1px solid #30415C;
+    }
+    .rep-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #30415C;
+        color: #F8FAFC;
+        vertical-align: middle;
+    }
+    .rep-table tr:last-child td { border-bottom: none; }
+    .rep-badge-active {
+        background: rgba(46, 204, 113, 0.12);
+        color: #65D99A;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .rep-badge-inactive {
+        background: rgba(231, 76, 60, 0.12);
+        color: #F28B82;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    @media print {
+        .rep-no-print { display: none !important; }
+    }
+</style>
+
+<div class="rep-shell">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h4 class="mb-1 fw-bold">{{ company.name|default:"Company" }} — Operations Report</h4>
+            <div class="rep-sub">Live snapshot of workforce, departments, projects, tasks, and customers</div>
+        </div>
+        <button type="button" class="rep-btn rep-no-print" onclick="window.print()">
+            <i class="fa fa-print"></i> Print / Save PDF
+        </button>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="rep-stat">
+                <div class="rep-stat-label">Total Staff</div>
+                <div class="rep-stat-val">{{ total_staff }}</div>
+                <div class="rep-stat-meta">{{ managers_count }} Managers · {{ employees_count }} Employees</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="rep-stat">
+                <div class="rep-stat-label">Departments</div>
+                <div class="rep-stat-val">{{ total_departments }}</div>
+                <div class="rep-stat-meta">{{ active_departments }} Active</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="rep-stat">
+                <div class="rep-stat-label">Projects</div>
+                <div class="rep-stat-val">{{ total_projects }}</div>
+                <div class="rep-stat-meta">{{ active_projects }} Active · {{ completed_projects }} Completed</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="rep-stat">
+                <div class="rep-stat-label">Customers</div>
+                <div class="rep-stat-val">{{ customers_count }}</div>
+                <div class="rep-stat-meta">Registered Accounts</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rep-panel">
+        <div class="rep-header">
+            <div>
+                <h5>Task Execution Overview</h5>
+                <span class="rep-sub">Completion progress across all company projects</span>
+            </div>
+            <div class="fw-bold fs-5 text-info">{{ task_completion_rate }}%</div>
+        </div>
+        <div class="rep-progress-track mb-3">
+            <div class="rep-progress-fill" style="width: {{ task_completion_rate }}%;"></div>
+        </div>
+        <div class="row g-3 text-center">
+            <div class="col-4">
+                <div class="rep-sub">Total Tasks</div>
+                <div class="fs-5 fw-bold mt-1">{{ total_tasks }}</div>
+            </div>
+            <div class="col-4">
+                <div class="rep-sub">Completed</div>
+                <div class="fs-5 fw-bold mt-1 text-success">{{ completed_tasks }}</div>
+            </div>
+            <div class="col-4">
+                <div class="rep-sub">Pending / In Progress</div>
+                <div class="fs-5 fw-bold mt-1 text-warning">{{ pending_tasks }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rep-panel mb-0">
+        <div class="rep-header">
+            <div>
+                <h5>Department Breakdown</h5>
+                <span class="rep-sub">Headcount and leadership status by department</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="rep-table">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Manager</th>
+                        <th>Members</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept in departments %}
+                    <tr>
+                        <td class="fw-semibold">{{ dept.name }}</td>
+                        <td>
+                            {% if dept.manager %}
+                                {{ dept.manager.get_full_name|default:dept.manager.username }}
+                            {% else %}
+                                <span class="rep-sub">Not assigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ dept.members.count }}</td>
+                        <td>
+                            {% if dept.is_active %}
+                                <span class="rep-badge-active">Active</span>
+                            {% else %}
+                                <span class="rep-badge-inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 rep-sub">No departments available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

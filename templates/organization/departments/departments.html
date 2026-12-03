@@ -1,0 +1,355 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Departments | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Department Management
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+<style>
+.department-page {
+    width: 100%;
+    color: #E7EDF7;
+}
+
+.department-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.department-header h3 {
+    margin-bottom: 7px;
+    color: #E7EDF7;
+}
+
+.department-add-btn {
+    background: #8EACF5;
+    color: #0B1424;
+    padding: 11px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.department-add-btn:hover {
+    background: #668EDB;
+    color: #ffffff;
+}
+
+.department-card {
+    background: #19273D;
+    border: 1px solid #30415C;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.department-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.department-table th,
+.department-table td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #30415C;
+}
+
+.department-table th {
+    color: #AAB8CC;
+    font-size: 12px;
+    text-transform: uppercase;
+    background: #16263D;
+}
+
+.department-table td {
+    font-size: 14px;
+    color: #E7EDF7;
+}
+
+.department-table tr:last-child td {
+    border-bottom: none;
+}
+
+.department-status {
+    background: rgba(46, 204, 113, 0.12);
+    color: #65D99A;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.department-inactive {
+    background: rgba(231, 76, 60, 0.12);
+    color: #F28B82;
+}
+
+.department-edit-btn {
+    background: #668EDB;
+    color: #ffffff;
+    padding: 7px 13px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.department-edit-btn:hover {
+    background: #8EACF5;
+    color: #0B1424;
+}
+
+.department-toggle-btn {
+    background: #202F46;
+    color: #AAB8CC;
+    border: 1px solid #30415C;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.department-toggle-btn:hover {
+    background: #263A56;
+    border-color: #8EACF5;
+    color: #E7EDF7;
+}
+
+.department-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #8292AA;
+}
+
+.manager-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #F28B82;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+    transition: all 0.2s ease;
+}
+
+.manager-logout:hover {
+    background: rgba(231, 76, 60, 0.12);
+    color: #FF9B91;
+}
+
+/* Responsive Design */
+
+@media(max-width: 768px) {
+    .department-card {
+        padding: 18px;
+    }
+
+    .department-table {
+        min-width: 750px;
+    }
+
+    .department-table-container {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .department-header {
+        align-items: flex-start;
+    }
+
+    .department-add-btn {
+        padding: 10px 16px;
+    }
+}
+
+@media(max-width: 480px) {
+    .department-card {
+        padding: 14px;
+    }
+
+    .department-header h3 {
+        font-size: 20px;
+    }
+}
+</style>
+
+
+<div class="department-page">
+
+    <div class="department-header">
+
+        <div>
+            <h3>Departments</h3>
+            <p class="text-muted mb-0">
+                Manage your company's departments and their managers.
+            </p>
+        </div>
+
+        <a href="{% url 'add-department' %}" class="department-add-btn">
+            + Add Department
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm p-4">
+                <p class="text-muted mb-2">Total Departments</p>
+                <h2>{{ departments|length }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm p-4">
+                <p class="text-muted mb-2">Active Departments</p>
+                <h2>{{ active_count }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm p-4">
+                <p class="text-muted mb-2">Company</p>
+                <h5 class="mt-2">
+                    {{ request.user.company.name|default:"Not available" }}
+                </h5>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MESSAGES -->
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- DEPARTMENTS TABLE -->
+
+    <div class="department-card">
+
+        <h5 class="mb-4">All Departments</h5>
+
+        <div class="department-table-container">
+
+            <table class="department-table">
+
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Description</th>
+                        <th>Manager</th>
+                        <th>Employees</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for department in departments %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ department.name }}</strong>
+                            </td>
+
+                            <td>
+                                {{ department.description|default:"Not provided"|truncatechars:50 }}
+                            </td>
+
+                            <td>
+                                {% if department.manager %}
+                                    {{ department.manager.get_full_name|default:department.manager.username }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ department.members.count }}
+                            </td>
+
+                            <td>
+                                {% if department.is_active %}
+                                    <span class="department-status">Active</span>
+                                {% else %}
+                                    <span class="department-status department-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'edit-department' department.id %}"
+                                   class="department-edit-btn">
+                                    Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'toggle-department' department.id %}"
+                                      style="display:inline;">
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="department-toggle-btn">
+                                        {% if department.is_active %}
+                                            Deactivate
+                                        {% else %}
+                                            Activate
+                                        {% endif %}
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="department-empty">
+                                <h6>No departments created yet.</h6>
+                                <p>Click Add Department to create your first department.</p>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

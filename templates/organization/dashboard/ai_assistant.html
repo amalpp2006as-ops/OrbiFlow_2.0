@@ -1,0 +1,790 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+
+
+{% block title %}Orbi AI Assistant | OrbiFlow{% endblock %}
+
+
+
+{% block dashboard_heading %}
+
+Orbi AI Assistant & Settings
+
+{% endblock %}
+
+
+
+{% block dashboard_nav %}
+
+{% include "core/partials/_owner_nav.html" %}
+
+{% endblock %}
+
+
+
+{% block dashboard_content %}
+
+<style>
+
+.orbi-page { color: #F8FAFC; }
+
+.orbi-card {
+
+background: #0F172A;
+
+border: 1px solid #30415C;
+
+border-radius: 14px;
+
+padding: 22px 24px;
+
+height: 100%;
+
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+
+}
+
+.orbi-card-head {
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+padding-bottom: 12px;
+
+margin-bottom: 18px;
+
+border-bottom: 1px solid #30415C;
+
+}
+
+.orbi-card-head h5 { margin: 0; font-size: 16px; font-weight: 700; color: #F8FAFC; }
+
+.orbi-sub { font-size: 12px; color: #AAB8CC; }
+
+.orbi-label {
+
+display: flex;
+
+justify-content: space-between;
+
+font-size: 12px;
+
+font-weight: 600;
+
+color: #AAB8CC;
+
+margin-bottom: 6px;
+
+}
+
+.orbi-select, .orbi-input {
+
+width: 100%;
+
+background: #16263D;
+
+border: 1px solid #30415C;
+
+color: #F8FAFC;
+
+border-radius: 10px;
+
+padding: 9px 12px;
+
+font-size: 13px;
+
+outline: none;
+
+}
+
+.orbi-select:focus, .orbi-input:focus { border-color: #8EACF5; }
+
+.orbi-range {
+
+width: 100%;
+
+accent-color: #8EACF5;
+
+cursor: pointer;
+
+}
+
+.orbi-btn {
+
+background: #8EACF5;
+
+color: #0F172A !important;
+
+border: none;
+
+border-radius: 10px;
+
+padding: 9px 16px;
+
+font-size: 13px;
+
+font-weight: 700;
+
+cursor: pointer;
+
+transition: transform 0.2s ease, background 0.2s ease;
+
+}
+
+.orbi-btn:hover { background: #AFC5FA; transform: scale(1.03); }
+
+.orbi-btn-outline {
+
+background: transparent;
+
+color: #8EACF5;
+
+border: 1px solid #30415C;
+
+border-radius: 10px;
+
+padding: 8px 14px;
+
+font-size: 12px;
+
+font-weight: 600;
+
+cursor: pointer;
+
+transition: transform 0.2s ease, border-color 0.2s ease;
+
+}
+
+.orbi-btn-outline:hover { transform: scale(1.03); border-color: #8EACF5; }
+
+.orbi-toggle-row {
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+background: #0f1823;
+
+border: 1px solid #30415C;
+
+border-radius: 10px;
+
+padding: 11px 14px;
+
+margin-bottom: 14px;
+
+}
+
+.orbi-chips {
+
+display: flex;
+
+flex-wrap: wrap;
+
+gap: 8px;
+
+margin-bottom: 14px;
+
+}
+
+.orbi-chip {
+
+background: #16263D;
+
+border: 1px solid #30415C;
+
+color: #F8FAFC;
+
+border-radius: 20px;
+
+padding: 6px 13px;
+
+font-size: 12px;
+
+cursor: pointer;
+
+transition: transform 0.2s ease, border-color 0.2s ease;
+
+}
+
+.orbi-chip:hover { transform: scale(1.04); border-color: #8EACF5; color: #8EACF5; }
+
+.orbi-chat-log {
+
+background: #0f1823;
+
+border: 1px solid #30415C;
+
+border-radius: 12px;
+
+height: 310px;
+
+padding: 14px;
+
+overflow-y: auto;
+
+display: flex;
+
+flex-direction: column;
+
+gap: 10px;
+
+margin-bottom: 12px;
+
+font-size: 13px;
+
+}
+
+.orbi-bubble {
+
+padding: 10px 14px;
+
+border-radius: 12px;
+
+max-width: 82%;
+
+line-height: 1.45;
+
+}
+
+.orbi-bubble.bot {
+
+background: #19273D;
+
+border: 1px solid #30415C;
+
+align-self: flex-start;
+
+color: #F8FAFC;
+
+}
+
+.orbi-bubble.user {
+
+background: #8EACF5;
+
+color: #0F172A;
+
+font-weight: 600;
+
+align-self: flex-end;
+
+}
+
+.orbi-saved-msg {
+
+font-size: 12px;
+
+color: #65D99A;
+
+display: none;
+
+}
+
+</style>
+
+
+
+<div class="orbi-page">
+
+<div class="row g-4">
+
+<div class="col-lg-5">
+
+<div class="orbi-card">
+
+<div class="orbi-card-head">
+
+<div>
+
+<h5>Voice & Assistant Settings</h5>
+
+<span class="orbi-sub">Applies automatically to the floating Orbi widget</span>
+
+</div>
+
+</div>
+
+
+
+<div class="orbi-toggle-row">
+
+<div>
+
+<div class="fw-semibold" style="font-size:13px;">Voice Replies</div>
+
+<div class="orbi-sub">Read Orbi's responses aloud</div>
+
+</div>
+
+<input type="checkbox" id="setVoiceEnabled" style="width:18px; height:18px; accent-color:#8EACF5; cursor:pointer;">
+
+</div>
+
+
+
+<div class="mb-3">
+
+<label class="orbi-label"><span>Voice Model</span></label>
+
+<select id="setVoiceName" class="orbi-select"></select>
+
+</div>
+
+
+
+<div class="mb-3">
+
+<label class="orbi-label">
+
+<span>Speech Speed</span>
+
+<span id="rateVal">0.98x</span>
+
+</label>
+
+<input type="range" id="setVoiceRate" class="orbi-range" min="0.7" max="1.4" step="0.02" value="0.98">
+
+</div>
+
+
+
+<div class="mb-3">
+
+<label class="orbi-label">
+
+<span>Voice Pitch</span>
+
+<span id="pitchVal">1.05</span>
+
+</label>
+
+<input type="range" id="setVoicePitch" class="orbi-range" min="0.7" max="1.4" step="0.05" value="1.05">
+
+</div>
+
+
+
+<div class="mb-4">
+
+<label class="orbi-label"><span>Mic Listening Pause (Silence Timeout)</span></label>
+
+<select id="setListenTimeout" class="orbi-select">
+
+<option value="1200">Fast (1.2 seconds)</option>
+
+<option value="1800">Balanced (1.8 seconds)</option>
+
+<option value="2500">Relaxed (2.5 seconds)</option>
+
+<option value="3500">Long Sentences (3.5 seconds)</option>
+
+</select>
+
+</div>
+
+
+
+<div class="d-flex flex-wrap gap-2 align-items-center">
+
+<button type="button" class="orbi-btn" id="saveOrbiSettings">Save Settings</button>
+
+<button type="button" class="orbi-btn-outline" id="testOrbiVoice">Test Voice</button>
+
+<button type="button" class="orbi-btn-outline" id="resetOrbiSettings">Reset</button>
+
+<span class="orbi-saved-msg ms-auto" id="orbiSavedMsg">Saved!</span>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-lg-7">
+
+<div class="orbi-card">
+
+<div class="orbi-card-head">
+
+<div>
+
+<h5>Orbi Command Console</h5>
+
+<span class="orbi-sub">Quick insights for {{ company.name|default:"your company" }}</span>
+
+</div>
+
+</div>
+
+
+
+<div class="orbi-chips">
+
+<button type="button" class="orbi-chip" data-prompt="Company summary">Company Summary</button>
+
+<button type="button" class="orbi-chip" data-prompt="List departments">Departments</button>
+
+<button type="button" class="orbi-chip" data-prompt="Staff count">Staff Count</button>
+
+<button type="button" class="orbi-chip" data-prompt="Customer count">Customers</button>
+
+<button type="button" class="orbi-chip" data-prompt="Good morning">Say Hello</button>
+
+</div>
+
+
+
+<div class="orbi-chat-log" id="hubMessages">
+
+<div class="orbi-bubble bot">
+
+Welcome to the Orbi AI Hub, {{ request.user.get_full_name|default:request.user.username }}. Use the quick prompts above or type a question below.
+
+</div>
+
+</div>
+
+
+
+<div class="d-flex gap-2">
+
+<input type="text" id="hubInput" class="orbi-input" placeholder="Ask Orbi about departments, staff, projects, or reports...">
+
+<button type="button" class="orbi-btn" id="hubSend">Send</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+(function () {
+
+const voiceEnabledEl = document.getElementById('setVoiceEnabled');
+
+const voiceNameEl = document.getElementById('setVoiceName');
+
+const rateEl = document.getElementById('setVoiceRate');
+
+const pitchEl = document.getElementById('setVoicePitch');
+
+const timeoutEl = document.getElementById('setListenTimeout');
+
+const rateVal = document.getElementById('rateVal');
+
+const pitchVal = document.getElementById('pitchVal');
+
+const savedMsg = document.getElementById('orbiSavedMsg');
+
+
+
+const hubMessages = document.getElementById('hubMessages');
+
+const hubInput = document.getElementById('hubInput');
+
+const hubSend = document.getElementById('hubSend');
+
+
+
+let voices = [];
+
+
+
+function getBestFemaleVoice(list) {
+
+const preferred = ['aria', 'ava', 'jenny', 'emma', 'sonia', 'google uk english female', 'google us english', 'samantha', 'zira'];
+
+let best = list[0] || null;
+
+let bestScore = -1;
+
+list.forEach((v) => {
+
+const lower = v.name.toLowerCase();
+
+let score = (lower.includes('natural') || lower.includes('online')) ? 10 : 0;
+
+preferred.forEach((name, rank) => {
+
+if (lower.includes(name)) score += (preferred.length - rank) * 2;
+
+});
+
+if (score > bestScore) {
+
+bestScore = score;
+
+best = v;
+
+}
+
+});
+
+return best;
+
+}
+
+
+function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const allVoices = window.speechSynthesis.getVoices();
+        if (!allVoices.length) return;
+
+        const enVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        voices = enVoices.length ? enVoices : allVoices;
+
+        voiceNameEl.innerHTML = '';
+        voices.forEach((v) => {
+            const opt = document.createElement('option');
+            opt.value = v.name;
+            opt.textContent = v.name;
+            voiceNameEl.appendChild(opt);
+        });
+
+        const savedName = localStorage.getItem('orbi_voice_name');
+        if (savedName && voices.some(v => v.name === savedName)) {
+            voiceNameEl.value = savedName;
+        } else {
+            const best = getBestFemaleVoice(voices);
+            if (best) voiceNameEl.value = best.name;
+        }
+    }
+
+
+function loadSettings() {
+
+const enabled = localStorage.getItem('orbi_voice_enabled');
+
+voiceEnabledEl.checked = enabled === null ? true : enabled === 'true';
+
+rateEl.value = localStorage.getItem('orbi_voice_rate') || '0.98';
+
+pitchEl.value = localStorage.getItem('orbi_voice_pitch') || '1.05';
+
+timeoutEl.value = localStorage.getItem('orbi_listen_timeout') || '1800';
+
+rateVal.textContent = rateEl.value + 'x';
+
+pitchVal.textContent = pitchEl.value;
+
+}
+
+
+
+function saveSettings() {
+
+localStorage.setItem('orbi_voice_enabled', String(voiceEnabledEl.checked));
+
+localStorage.setItem('orbi_voice_name', voiceNameEl.value);
+
+localStorage.setItem('orbi_voice_rate', rateEl.value);
+
+localStorage.setItem('orbi_voice_pitch', pitchEl.value);
+
+localStorage.setItem('orbi_listen_timeout', timeoutEl.value);
+
+window.dispatchEvent(new Event('orbiSettingsUpdated'));
+
+savedMsg.style.display = 'inline';
+
+setTimeout(() => { savedMsg.style.display = 'none'; }, 2000);
+
+}
+
+
+
+function speakSample(text) {
+
+if (!('speechSynthesis' in window)) return;
+
+window.speechSynthesis.cancel();
+
+const u = new SpeechSynthesisUtterance(text);
+
+const match = voices.find(v => v.name === voiceNameEl.value);
+
+if (match) u.voice = match;
+
+u.lang = 'en-US';
+
+u.rate = parseFloat(rateEl.value);
+
+u.pitch = parseFloat(pitchEl.value);
+
+window.speechSynthesis.speak(u);
+
+}
+
+
+
+rateEl.addEventListener('input', () => { rateVal.textContent = rateEl.value + 'x'; });
+
+pitchEl.addEventListener('input', () => { pitchVal.textContent = pitchEl.value; });
+
+document.getElementById('saveOrbiSettings').addEventListener('click', saveSettings);
+
+document.getElementById('testOrbiVoice').addEventListener('click', () => {
+
+speakSample("Hello! I am Orbi, your OrbiFlow workspace assistant. How do I sound?");
+
+});
+
+document.getElementById('resetOrbiSettings').addEventListener('click', () => {
+
+localStorage.removeItem('orbi_voice_enabled');
+
+localStorage.removeItem('orbi_voice_name');
+
+localStorage.removeItem('orbi_voice_rate');
+
+localStorage.removeItem('orbi_voice_pitch');
+
+localStorage.removeItem('orbi_listen_timeout');
+
+loadSettings();
+
+populateVoices();
+
+saveSettings();
+
+});
+
+
+
+function getCookie(name) {
+
+let cookieValue = null;
+
+if (document.cookie && document.cookie !== '') {
+
+const cookies = document.cookie.split(';');
+
+for (let i = 0; i < cookies.length; i++) {
+
+const cookie = cookies[i].trim();
+
+if (cookie.substring(0, name.length + 1) === (name + '=')) {
+
+cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+
+break;
+
+}
+
+}
+
+}
+
+return cookieValue;
+
+}
+
+
+
+function addHubMsg(text, sender) {
+
+const div = document.createElement('div');
+
+div.className = 'orbi-bubble ' + sender;
+
+div.textContent = text;
+
+hubMessages.appendChild(div);
+
+hubMessages.scrollTop = hubMessages.scrollHeight;
+
+}
+
+
+
+async function sendHubPrompt(text) {
+
+const clean = text.trim();
+
+if (!clean) return;
+
+addHubMsg(clean, 'user');
+
+hubInput.value = '';
+
+try {
+
+const res = await fetch("{% url 'ai-assistant-chat' %}", {
+
+method: 'POST',
+
+headers: {
+
+'Content-Type': 'application/json',
+
+'X-CSRFToken': getCookie('csrftoken')
+
+},
+
+body: JSON.stringify({ message: clean })
+
+});
+
+const data = await res.json();
+
+const reply = data.reply || 'No response available.';
+
+addHubMsg(reply, 'bot');
+
+if (voiceEnabledEl.checked) speakSample(reply);
+
+} catch (err) {
+
+addHubMsg('Connection error. Please try again.', 'bot');
+
+}
+
+}
+
+
+
+hubSend.addEventListener('click', () => sendHubPrompt(hubInput.value));
+
+hubInput.addEventListener('keydown', (e) => {
+
+if (e.key === 'Enter') sendHubPrompt(hubInput.value);
+
+});
+
+document.querySelectorAll('.orbi-chip').forEach((chip) => {
+
+chip.addEventListener('click', () => sendHubPrompt(chip.dataset.prompt));
+
+});
+
+
+
+loadSettings();
+    if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.addEventListener('voiceschanged', populateVoices);
+        setTimeout(populateVoices, 300);
+        setTimeout(populateVoices, 1000);
+    }
+
+})();
+
+</script>
+
+{% endblock %}
