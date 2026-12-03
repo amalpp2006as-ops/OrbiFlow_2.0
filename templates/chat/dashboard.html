@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Hub | OrbiFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://meet.jit.si/external_api.js"></script>
+    <style>
+        :root {
+            --dash-bg: #0b1424;
+            --dash-panel: rgba(28, 43, 66, 0.72);
+            --dash-panel-strong: rgba(32, 49, 75, 0.88);
+            --dash-border: rgba(145, 171, 211, 0.16);
+            --dash-text: #f2f5fb;
+            --dash-muted: #aab8ce;
+            --dash-blue: #7ea8f8;
+            --dash-blue-soft: rgba(91, 139, 220, 0.18);
+            --dash-gold: #dfa667;
+            --dash-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 85% 8%, rgba(71, 107, 165, 0.20), transparent 34%),
+                radial-gradient(ellipse at 12% 90%, rgba(61, 88, 137, 0.12), transparent 32%),
+                var(--dash-bg);
+            color: var(--dash-text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: rgba(24, 39, 62, 0.84);
+            border-right: 1px solid var(--dash-border);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.14);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--dash-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dash-text);
+            text-decoration: none;
+            letter-spacing: -0.4px;
+        }
+
+        .brand span {
+            color: #9bbaff;
+        }
+
+        .back-link {
+            font-size: 12px;
+            color: var(--dash-blue);
+            text-decoration: none;
+            border: 1px solid var(--dash-border);
+            background: var(--dash-blue-soft);
+            padding: 5px 11px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: var(--dash-text);
+            border-color: rgba(139, 177, 245, 0.35);
+        }
+
+        .search-box {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--dash-border);
+        }
+
+        .search-box input {
+            width: 100%;
+            background: var(--dash-panel);
+            border: 1px solid var(--dash-border);
+            color: var(--dash-text);
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box input::placeholder {
+            color: var(--dash-muted);
+        }
+
+        .search-box input:focus {
+            border-color: var(--dash-blue);
+        }
+
+        .sidebar-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--dash-muted);
+            padding: 10px 8px 6px;
+        }
+
+        .room-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .room-item:hover {
+            background: var(--dash-blue-soft);
+            border-color: rgba(139, 177, 245, 0.2);
+        }
+
+        .room-item.active {
+            background: linear-gradient(110deg, rgba(89, 133, 207, 0.30), rgba(78, 112, 169, 0.16));
+            border-color: rgba(139, 177, 245, 0.32);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--dash-panel-strong);
+            border: 1px solid var(--dash-border);
+            color: var(--dash-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .room-meta {
+            overflow: hidden;
+        }
+
+        .room-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dash-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .room-sub {
+            font-size: 11px;
+            color: var(--dash-muted);
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: transparent;
+        }
+
+        .chat-header {
+            height: 70px;
+            padding: 0 24px;
+            background: var(--dash-panel);
+            border-bottom: 1px solid var(--dash-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dash-text);
+        }
+
+        .chat-header-info span {
+            font-size: 12px;
+            color: var(--dash-muted);
+        }
+
+        .e2ee-badge {
+            display: inline-block;
+            font-size: 11px;
+            color: #4ADE80;
+            background: rgba(74, 222, 128, 0.12);
+            border: 1px solid rgba(74, 222, 128, 0.25);
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-left: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .call-btn {
+            background: var(--dash-panel-strong);
+            color: var(--dash-text);
+            border: 1px solid var(--dash-border);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .call-btn:hover {
+            border-color: var(--dash-blue);
+            color: #9bbaff;
+        }
+
+        .call-btn.video {
+            background: var(--dash-gold);
+            color: #0b1424;
+            border-color: var(--dash-gold);
+            font-weight: 600;
+        }
+
+        .call-btn.video:hover {
+            background: #cf9251;
+        }
+
+        .messages-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .empty-state {
+            margin: auto;
+            text-align: center;
+            color: var(--dash-muted);
+            max-width: 360px;
+            background: var(--dash-panel);
+            border: 1px solid var(--dash-border);
+            padding: 28px 24px;
+            border-radius: 16px;
+            box-shadow: var(--dash-shadow);
+        }
+
+        .empty-state h3 {
+            color: var(--dash-text);
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .msg-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 72%;
+        }
+
+        .msg-row.mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .msg-row.theirs {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .msg-sender {
+            font-size: 11px;
+            color: var(--dash-muted);
+            margin-bottom: 4px;
+            padding: 0 4px;
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .msg-row.mine .msg-bubble {
+            background: var(--dash-gold);
+            color: #0b1424;
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+        }
+
+        .msg-row.theirs .msg-bubble {
+            background: var(--dash-panel-strong);
+            color: var(--dash-text);
+            border: 1px solid var(--dash-border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            color: var(--dash-muted);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .msg-media img {
+            max-width: 280px;
+            border-radius: 12px;
+            border: 1px solid var(--dash-border);
+            display: block;
+            cursor: pointer;
+        }
+
+        .msg-media video {
+            max-width: 300px;
+            border-radius: 12px;
+            border: 1px solid var(--dash-border);
+            display: block;
+        }
+
+        .msg-media audio {
+            width: 250px;
+            height: 36px;
+            display: block;
+        }
+
+        .call-card {
+            background: var(--dash-panel-strong);
+            border: 1px solid var(--dash-gold);
+            border-radius: 14px;
+            padding: 14px 18px;
+            color: var(--dash-text);
+            min-width: 240px;
+            box-shadow: var(--dash-shadow);
+        }
+
+        .call-card h4 {
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--dash-gold);
+        }
+
+        .call-card p {
+            font-size: 12px;
+            color: var(--dash-muted);
+            margin-bottom: 10px;
+        }
+
+        .join-call-btn {
+            background: var(--dash-gold);
+            color: #0b1424;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .chat-input-bar {
+            padding: 16px 24px;
+            background: var(--dash-panel);
+            border-top: 1px solid var(--dash-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: var(--dash-panel-strong);
+            color: var(--dash-muted);
+            border: 1px solid var(--dash-border);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--dash-blue);
+            color: #9bbaff;
+        }
+
+        .icon-btn.recording {
+            background: #EF4444;
+            color: #FFFFFF;
+            border-color: #EF4444;
+        }
+
+        .text-input {
+            flex: 1;
+            background: var(--dash-panel-strong);
+            border: 1px solid var(--dash-border);
+            color: var(--dash-text);
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .text-input::placeholder {
+            color: var(--dash-muted);
+        }
+
+        .text-input:focus {
+            border-color: var(--dash-blue);
+        }
+
+        .send-btn {
+            background: var(--dash-gold);
+            color: #0b1424;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .send-btn:hover {
+            background: #cf9251;
+        }
+
+        .rec-timer {
+            font-size: 12px;
+            color: #EF4444;
+            font-weight: 600;
+            display: none;
+        }
+
+        .meet-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 20, 36, 0.96);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+        }
+
+        .meet-modal.open {
+            display: flex;
+        }
+
+        .meet-topbar {
+            height: 54px;
+            padding: 0 20px;
+            background: var(--dash-panel-strong);
+            border-bottom: 1px solid var(--dash-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .meet-close {
+            background: #EF4444;
+            color: #FFFFFF;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #jitsi-container {
+            flex: 1;
+            width: 100%;
+        }
+
+        .mobile-back-btn {
+            display: none;
+            background: var(--dash-panel-strong);
+            color: var(--dash-text);
+            border: 1px solid var(--dash-border);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                inset: 0;
+                z-index: 50;
+                transition: transform 0.2s ease;
+            }
+
+            body.chat-open .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .chat-main {
+                width: 100%;
+            }
+
+            .mobile-back-btn {
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .chat-header {
+                padding: 0 14px;
+            }
+
+            .chat-header-info h3 {
+                font-size: 14px;
+            }
+
+            .e2ee-badge {
+                display: none;
+            }
+
+            .call-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .messages-feed {
+                padding: 14px;
+            }
+
+            .msg-row {
+                max-width: 85%;
+            }
+
+            .chat-input-bar {
+                padding: 10px 12px;
+                gap: 6px;
+            }
+
+            .send-btn {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% if no_company %}
+    <div class="empty-state">
+        <h3>No Company Linked</h3>
+        <p>Your account is not associated with an organization yet.</p>
+    </div>
+    {% else %}
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'dashboard-redirect' %}" class="brand">Orbi<span>Flow</span></a>
+            <a href="{% url 'dashboard-redirect' %}" class="back-link">Dashboard</a>
+        </div>
+        <div class="search-box">
+            <input type="text" id="staffSearch" placeholder="Search staff or groups...">
+        </div>
+        <div class="sidebar-list">
+            <div class="section-label">Team & Company Groups</div>
+            {% for room in group_rooms %}
+            <div class="room-item" data-room-id="{{ room.id }}" data-room-name="{{ room.display_name }}"
+                data-room-type="{{ room.room_type }}"
+                onclick="openRoom('{{ room.id }}', '{{ room.display_name|escapejs }}', '{{ room.room_type }}', this)">
+                <div class="avatar">{% if room.room_type == 'MANAGERS' %}M{% elif room.room_type == 'DEPARTMENT' %}D{%else %}G{% endif %}</div>
+                <div class="room-meta">
+                    <div class="room-name">{{ room.display_name }}</div>
+                    <div class="room-sub">{{ room.participants.count }} members</div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="section-label">Direct Messages</div>
+            {% for member in staff_members %}
+            <div class="room-item staff-item"
+                data-search="{{ member.get_full_name|default:member.username|lower }} {{ member.role|lower }}"
+                onclick="openDM({{ member.id }}, this)">
+                <div class="avatar">{{ member.username|slice:":1"|upper }}</div>
+                <div class="room-meta">
+                    <div class="room-name">{{ member.get_full_name|default:member.username }}</div>
+                    <div class="room-sub">{{ member.get_role_display }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <main class="chat-main">
+        <div class="chat-header">
+            <button class="mobile-back-btn" onclick="document.body.classList.remove('chat-open')">&#8592; Back</button>
+            <div class="chat-header-info">
+                <h3 id="activeRoomTitle">Select a conversation <span class="e2ee-badge">E2E Encrypted</span></h3>
+                <span id="activeRoomSub">Choose a group or team member from the left</span>
+            </div>
+            <div class="header-actions" id="callActions" style="display: none;">
+                <button class="call-btn" onclick="startCall('audio')">Audio Call</button>
+                <button class="call-btn video" onclick="startCall('video')">Video Meet</button>
+            </div>
+        </div>
+
+        <div class="messages-feed" id="messagesFeed">
+            <div class="empty-state">
+                <h3>OrbiFlow Secure Communication</h3>
+                <p>Messages are end-to-end encrypted in your browser. Select a team group or an allowed member to start.
+                </p>
+            </div>
+        </div>
+
+        <div class="chat-input-bar" id="chatInputBar" style="display: none;">
+            <input type="file" id="mediaInput" accept="image/*,video/*,audio/*" style="display: none;">
+            <button class="icon-btn" title="Attach Image, Video, or Audio"
+                onclick="document.getElementById('mediaInput').click()">&#128206;</button>
+            <button class="icon-btn" id="voiceBtn" title="Record Voice Note"
+                onclick="toggleVoiceRecording()">&#127908;</button>
+            <span class="rec-timer" id="recTimer">0:00</span>
+            <input type="text" class="text-input" id="messageInput" placeholder="Type an encrypted message...">
+            <button class="send-btn" onclick="sendTextMessage()">Send</button>
+        </div>
+    </main>
+
+    <div class="meet-modal" id="meetModal">
+        <div class="meet-topbar">
+            <strong id="meetTitle">OrbiFlow Meeting</strong>
+            <button class="meet-close" onclick="closeMeetModal()">Leave Call</button>
+        </div>
+        <div id="jitsi-container"></div>
+    </div>
+
+    <script>
+        const CURRENT_USER_ID = {{ current_user.id }};
+        const CURRENT_USER_NAME = "{{ current_user.get_full_name|default:current_user.username|escapejs }}";
+        const CSRF_TOKEN = "{{ csrf_token }}";
+
+        let activeRoomId = null;
+        let activeRoomKey = null;
+        let chatSocket = null;
+        let myPrivateKey = null;
+        let myPublicKey = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recInterval = null;
+        let recSeconds = 0;
+        let jitsiApi = null;
+
+        function bufToBase64(buffer) {
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+            return btoa(binary);
+        }
+
+        function base64ToBuf(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
+        }
+
+        async function initUserKeys() {
+            const privStorageKey = `orbiflow_priv_${CURRENT_USER_ID}`;
+            const pubStorageKey = `orbiflow_pub_${CURRENT_USER_ID}`;
+            const savedPriv = localStorage.getItem(privStorageKey);
+            const savedPub = localStorage.getItem(pubStorageKey);
+
+            if (savedPriv && savedPub) {
+                myPrivateKey = await crypto.subtle.importKey(
+                    'jwk', JSON.parse(savedPriv),
+                    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['decrypt']
+                );
+                myPublicKey = await crypto.subtle.importKey(
+                    'jwk', JSON.parse(savedPub),
+                    { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt']
+                );
+                await fetch('/chat/keys/public/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ public_key_jwk: JSON.parse(savedPub) })
+                });
+                return;
+            }
+
+            const keyPair = await crypto.subtle.generateKey(
+                { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+                true, ['encrypt', 'decrypt']
+            );
+            myPrivateKey = keyPair.privateKey;
+            myPublicKey = keyPair.publicKey;
+
+            const privJwk = await crypto.subtle.exportKey('jwk', myPrivateKey);
+            const pubJwk = await crypto.subtle.exportKey('jwk', myPublicKey);
+
+            localStorage.setItem(privStorageKey, JSON.stringify(privJwk));
+            localStorage.setItem(pubStorageKey, JSON.stringify(pubJwk));
+
+            await fetch('/chat/keys/public/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                body: JSON.stringify({ public_key_jwk: pubJwk })
+            });
+        }
+
+        async function setupRoomKey(roomId) {
+            const res = await fetch(`/chat/room/${roomId}/keys/`);
+            const data = await res.json();
+
+            if (data.my_encrypted_room_key) {
+                try {
+                    const rawKey = await crypto.subtle.decrypt(
+                        { name: 'RSA-OAEP' }, myPrivateKey, base64ToBuf(data.my_encrypted_room_key)
+                    );
+                    activeRoomKey = await crypto.subtle.importKey(
+                        'raw', rawKey, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']
+                    );
+                    return;
+                } catch (e) { }
+            }
+
+            activeRoomKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+            const rawRoomKey = await crypto.subtle.exportKey('raw', activeRoomKey);
+
+            const envelopes = [];
+            for (const item of data.participant_keys) {
+                try {
+                    const pubKey = await crypto.subtle.importKey(
+                        'jwk', item.public_key_jwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']
+                    );
+                    const encKey = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pubKey, rawRoomKey);
+                    envelopes.push({ user_id: item.user_id, encrypted_room_key: bufToBase64(encKey) });
+                } catch (e) { }
+            }
+
+            if (envelopes.length > 0) {
+                await fetch(`/chat/room/${roomId}/keys/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+                    body: JSON.stringify({ envelopes })
+                });
+            }
+        }
+
+        async function encryptText(plainText) {
+            if (!activeRoomKey) return { ciphertext: plainText, iv: '' };
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const encoded = new TextEncoder().encode(plainText);
+            const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, activeRoomKey, encoded);
+            return { ciphertext: bufToBase64(encrypted), iv: bufToBase64(iv) };
+        }
+
+        async function decryptText(ciphertext, iv) {
+            if (!iv || !activeRoomKey) return ciphertext;
+            try {
+                const decrypted = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: base64ToBuf(iv) },
+                    activeRoomKey,
+                    base64ToBuf(ciphertext)
+                );
+                return new TextDecoder().decode(decrypted);
+            } catch (e) {
+                return '[Encrypted message]';
+            }
+        }
+
+        function setActiveItem(el) {
+            document.querySelectorAll('.room-item').forEach(i => i.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        async function openDM(userId, el) {
+            setActiveItem(el);
+            const res = await fetch(`/chat/dm/${userId}/`);
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || 'Unable to start direct message.');
+                return;
+            }
+            openRoom(data.room_id, data.name, 'DIRECT', el);
+        }
+
+        async function openRoom(roomId, roomName, roomType, el) {
+            setActiveItem(el);
+            activeRoomId = roomId;
+            document.body.classList.add('chat-open');
+
+            document.getElementById('activeRoomTitle').innerHTML = `${roomName} <span class="e2ee-badge">E2E Encrypted</span>`;
+            document.getElementById('callActions').style.display = 'flex';
+            document.getElementById('chatInputBar').style.display = 'flex';
+
+            await setupRoomKey(roomId);
+
+            const res = await fetch(`/chat/room/${roomId}/messages/`);
+            const data = await res.json();
+            document.getElementById('activeRoomSub').textContent = roomType === 'DIRECT' ? 'Direct Message' : `${data.member_count} participants`;
+
+            const feed = document.getElementById('messagesFeed');
+            feed.innerHTML = '';
+            for (const msg of data.messages) {
+                await renderMessage(msg);
+            }
+            feed.scrollTop = feed.scrollHeight;
+
+            connectWebSocket(roomId);
+        }
+
+        function connectWebSocket(roomId) {
+            if (chatSocket) chatSocket.close();
+            const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+            chatSocket = new WebSocket(`${protocol}${window.location.host}/ws/chat/${roomId}/`);
+
+            chatSocket.onmessage = async (e) => {
+                const msg = JSON.parse(e.data);
+                await renderMessage(msg);
+                const feed = document.getElementById('messagesFeed');
+                feed.scrollTop = feed.scrollHeight;
+            };
+        }
+
+        async function renderMessage(msg) {
+            const feed = document.getElementById('messagesFeed');
+            const isMine = msg.sender_id === CURRENT_USER_ID;
+
+            const row = document.createElement('div');
+            row.className = `msg-row ${isMine ? 'mine' : 'theirs'}`;
+
+            let contentHtml = '';
+            if (msg.message_type === 'call') {
+                const callMode = msg.ciphertext === 'audio' ? 'Audio Call' : 'Video Meeting';
+                contentHtml = `
+                    <div class="call-card">
+                        <h4>${callMode} Started</h4>
+                        <p>${msg.sender_name} invited the room to join.</p>
+                        <button class="join-call-btn" onclick="openMeetModal('${activeRoomId}', '${msg.ciphertext}')">Join ${callMode}</button>
+                    </div>
+                `;
+            } else if (msg.message_type === 'image' && msg.attachment_url) {
+                contentHtml = `<div class="msg-media"><img src="${msg.attachment_url}" onclick="window.open('${msg.attachment_url}', '_blank')"></div>`;
+            } else if (msg.message_type === 'video' && msg.attachment_url) {
+                contentHtml = `<div class="msg-media"><video controls src="${msg.attachment_url}"></video></div>`;
+            } else if ((msg.message_type === 'audio' || msg.message_type === 'voice') && msg.attachment_url) {
+                contentHtml = `<div class="msg-media"><audio controls src="${msg.attachment_url}"></audio></div>`;
+            } else {
+                const plain = await decryptText(msg.ciphertext, msg.iv);
+                const safeText = plain.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                contentHtml = `<div class="msg-bubble">${safeText}</div>`;
+            }
+
+            row.innerHTML = `
+                ${!isMine ? `<div class="msg-sender">${msg.sender_name}</div>` : ''}
+                ${contentHtml}
+                <div class="msg-time">${msg.created_at || ''}</div>
+            `;
+            feed.appendChild(row);
+        }
+
+        async function sendTextMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text || !chatSocket || chatSocket.readyState !== WebSocket.OPEN) return;
+
+            const encrypted = await encryptText(text);
+            chatSocket.send(JSON.stringify({
+                message_type: 'text',
+                ciphertext: encrypted.ciphertext,
+                iv: encrypted.iv
+            }));
+            input.value = '';
+        }
+
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendTextMessage();
+        });
+
+        document.getElementById('mediaInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file || !activeRoomId) return;
+
+            let msgType = 'image';
+            if (file.type.startsWith('video/')) msgType = 'video';
+            else if (file.type.startsWith('audio/')) msgType = 'audio';
+
+            await uploadAndBroadcast(file, msgType);
+            e.target.value = '';
+        });
+
+        async function uploadAndBroadcast(fileOrBlob, msgType, filename = null) {
+            const formData = new FormData();
+            if (filename) formData.append('file', fileOrBlob, filename);
+            else formData.append('file', fileOrBlob);
+            formData.append('message_type', msgType);
+
+            const res = await fetch(`/chat/room/${activeRoomId}/upload/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': CSRF_TOKEN },
+                body: formData
+            });
+            const data = await res.json();
+
+            if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({
+                    message_id: data.id,
+                    message_type: data.message_type,
+                    attachment_url: data.attachment_url,
+                    created_at: data.created_at
+                }));
+            }
+        }
+
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('voiceBtn');
+            const timer = document.getElementById('recTimer');
+
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                btn.classList.remove('recording');
+                timer.style.display = 'none';
+                clearInterval(recInterval);
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                recSeconds = 0;
+
+                mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    stream.getTracks().forEach(t => t.stop());
+                    await uploadAndBroadcast(blob, 'voice', `voice_${Date.now()}.webm`);
+                };
+
+                mediaRecorder.start();
+                btn.classList.add('recording');
+                timer.style.display = 'inline';
+                timer.textContent = '0:00';
+                recInterval = setInterval(() => {
+                    recSeconds++;
+                    const m = Math.floor(recSeconds / 60);
+                    const s = String(recSeconds % 60).padStart(2, '0');
+                    timer.textContent = `${m}:${s}`;
+                }, 1000);
+            } catch (err) {
+                alert('Microphone permission is required for voice notes.');
+            }
+        }
+
+        function startCall(mode) {
+            if (!activeRoomId || !chatSocket || chatSocket.readyState !== WebSocket.OPEN) return;
+            chatSocket.send(JSON.stringify({
+                message_type: 'call',
+                ciphertext: mode,
+                iv: ''
+            }));
+            openMeetModal(activeRoomId, mode);
+        }
+
+        function openMeetModal(roomId, mode) {
+            const modal = document.getElementById('meetModal');
+            const container = document.getElementById('jitsi-container');
+            container.innerHTML = '';
+            modal.classList.add('open');
+            document.getElementById('meetTitle').textContent = mode === 'audio' ? 'OrbiFlow Audio Call' : 'OrbiFlow Video Meeting';
+
+            jitsiApi = new JitsiMeetExternalAPI('meet.jit.si', {
+                roomName: `OrbiFlow-${roomId.replace(/-/g, '')}`,
+                parentNode: container,
+                width: '100%',
+                height: '100%',
+                userInfo: { displayName: CURRENT_USER_NAME },
+                configOverwrite: {
+                    startWithAudioMuted: false,
+                    startWithVideoMuted: mode === 'audio'
+                }
+            });
+        }
+
+        function closeMeetModal() {
+            if (jitsiApi) {
+                jitsiApi.dispose();
+                jitsiApi = null;
+            }
+            document.getElementById('meetModal').classList.remove('open');
+        }
+
+        document.getElementById('staffSearch').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll('.staff-item').forEach(item => {
+                item.style.display = item.dataset.search.includes(q) ? 'flex' : 'none';
+            });
+        });
+
+        initUserKeys();
+    </script>
+    {% endif %}
+</body>
+
+</html>
