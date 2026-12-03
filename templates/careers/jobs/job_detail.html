@@ -1,0 +1,310 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{{ vacancy.title }} | OrbiFlow Careers</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aldrich&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'core/css/font-awesome.min.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'core/css/elegant-icons.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}" type="text/css">
+
+    <style>
+        .of-jd-hero {
+            background: #0F172A;
+            color: #F8FAFC;
+            padding: 130px 0 56px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .of-jd-crumb {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+        .of-jd-crumb a {
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+        .of-jd-crumb a:hover {
+            color: #dfa667;
+        }
+        .of-jd-crumb span {
+            color: #dfa667;
+        }
+        .of-jd-badge {
+            display: inline-block;
+            background: rgba(223, 166, 103, 0.16);
+            color: #dfa667;
+            border: 1px solid rgba(223, 166, 103, 0.35);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+        .of-jd-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: #F8FAFC;
+            margin-bottom: 14px;
+        }
+        .of-jd-sub {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        .of-jd-body {
+            background: #f8fafc;
+            padding: 56px 0 80px;
+        }
+        .of-jd-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+            margin-bottom: 24px;
+        }
+        .of-jd-section-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .of-jd-text {
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.75;
+            white-space: pre-line;
+        }
+        .of-skill-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .of-skill-pill {
+            background: #f1f5f9;
+            color: #0F172A;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .of-overview-card {
+            background: #0F172A;
+            color: #F8FAFC;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+            position: sticky;
+            top: 100px;
+        }
+        .of-overview-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #1e293b;
+        }
+        .of-overview-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            font-size: 14px;
+            gap: 12px;
+        }
+        .of-overview-row:last-of-type {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+        .of-overview-label {
+            color: #94a3b8;
+        }
+        .of-overview-val {
+            color: #F8FAFC;
+            font-weight: 600;
+            text-align: right;
+        }
+        .of-apply-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #dfa667;
+            color: #0F172A;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .of-apply-btn:hover {
+            background: #cf9251;
+            color: #0F172A;
+            transform: scale(1.02);
+        }
+        .of-back-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+            background: transparent;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+        .of-back-btn:hover {
+            border-color: #dfa667;
+            color: #dfa667;
+        }
+    </style>
+</head>
+
+<body>
+    <section class="hero">
+        <header class="orbiflow-header">
+            <div class="orbiflow-navbar">
+                <a href="{% url 'home' %}" class="orbiflow-logo">OrbiFlow</a>
+
+                <input type="checkbox" id="menu-toggle">
+                <label for="menu-toggle" class="menu-icon">&#9776;</label>
+
+                <nav class="orbiflow-nav">
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li class="has-dropdown"><a href="{% url 'about' %}">About Us <span>&#8964;</span></a></li>
+                        <li class="has-dropdown"><a href="{% url 'services' %}">Services <span>&#8964;</span></a></li>
+                        <li class="has-dropdown"><a href="{% url 'industries' %}">Industries <span>&#8964;</span></a></li>
+                        <li class="has-dropdown"><a href="{% url 'projects' %}">Portfolio <span>&#8964;</span></a></li>
+                        <li class="has-dropdown active">
+                            <a style="font-size: 17px; color: black; font-weight: bolder;" href="{% url 'careers' %}">Careers <span>&#8964;</span></a>
+                        </li>
+                        <li class="has-dropdown"><a href="{% url 'blog' %}">Blog <span>&#8964;</span></a></li>
+                        <li class="has-dropdown"><a href="{% url 'contact' %}">Contact Us <span>&#8964;</span></a></li>
+                    </ul>
+
+                    <ul class="auth-nav">
+                        <li><a href="{% url 'login-page' %}">Login</a></li>
+                        <li><a href="{% url 'register-page' %}" class="register-btn">Register</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+    </section>
+
+    <section class="of-jd-hero">
+        <div class="container">
+            <div class="of-jd-crumb">
+                <a href="{% url 'home' %}">Home</a> &nbsp;/&nbsp;
+                <a href="{% url 'careers' %}">Careers</a> &nbsp;/&nbsp;
+                <span>Job Details</span>
+            </div>
+            <span class="of-jd-badge">{{ vacancy.get_employment_type_display }}</span>
+            <h1 class="of-jd-title">{{ vacancy.title }}</h1>
+            <div class="of-jd-sub">
+                {% if vacancy.department %}
+                <span><strong>Department:</strong> {{ vacancy.department.name }}</span>
+                {% endif %}
+                <span><strong>Location:</strong> {{ vacancy.location }}</span>
+                <span><strong>Experience:</strong> {{ vacancy.experience }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="of-jd-body">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="of-jd-card">
+                        <h4 class="of-jd-section-title">Job Description</h4>
+                        <div class="of-jd-text">{{ vacancy.description }}</div>
+                    </div>
+
+                    {% if vacancy.responsibilities %}
+                    <div class="of-jd-card">
+                        <h4 class="of-jd-section-title">Key Responsibilities</h4>
+                        <div class="of-jd-text">{{ vacancy.responsibilities }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if vacancy.qualifications %}
+                    <div class="of-jd-card">
+                        <h4 class="of-jd-section-title">Qualifications</h4>
+                        <div class="of-jd-text">{{ vacancy.qualifications }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if vacancy.skills %}
+                    <div class="of-jd-card">
+                        <h4 class="of-jd-section-title">Required Skills</h4>
+                        <div class="of-skill-wrap">
+                            <span class="of-skill-pill">{{ vacancy.skills }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="of-overview-card">
+                        <h5 class="of-overview-title">Job Overview</h5>
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Department</span>
+                            <span class="of-overview-val">{{ vacancy.department.name|default:"General" }}</span>
+                        </div>
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Employment Type</span>
+                            <span class="of-overview-val">{{ vacancy.get_employment_type_display }}</span>
+                        </div>
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Experience</span>
+                            <span class="of-overview-val">{{ vacancy.experience }}</span>
+                        </div>
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Location</span>
+                            <span class="of-overview-val">{{ vacancy.location }}</span>
+                        </div>
+                        {% if vacancy.salary_range %}
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Salary Range</span>
+                            <span class="of-overview-val">{{ vacancy.salary_range }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Openings</span>
+                            <span class="of-overview-val">{{ vacancy.openings }}</span>
+                        </div>
+                        <div class="of-overview-row">
+                            <span class="of-overview-label">Deadline</span>
+                            <span class="of-overview-val">{{ vacancy.deadline|date:"M d, Y" }}</span>
+                        </div>
+
+                        <a href="{% url 'apply_job' vacancy.pk %}" class="of-apply-btn">Apply Now</a>
+                        <a href="{% url 'careers' %}" class="of-back-btn">Back to Careers</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>
