@@ -1,0 +1,211 @@
+/* =========================================
+   ORBIFLOW — MANAGER DASHBOARD
+   Premium Navy Glass Design
+========================================= */
+
+.manager-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 30px;
+    margin: 4px 0 26px;
+    border: 1px solid rgba(145, 171, 211, 0.16);
+    border-radius: 18px;
+    background: linear-gradient(
+        115deg,
+        rgba(35, 55, 86, 0.88),
+        rgba(19, 34, 57, 0.82)
+    );
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.16);
+}
+
+.manager-welcome h3 {
+    margin: 0 0 8px;
+    color: #f2f5fb;
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -0.6px;
+}
+
+.manager-welcome p {
+    margin: 0;
+    color: #aab8ce;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.manager-statistics {
+    margin-bottom: 26px;
+}
+
+.manager-stat-card {
+    min-height: 145px;
+    padding: 25px !important;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid rgba(145, 171, 211, 0.15) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(
+        145deg,
+        rgba(32, 49, 75, 0.88),
+        rgba(20, 34, 55, 0.92)
+    ) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.13);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.manager-stat-card:hover {
+    border-color: rgba(126, 168, 248, 0.35) !important;
+    transform: translateY(-2px);
+}
+
+.manager-stat-card span {
+    color: #aab8ce;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.manager-stat-card strong {
+    color: #a9c5ff;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.manager-panel {
+    padding: 24px !important;
+    border: 1px solid rgba(145, 171, 211, 0.14) !important;
+    border-radius: 16px !important;
+    background: rgba(24, 39, 62, 0.78) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.manager-panel-heading {
+    margin-bottom: 22px;
+}
+
+.manager-panel-heading h5 {
+    color: #f2f5fb;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.manager-panel-heading p {
+    color: #9eafc8;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.manager-panel-heading a,
+.manager-cta a {
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.manager-chart-placeholder {
+    border-radius: 13px;
+    background: rgba(9, 20, 36, 0.35);
+}
+
+.manager-empty-inline {
+    border-radius: 12px;
+    color: #aab8ce;
+    background: rgba(9, 20, 36, 0.2);
+}
+
+.manager-cta {
+    border: 1px solid rgba(126, 168, 248, 0.18) !important;
+    border-radius: 16px !important;
+    padding: 25px !important;
+}
+
+.manager-cta h5 {
+    color: #f2f5fb;
+    font-weight: 650;
+}
+
+.manager-cta p {
+    color: #aab8ce;
+    line-height: 1.7;
+}
+
+.manager-logout {
+    width: 100%;
+    text-align: left;
+}
+
+@media (max-width: 768px) {
+    .manager-welcome {
+        padding: 22px;
+    }
+
+    .manager-welcome h3 {
+        font-size: 22px;
+    }
+
+    .manager-stat-card {
+        min-height: 120px;
+    }
+
+    .manager-panel {
+        padding: 18px !important;
+    }
+}
+
+/* PROJECT ACTION BUTTONS - GALAXY EFFECT */
+
+.manager-galaxy-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 12px 22px;
+    border: 1px solid rgba(125, 165, 255, 0.55);
+    border-radius: 10px;
+    color: #e8efff;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    background:
+        radial-gradient(circle at 15% 25%, rgba(133, 170, 255, 0.8) 1px, transparent 2px),
+        radial-gradient(circle at 75% 65%, rgba(183, 155, 255, 0.8) 1px, transparent 2px),
+        radial-gradient(circle at 45% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 2px),
+        linear-gradient(120deg, #172b50, #202b52 50%, #182044);
+    background-size: 75px 65px, 90px 80px, 65px 70px, 100% 100%;
+    box-shadow:
+        0 0 12px rgba(83, 132, 255, 0.15),
+        inset 0 0 15px rgba(117, 148, 255, 0.08);
+    transition: all 0.3s ease;
+}
+
+.manager-galaxy-btn span {
+    position: relative;
+    z-index: 2;
+}
+
+.manager-galaxy-btn:hover {
+    color: #ffffff;
+    border-color: #9abaff;
+    transform: translateY(-2px);
+    box-shadow:
+        0 0 12px rgba(89, 143, 255, 0.4),
+        0 0 25px rgba(126, 105, 255, 0.2),
+        inset 0 0 18px rgba(126, 157, 255, 0.15);
+}
+
+.galaxy-create {
+    background-color: #1d3158;
+}
+
+.galaxy-allocate {
+    background-image:
+        radial-gradient(circle at 20% 30%, rgba(164, 145, 255, 0.8) 1px, transparent 2px),
+        radial-gradient(circle at 80% 70%, rgba(110, 180, 255, 0.8) 1px, transparent 2px),
+        linear-gradient(120deg, #211d48, #172c50 55%, #202044);
+}
+
+.manager-galaxy-btn:focus-visible {
+    outline: 2px solid #a9c7ff;
+    outline-offset: 4px;
+}

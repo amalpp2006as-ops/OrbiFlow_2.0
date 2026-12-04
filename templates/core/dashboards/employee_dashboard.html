@@ -44,6 +44,33 @@
 
 {% endblock %}
 
+{% block mobile_dashboard_nav %}
+    <a href="{% url 'employee-dashboard' %}" class="mobile-nav-item active">
+        <span>⌂</span>
+        <small>Home</small>
+    </a>
+
+    <a href="{% url 'projects:employee-projects' %}" class="mobile-nav-item">
+        <span>▣</span>
+        <small>Projects</small>
+    </a>
+
+    <a href="{% url 'projects:employee-tasks' %}" class="mobile-nav-item">
+        <span>✓</span>
+        <small>Tasks</small>
+    </a>
+
+    <a href="{% url 'chat-dashboard' %}" class="mobile-nav-item">
+        <span>✉</span>
+        <small>Chat</small>
+    </a>
+
+    <button type="button" class="mobile-nav-item" id="mobileMoreToggle">
+        <span>•••</span>
+        <small>More</small>
+    </button>
+{% endblock %}
+
 
 {% block dashboard_content %}
 

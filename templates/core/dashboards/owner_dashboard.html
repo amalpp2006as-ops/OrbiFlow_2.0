@@ -1208,7 +1208,7 @@ Department Management
                 <i class="fa fa-globe"></i> Home
             </a>
 
-            <a href="{% url 'profile-page' %}" class="of-profile-trigger" title="View My Profile">
+            <a href="{% url 'profile-page' %}" class="of-profile-trigger" title="View Profile">
                 {% if request.user.profile_image %}
                     <img src="{{ request.user.profile_image.url }}" alt="Owner Photo" class="of-avatar">
                 {% elif request.user.profile_picture %}
@@ -1545,7 +1545,7 @@ Department Management
             <a href="{% url 'owner-dashboard' %}" class="of-cmd-item"><span><i class="fa fa-th-large me-2"></i>Owner Dashboard</span><small class="text-muted">Page</small></a>
             <a href="{% url 'departments-list' %}" class="of-cmd-item"><span><i class="fa fa-sitemap me-2"></i>Manage Departments</span><small class="text-muted">Module</small></a>
             <a href="{% url 'managers-list' %}" class="of-cmd-item"><span><i class="fa fa-id-badge me-2"></i>Manage Managers</span><small class="text-muted">Module</small></a>
-            <a href="{% url 'profile-page' %}" class="of-cmd-item"><span><i class="fa fa-user-circle me-2"></i>My Profile &amp; Company</span><small class="text-muted">Account</small></a>
+            <a href="{% url 'profile-page' %}" class="of-cmd-item"><span><i class="fa fa-user-circle me-2"></i>Profile &amp; Company</span><small class="text-muted">Account</small></a>
             <a href="{% url 'home' %}" class="of-cmd-item"><span><i class="fa fa-globe me-2"></i>Visit Public Website</span><small class="text-muted">Site</small></a>
             <div class="of-cmd-item" id="of-cmd-export"><span><i class="fa fa-download me-2"></i>Export KPI Summary (CSV)</span><small class="text-muted">Action</small></div>
         </div>

@@ -6,7 +6,7 @@
 
 {% block dashboard_nav %}
 <a href="{% url 'manager-dashboard' %}" class="active">Dashboard</a>
-<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'team-members' %}">Team</a>
 {% if request.user.department and request.user.department.name == "Human Resources" %}
 <a href="{% url 'add-employee' %}">Employees</a>
 {% endif %}
@@ -17,7 +17,7 @@
 <a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
 <a href="{% url 'projects:manager-reports' %}">Reports</a>
 <hr>
-<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'profile-page' %}">Profile</a>
 <a href="{% url 'home' %}">Visit Website</a>
 <form method="POST" action="{% url 'logout' %}">
     {% csrf_token %}

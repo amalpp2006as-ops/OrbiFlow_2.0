@@ -8,14 +8,20 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+
+{% if request.user.is_authenticated and request.user.role == 'MANAGER' %}
+<link rel="stylesheet" href="{% static 'core/css/manager.css' %}">
+{% endif %}
 {% endblock %}
 
 {% block content %}
 <div class="dashboard-layout">
 
+    <!-- Desktop Sidebar -->
     <aside class="dashboard-sidebar" id="dashboardSidebar">
 
-        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">
+        <button type="button" class="sidebar-close" id="sidebarClose"
+            aria-label="Close navigation">
             &times;
         </button>
 
@@ -28,14 +34,25 @@
 
     </aside>
 
+    <!-- Mobile More Menu -->
+    <div class="mobile-more-menu" id="mobileMoreMenu" hidden>
+        {% block mobile_more_menu %}{% endblock %}
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        {% block mobile_dashboard_nav %}{% endblock %}
+    </nav>
+
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
+    <!-- Main Dashboard -->
     <div class="dashboard-main">
 
         <div class="dashboard-topbar">
 
-            <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="Open navigation"
-                aria-expanded="false">
+            <button type="button" class="mobile-menu-btn" id="sidebarToggle"
+                aria-label="Open navigation" aria-expanded="false">
                 &#9776;
             </button>
 
@@ -48,105 +65,183 @@
                 {% include "notifications/_notification_bell.html" %}
 
                 <div class="dashboard-user-menu">
-                    <button type="button" class="dashboard-user-button" id="profileMenuButton" aria-expanded="false"
+
+                    <button type="button" class="dashboard-user-button"
+                        id="profileMenuButton" aria-expanded="false"
                         aria-controls="profileMenu">
+
                         {% if request.user.profile_picture %}
-                        <img src="{{ request.user.profile_picture.url }}" alt="Profile picture"
+                        <img src="{{ request.user.profile_picture.url }}"
+                            alt="Profile picture"
                             class="dashboard-user-avatar">
                         {% else %}
-                        <span class="dashboard-user-avatar dashboard-user-initials">{{request.user.first_name|default:request.user.username|first|upper }}</span>
+                        <span class="dashboard-user-avatar dashboard-user-initials">
+                            {{ request.user.first_name|default:request.user.username|first|upper }}
+                        </span>
                         {% endif %}
+
                         <span class="dashboard-user-details">
                             <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
                             <small>{{ request.user.get_role_display|default:request.user.role|title }}</small>
                         </span>
+
                         <span class="dashboard-user-chevron">⌄</span>
+
                     </button>
 
                     <div class="dashboard-profile-menu" id="profileMenu" hidden>
-                        <a href="{% url 'profile-page' %}">My Profile</a>
+                        <a href="{% url 'profile-page' %}">Profile</a>
+
                         <form method="POST" action="{% url 'logout' %}">
                             {% csrf_token %}
                             <button type="submit">Logout</button>
                         </form>
                     </div>
-                </div>
+
                 </div>
 
             </div>
 
-            <div class="dashboard-content">
-                {% block dashboard_content %}{% endblock %}
-            </div>
         </div>
+
+        <div class="dashboard-content">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+
     </div>
 </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const sidebar = document.getElementById('dashboardSidebar');
-            const toggle = document.getElementById('sidebarToggle');
-            const close = document.getElementById('sidebarClose');
-            const overlay = document.getElementById('sidebarOverlay');
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-            function openSidebar() {
-                sidebar.classList.add('is-open');
-                overlay.classList.add('is-visible');
-                toggle.setAttribute('aria-expanded', 'true');
-                document.body.style.overflow = 'hidden';
+    const sidebar = document.getElementById('dashboardSidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    const close = document.getElementById('sidebarClose');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    const moreToggle = document.getElementById('mobileMoreToggle');
+    const moreMenu = document.getElementById('mobileMoreMenu');
+
+    const profileButton = document.getElementById('profileMenuButton');
+    const profileMenu = document.getElementById('profileMenu');
+
+
+    // Sidebar controls
+    function openSidebar() {
+        if (!sidebar || !overlay || !toggle) return;
+
+        sidebar.classList.add('is-open');
+        overlay.classList.add('is-visible');
+        toggle.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+        if (!sidebar || !overlay || !toggle) return;
+
+        sidebar.classList.remove('is-open');
+        overlay.classList.remove('is-visible');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+
+    if (toggle) {
+        toggle.addEventListener('click', openSidebar);
+    }
+
+    if (close) {
+        close.addEventListener('click', closeSidebar);
+    }
+
+    if (overlay) {
+        overlay.addEventListener('click', closeSidebar);
+    }
+
+
+    // Mobile More menu
+    function closeMoreMenu() {
+        if (!moreMenu) return;
+
+        moreMenu.hidden = true;
+
+        if (moreToggle) {
+            moreToggle.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    if (moreToggle && moreMenu) {
+        moreToggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            const isOpen = !moreMenu.hidden;
+
+            moreMenu.hidden = isOpen;
+            moreToggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+
+        moreMenu.addEventListener('click', function (event) {
+            if (event.target.closest('a') || event.target.closest('button')) {
+                closeMoreMenu();
             }
+        });
+    }
 
-            function closeSidebar() {
-                sidebar.classList.remove('is-open');
-                overlay.classList.remove('is-visible');
-                toggle.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
+
+    // Profile menu
+    function closeProfileMenu() {
+        if (!profileButton || !profileMenu) return;
+
+        profileMenu.hidden = true;
+        profileButton.setAttribute('aria-expanded', 'false');
+    }
+
+    if (profileButton && profileMenu) {
+        profileButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            const isOpen = !profileMenu.hidden;
+
+            profileMenu.hidden = isOpen;
+            profileButton.setAttribute('aria-expanded', String(!isOpen));
+        });
+
+        document.addEventListener('click', function (event) {
+            if (
+                !profileMenu.contains(event.target) &&
+                !profileButton.contains(event.target)
+            ) {
+                closeProfileMenu();
             }
+        });
+    }
 
-            toggle.addEventListener('click', openSidebar);
-            close.addEventListener('click', closeSidebar);
-            overlay.addEventListener('click', closeSidebar);
 
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') {
+    // Close menus with Escape
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeSidebar();
+            closeMoreMenu();
+            closeProfileMenu();
+        }
+    });
+
+
+    // Close sidebar when a navigation link is selected
+    if (sidebar) {
+        sidebar.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth <= 768) {
                     closeSidebar();
-                    closeProfileMenu();
                 }
             });
-
-            const profileButton = document.getElementById('profileMenuButton');
-            const profileMenu = document.getElementById('profileMenu');
-
-            function closeProfileMenu() {
-                if (!profileButton || !profileMenu) return;
-                profileMenu.hidden = true;
-                profileButton.setAttribute('aria-expanded', 'false');
-            }
-
-            if (profileButton && profileMenu) {
-                profileButton.addEventListener('click', function (event) {
-                    event.stopPropagation();
-                    const isOpen = !profileMenu.hidden;
-                    profileMenu.hidden = isOpen;
-                    profileButton.setAttribute('aria-expanded', String(!isOpen));
-                });
-
-                document.addEventListener('click', function (event) {
-                    if (!profileMenu.contains(event.target) && !profileButton.contains(event.target)) {
-                        closeProfileMenu();
-                    }
-                });
-            }
-            sidebar.querySelectorAll('a').forEach(function (link) {
-                link.addEventListener('click', function () {
-                    if (window.innerWidth <= 768) closeSidebar();
-                });
-            });
         });
-    </script>
+    }
 
-    {% include "core/partials/_ai_widget.html" %}
+});
+</script>
 
-    <script src="{% static 'notifications/js/notifications.js' %}"></script>
+{% include "core/partials/_ai_widget.html" %}
 
-    {% endblock %}
+<script src="{% static 'notifications/js/notifications.js' %}"></script>
+
+{% endblock %}

@@ -1,8 +1,8 @@
-﻿{% extends "core/layouts/dashboard_base.html" %}
+{% extends "core/layouts/dashboard_base.html" %}
 
-{% block title %}My Profile | OrbiFlow{% endblock %}
+{% block title %}Profile | OrbiFlow{% endblock %}
 
-{% block dashboard_heading %}My Profile{% endblock %}
+{% block dashboard_heading %}Profile{% endblock %}
 
 {% block dashboard_nav %}
 
@@ -16,7 +16,7 @@
 <a href="{% url 'customer-dashboard' %}">Dashboard</a>
 {% endif %}
 
-<a href="{% url 'profile-page' %}" class="active">My Profile</a>
+<a href="{% url 'profile-page' %}" class="active">Profile</a>
 
 {% endblock %}
 
