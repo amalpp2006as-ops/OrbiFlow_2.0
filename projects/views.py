@@ -19,11 +19,14 @@ from .models import (
     ProjectRequest,
     ProjectRequestActivity,
     ProjectRequestAttachment,
+    DepartmentWorkPackage,
     Task,
     TaskRevision,
     WorkSubmission,
     WorkSubmissionAttachment,
 )
+
+
 from .utils import validate_project_attachments, validate_work_submission_attachments
 
 
@@ -301,13 +304,24 @@ def review_project_request(request, request_id):
                 messages.error(request, 'This request has already been converted into an official project.')
                 return redirect('projects:owner-projects-hub')
 
-            department_id = request.POST.get('department')
-            manager_id = request.POST.get('project_manager')
             start_date = request.POST.get('start_date') or project_request.estimated_start_date
             deadline = request.POST.get('deadline') or project_request.expected_completion_date
 
-            department = Department.objects.filter(id=department_id, company=company).first() if department_id else project_request.department
-            manager = User.objects.filter(id=manager_id, company=company, role='MANAGER').first() if manager_id else None
+            department = Department.objects.filter(
+                company=company,
+                dashboard_mode='product_project',
+                is_active=True
+            ).select_related('manager').first()
+
+            if not department:
+                messages.error(request, 'Product & Project Management Department not found.')
+                return redirect('projects:review-project-request', request_id=project_request.id)
+
+            manager = department.manager
+
+            if not manager or manager.role != 'MANAGER' or not manager.is_active:
+                messages.error(request, 'Please assign an active manager to the Product & Project Management Department.')
+                return redirect('projects:review-project-request', request_id=project_request.id)
 
             with transaction.atomic():
                 Project.objects.create(
@@ -341,7 +355,7 @@ def review_project_request(request, request_id):
             messages.success(request, f'"{project_request.title}" is now an official company project.')
             return redirect('projects:owner-projects-hub')
 
-        elif action in ['UNDER_REVIEW', 'MORE_INFO', 'REJECTED']:
+        elif action in ['APPROVED', 'UNDER_REVIEW', 'MORE_INFO', 'REJECTED']:
             project_request.status = action
             project_request.assigned_reviewer = request.user
             project_request.review_note = review_note
@@ -355,7 +369,11 @@ def review_project_request(request, request_id):
                 description=review_note or f'Status changed to {project_request.get_status_display()}.'
             )
 
-            messages.success(request, f'Request status updated to {project_request.get_status_display()}.')
+            messages.success(request, f'"{project_request.title}" has been approved successfully.')
+
+            if action == 'APPROVED':
+                return redirect('projects:owner-projects-hub')
+
             return redirect('projects:review-project-request', request_id=project_request.id)
 
     return render(request, 'projects/owner/review_project_request.html', {
@@ -653,21 +671,38 @@ def manager_update_project_status(request, project_id):
         return redirect('dashboard-redirect')
 
     dept = _get_manager_dept(request.user)
-    projects_qs = Project.objects.filter(company=request.user.company)
-    if dept:
-        projects_qs = projects_qs.filter(Q(department=dept) | Q(project_manager=request.user)).distinct()
 
-    project = get_object_or_404(projects_qs, id=project_id)
+    # Only Product & Project Manager can update overall project status
+    if not dept or dept.dashboard_mode != 'product_project':
+        messages.error(
+            request,
+            'Only the Product & Project Manager can update overall project status.'
+        )
+        return redirect('manager-dashboard')
+
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        company=request.user.company
+    )
+
     new_status = request.POST.get('status')
-    valid_statuses = [choice[0] for choice in Project.STATUS_CHOICES]
+    valid_statuses = [
+        choice[0] for choice in Project.STATUS_CHOICES
+    ]
 
     if new_status in valid_statuses:
         project.status = new_status
         project.save(update_fields=['status', 'updated_at'])
-        messages.success(request, f'Project "{project.title}" marked as {project.get_status_display()}.')
+
+        messages.success(
+            request,
+            f'Project "{project.title}" marked as {project.get_status_display()}.'
+        )
+    else:
+        messages.error(request, 'Invalid project status.')
 
     return redirect('manager-dashboard')
-
 
 @login_required
 @require_POST
@@ -800,6 +835,86 @@ def manager_create_project(request):
     return redirect('projects:manager-projects')
 
 @login_required
+@require_POST
+def manager_create_work_package(request):
+    if request.user.role != 'MANAGER':
+        return redirect('dashboard-redirect')
+
+    company = request.user.company
+    dept = _get_manager_dept(request.user)
+
+    if not company or not dept or dept.dashboard_mode != 'product_project':
+        messages.error(request, 'You are not authorised to allocate work packages.')
+        return redirect('dashboard-redirect')
+
+    project_id = request.POST.get('project')
+    department_id = request.POST.get('department')
+
+    title = request.POST.get('title', '').strip()
+    description = request.POST.get('description', '').strip()
+    deliverables = request.POST.get('deliverables', '').strip()
+
+    start_date_input = request.POST.get('start_date') or ''
+    deadline_input = request.POST.get('deadline') or ''
+
+    if not title:
+        messages.error(request, 'Work package title is required.')
+        return redirect('projects:manager-projects')
+
+    project = Project.objects.filter(
+        company=company
+    ).filter(
+        Q(department=dept) | Q(project_manager=request.user)
+    ).filter(
+        id=project_id
+    ).first()
+
+    if not project:
+        messages.error(request, 'Please select a valid project.')
+        return redirect('projects:manager-projects')
+
+    target_department = Department.objects.filter(
+        id=department_id,
+        company=company,
+        is_active=True
+    ).exclude(
+        id=dept.id
+    ).first()
+
+    if not target_department:
+        messages.error(request, 'Please select a valid target department.')
+        return redirect('projects:manager-projects')
+
+    try:
+        start_date = date.fromisoformat(start_date_input) if start_date_input else None
+        deadline = date.fromisoformat(deadline_input) if deadline_input else None
+    except ValueError:
+        messages.error(request, 'Please enter valid dates.')
+        return redirect('projects:manager-projects')
+
+    if start_date and deadline and deadline < start_date:
+        messages.error(request, 'Deadline cannot be before the start date.')
+        return redirect('projects:manager-projects')
+
+    DepartmentWorkPackage.objects.create(
+        project=project,
+        department=target_department,
+        title=title,
+        description=description,
+        deliverables=deliverables,
+        start_date=start_date,
+        deadline=deadline,
+        created_by=request.user,
+    )
+
+    messages.success(
+        request,
+        f'Work package "{title}" allocated to {target_department.name}.'
+    )
+
+    return redirect('projects:manager-projects')
+
+@login_required
 def manager_projects(request):
     if request.user.role != 'MANAGER':
         return redirect('dashboard-redirect')
@@ -811,6 +926,11 @@ def manager_projects(request):
         messages.error(request, 'No company is associated with your account.')
         return redirect('manager-dashboard')
 
+    is_project_manager = (
+        dept is not None and
+        dept.dashboard_mode == 'product_project'
+    )
+
     departments = Department.objects.filter(
         company=company,
         is_active=True
@@ -819,11 +939,34 @@ def manager_projects(request):
     projects = Project.objects.filter(company=company)
 
     if dept:
-        projects = projects.filter(
-            Q(department=dept) | Q(project_manager=request.user)
-        ).distinct()
+        if is_project_manager:
+            # Project Manager can see all company projects.
+            work_packages = DepartmentWorkPackage.objects.filter(
+                project__in=projects
+            )
+
+        else:
+            # Department Manager sees only projects assigned to their department.
+            work_packages = DepartmentWorkPackage.objects.filter(
+                project__company=company,
+                department=dept
+            )
+
+            projects = projects.filter(
+                Q(department=dept) |
+                Q(id__in=work_packages.values('project_id'))
+            ).distinct()
+
     else:
         projects = projects.filter(project_manager=request.user)
+
+        work_packages = DepartmentWorkPackage.objects.none()
+
+    work_packages = work_packages.select_related(
+        'project',
+        'department',
+        'created_by'
+    ).order_by('-created_at')
 
     today = timezone.now().date()
 
@@ -831,13 +974,19 @@ def manager_projects(request):
         'department': dept,
         'departments': departments,
         'projects': projects,
+        'work_packages': work_packages,
+        'is_project_manager': is_project_manager,
+
         'total_projects': projects.count(),
+
         'active_projects': projects.filter(
             status='IN_PROGRESS'
         ).count(),
+
         'completed_projects': projects.filter(
             status='COMPLETED'
         ).count(),
+
         'overdue_projects': projects.filter(
             deadline__lt=today
         ).exclude(
@@ -848,6 +997,94 @@ def manager_projects(request):
     return render(
         request,
         'projects/manager/manager_projects.html',
+        context
+    )
+
+@login_required
+def manager_project_details(request, project_id):
+    if request.user.role != 'MANAGER':
+        return redirect('dashboard-redirect')
+
+    company = request.user.company
+    dept = _get_manager_dept(request.user)
+
+    if not company:
+        messages.error(request, 'No company is associated with your account.')
+        return redirect('manager-dashboard')
+
+    is_project_manager = (
+        dept is not None and
+        dept.dashboard_mode == 'product_project'
+    )
+
+    projects = Project.objects.filter(company=company)
+
+    if dept:
+        if not is_project_manager:
+            department_packages = DepartmentWorkPackage.objects.filter(
+                project__company=company,
+                department=dept
+            )
+
+            projects = projects.filter(
+                Q(department=dept) |
+                Q(id__in=department_packages.values('project_id'))
+            ).distinct()
+    else:
+        projects = projects.filter(project_manager=request.user)
+
+    project = get_object_or_404(
+        projects.select_related(
+            'customer',
+            'department',
+            'project_manager',
+            'created_by',
+            'project_request'
+        ),
+        id=project_id
+    )
+
+    project_request = project.project_request
+
+    work_packages = project.work_packages.select_related(
+        'department',
+        'created_by'
+    )
+
+    tasks = project.tasks.select_related(
+        'department',
+        'assigned_to',
+        'created_by'
+    )
+
+    if not is_project_manager and dept:
+        work_packages = work_packages.filter(department=dept)
+        tasks = tasks.filter(department=dept)
+
+    context = {
+        'project': project,
+
+        # Only Product & Project Manager can view customer request details.
+        'project_request': project_request if is_project_manager else None,
+
+        'attachments': (
+            project_request.attachments.all()
+            if project_request and is_project_manager else []
+        ),
+
+        'activities': (
+            project_request.activities.select_related('performed_by')
+            if project_request and is_project_manager else []
+        ),
+
+        'work_packages': work_packages,
+        'tasks': tasks,
+        'is_project_manager': is_project_manager,
+    }
+
+    return render(
+        request,
+        'projects/manager/project_details.html',
         context
     )
 

@@ -25,7 +25,10 @@ urlpatterns = [
     path('manager/tasks/<int:task_id>/status/', views.manager_update_task_status, name='manager-update-task-status'),
 
     path('manager/project/create/', views.manager_create_project, name='manager-create-project'),
+    path('manager/work-package/create/', views.manager_create_work_package, name='manager-create-work-package'),
     path('manager/projects/', views.manager_projects, name='manager-projects'),
+    path('manager/project/<int:project_id>/details/', views.manager_project_details, name='manager-project-details'),
+
     path('manager/tasks/', views.manager_tasks, name='manager-tasks'),
     path('manager/task-reviews/', views.manager_task_reviews, name='manager-task-reviews'),
     path('manager/work-submissions/', views.manager_task_reviews, name='manager-work-submissions'),

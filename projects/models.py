@@ -302,6 +302,13 @@ class Project(models.Model):
         default='MEDIUM'
     )
 
+    budget = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
     start_date = models.DateField(
         null=True,
         blank=True
@@ -322,7 +329,57 @@ class Project(models.Model):
     class Meta:
         ordering = ['-created_at']
 
-    
+
+class DepartmentWorkPackage(models.Model):
+
+    STATUS_CHOICES = [
+        ('PLANNED', 'Planned'),
+        ('IN_PROGRESS', 'In Progress'),
+        ('IN_REVIEW', 'In Review'),
+        ('COMPLETED', 'Completed'),
+        ('ON_HOLD', 'On Hold'),
+    ]
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='work_packages'
+    )
+
+    department = models.ForeignKey(
+        'organization.Department',
+        on_delete=models.PROTECT,
+        related_name='work_packages'
+    )
+
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    deliverables = models.TextField(blank=True)
+
+    start_date = models.DateField(null=True, blank=True)
+    deadline = models.DateField(null=True, blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='PLANNED'
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='created_work_packages'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['deadline', 'created_at']
+
+    def __str__(self):
+        return f"{self.project.title} - {self.department.name} - {self.title}"
+
 
 class Task(models.Model):
 

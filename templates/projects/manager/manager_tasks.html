@@ -6,7 +6,7 @@
 
 {% block dashboard_nav %}
 <a href="{% url 'manager-dashboard' %}">Dashboard</a>
-<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'team-members' %}">Team</a>
 <a href="{% url 'chat-dashboard' %}">Communication</a>
 <a href="{% url 'projects:manager-projects' %}">Projects</a>
 <a href="{% url 'projects:manager-tasks' %}" class="active">Tasks</a>
@@ -15,7 +15,7 @@
 <a href="{% url 'projects:manager-reports' %}">Reports</a>
 <hr>
 
-<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'profile-page' %}">Profile</a>
 <a href="{% url 'home' %}">Visit Website</a>
 
 <form method="POST" action="{% url 'logout' %}">

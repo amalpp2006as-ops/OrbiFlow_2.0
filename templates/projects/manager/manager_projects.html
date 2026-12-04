@@ -6,7 +6,7 @@
 
 {% block dashboard_nav %}
 <a href="{% url 'manager-dashboard' %}">Dashboard</a>
-<a href="{% url 'team-members' %}">My Team</a>
+<a href="{% url 'team-members' %}">Team</a>
 <a href="{% url 'chat-dashboard' %}">Communication</a>
 <a href="{% url 'projects:manager-projects' %}" class="active">Projects</a>
 <a href="{% url 'projects:manager-tasks' %}">Tasks</a>
@@ -14,7 +14,7 @@
 <a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
 <a href="{% url 'projects:manager-reports' %}">Reports</a>
 <hr>
-<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'profile-page' %}">Profile</a>
 <a href="{% url 'home' %}">Visit Website</a>
 <form method="POST" action="{% url 'logout' %}">
     {% csrf_token %}
@@ -29,9 +29,9 @@
         <h3>Project Management</h3>
         <p>
             {% if department %}
-                Manage projects for {{ department.name }}.
+            Manage projects for {{ department.name }}.
             {% else %}
-                Manage your assigned projects.
+            Manage your assigned projects.
             {% endif %}
         </p>
     </div>
@@ -70,16 +70,32 @@
 
 </div>
 
-<!-- CREATE PROJECT -->
-<div class="row g-4 mt-3">
+<!-- PROJECT ACTIONS -->
+<div class="d-flex flex-wrap gap-3 mt-4">
+
+    <button type="button" class="btn manager-galaxy-btn galaxy-create"
+        onclick="toggleProjectForm('internalProjectForm')">
+        <span>Create Internal Project</span>
+    </button>
+
+    {% if is_project_manager %}
+    <button type="button" class="btn manager-galaxy-btn galaxy-allocate" onclick="toggleProjectForm('workPackageForm')">
+        <span>Allocate Department Work Package</span>
+    </button>
+    {% endif %}
+
+</div>
+
+<!-- CREATE INTERNAL PROJECT FORM -->
+<div class="row g-4 mt-2" id="internalProjectForm" hidden>
 
     <div class="col-12">
         <section class="card p-4 manager-panel">
 
             <div class="manager-panel-heading">
                 <div>
-                    <h5>Create New Project</h5>
-                    <p>Create a project for your department.</p>
+                    <h5>Create Internal Project</h5>
+                    <p>Create a new project for a department.</p>
                 </div>
             </div>
 
@@ -90,17 +106,16 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Project Title</label>
-                        <input type="text" name="title" class="form-control"
-                               placeholder="Enter project title" required>
+                        <input type="text" name="title" class="form-control" placeholder="Enter project title" required>
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Department</label>
                         <select name="department" id="departmentSelect" class="form-select" required
-                                onchange="document.getElementById('createProjectButton').disabled = !this.value;">
+                            onchange="document.getElementById('createProjectButton').disabled = !this.value;">
                             <option value="">Select a department</option>
                             {% for dept_option in departments %}
-                                <option value="{{ dept_option.id }}">{{ dept_option.name }}</option>
+                            <option value="{{ dept_option.id }}">{{ dept_option.name }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -127,16 +142,21 @@
 
                     <div class="col-12">
                         <label class="form-label">Description</label>
-                        <textarea name="description" class="form-control"
-                                  rows="3"
-                                  placeholder="Describe the project"></textarea>
+                        <textarea name="description" class="form-control" rows="3"
+                            placeholder="Describe the project"></textarea>
                     </div>
 
                 </div>
 
-                <button type="submit" id="createProjectButton" class="btn btn-primary mt-3" disabled>
-                    Create Project
-                </button>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" id="createProjectButton" class="btn btn-primary" disabled>
+                        Create Project
+                    </button>
+
+                    <button type="button" class="btn btn-secondary" onclick="toggleProjectForm('internalProjectForm')">
+                        Cancel
+                    </button>
+                </div>
 
             </form>
 
@@ -145,79 +165,288 @@
 
 </div>
 
-<!-- PROJECT LIST -->
-<div class="row g-4 mt-2">
+<!-- ALLOCATE DEPARTMENT WORK PACKAGE FORM -->
+{% if is_project_manager %}
+
+<div class="row g-4 mt-2" id="workPackageForm" hidden>
 
     <div class="col-12">
         <section class="card p-4 manager-panel">
 
             <div class="manager-panel-heading">
                 <div>
-                    <h5>Department Projects</h5>
-                    <p>Projects assigned to your department.</p>
+                    <h5>Allocate Department Work Package</h5>
+                    <p>Assign project responsibilities and deliverables to departments.</p>
                 </div>
+            </div>
+
+            <form method="POST" action="{% url 'projects:manager-create-work-package' %}">
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Project</label>
+                        <select name="project" class="form-select" required>
+                            <option value="">Select a project</option>
+                            {% for project in projects %}
+                            <option value="{{ project.id }}">{{ project.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Assign Department</label>
+                        <select name="department" class="form-select" required>
+                            <option value="">Select a department</option>
+                            {% for dept_option in departments %}
+                            {% if dept_option.id != department.id %}
+                            <option value="{{ dept_option.id }}">{{ dept_option.name }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Work Package Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Example: Website UI/UX Design"
+                            required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"
+                            placeholder="Describe the department's responsibilities"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Expected Deliverables</label>
+                        <textarea name="deliverables" class="form-control" rows="3"
+                            placeholder="List the expected deliverables"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="start_date" class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Deadline</label>
+                        <input type="date" name="deadline" class="form-control">
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        Allocate Work Package
+                    </button>
+
+                    <button type="button" class="btn btn-secondary" onclick="toggleProjectForm('workPackageForm')">
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- PROJECT LIST -->
+<div class="row g-4 mt-3">
+
+    <div class="col-12">
+
+        <div class="manager-panel card p-4">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Projects</h5>
+                    <p>View project information and monitor progress.</p>
+                </div>
+
                 <span>{{ total_projects }} Projects</span>
             </div>
 
             {% if projects %}
+
+            <div class="row g-3">
+
+                {% for project in projects %}
+
+                <div class="col-12">
+
+                    <div class="manager-panel p-3 project-card"
+                        data-project-url="{% url 'projects:manager-project-details' project.id %}" role="link"
+                        tabindex="0" style="cursor: pointer;">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+
+                            <div class="flex-grow-1">
+
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+
+                                    <h5 class="mb-0">
+                                        {{ project.title }}
+                                    </h5>
+
+                                    {% with age=project.created_at|timesince %}
+                                    {% if "day" in age or "week" in age or "month" in age or "year" in age %}
+                                    <small>{{ age }} ago</small>
+                                    {% else %}
+                                    <span class="badge bg-success">NEW</span>
+                                    {% endif %}
+                                    {% endwith %}
+
+                                </div>
+
+                                <p class="mb-3">
+                                    {{ project.description|default:"No project description provided."|truncatechars:180 }}
+                                </p>
+
+                                <div class="d-flex flex-wrap gap-3">
+
+                                    <span>
+                                        <strong>Priority:</strong>
+                                        {{ project.get_priority_display }}
+                                    </span>
+
+                                    <span>
+                                        <strong>Status:</strong>
+                                        {{ project.get_status_display }}
+                                    </span>
+
+                                    <span>
+                                        <strong>Deadline:</strong>
+                                        {{ project.deadline|default:"Not set" }}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex flex-column gap-2">
+
+                                <a href="{% url 'projects:manager-project-details' project.id %}"
+                                    class="btn btn-outline-primary btn-sm">
+                                    View Details
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        <!-- UPDATE PROJECT STATUS -->
+                        <div class="mt-3 pt-3 border-top" onclick="event.stopPropagation();">
+
+                            <form method="POST" action="{% url 'projects:manager-update-project-status' project.id %}"
+                                class="d-flex flex-wrap gap-2 align-items-center">
+
+                                {% csrf_token %}
+
+                        <select name="status" class="form-select" style="max-width: 220px;">
+
+                            <option value="NOT_STARTED" {% if project.status == 'NOT_STARTED' %}selected{% endif %}>Not Started</option>
+
+                            <option value="IN_PROGRESS" {% if project.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+
+                            <option value="ON_HOLD" {% if project.status == 'ON_HOLD' %}selected{% endif %}>On Hold</option>
+
+                            <option value="COMPLETED" {% if project.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+
+                            <option value="CANCELLED" {% if project.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+
+                        </select>
+
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    Update Status
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="manager-empty-inline">
+                No projects have been created for this department yet.
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DEPARTMENT WORK PACKAGES -->
+<div class="row g-4 mt-3">
+
+    <div class="col-12">
+        <section class="card p-4 manager-panel">
+
+            <div class="manager-panel-heading">
+                <div>
+                    <h5>Department Work Packages</h5>
+                    <p>
+                        {% if is_project_manager %}
+                        Monitor work packages allocated across departments.
+                        {% else %}
+                        Responsibilities and deliverables assigned to your department.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <span>{{ work_packages|length }} Packages</span>
+            </div>
+
+            {% if work_packages %}
 
             <div class="table-responsive">
                 <table class="table">
 
                     <thead>
                         <tr>
+                            <th>Work Package</th>
                             <th>Project</th>
-                            <th>Priority</th>
+                            <th>Department</th>
                             <th>Status</th>
                             <th>Start Date</th>
                             <th>Deadline</th>
-                            <th>Update Status</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {% for project in projects %}
+                        {% for package in work_packages %}
 
                         <tr>
                             <td>
-                                <strong>{{ project.title }}</strong>
+                                <strong>{{ package.title }}</strong>
+
+                                {% if package.description %}
+                                <br>
+                                <small>{{ package.description|truncatechars:90 }}</small>
+                                {% endif %}
                             </td>
 
-                            <td>{{ project.get_priority_display }}</td>
-
-                            <td>{{ project.get_status_display }}</td>
-
-                            <td>{{ project.start_date|default:"Not set" }}</td>
-
-                            <td>{{ project.deadline|default:"Not set" }}</td>
-
-                            <td>
-                                <form method="POST"
-                                      action="{% url 'projects:manager-update-project-status' project.id %}">
-
-                                    {% csrf_token %}
-
-                                    <select name="status" class="form-select mb-2">
-
-                                        <option value="NOT_STARTED" {% if project.status == 'NOT_STARTED' %}selected{% endif %}>Not Started</option>
-
-                                        <option value="IN_PROGRESS" {% if project.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
-
-                                        <option value="ON_HOLD" {% if project.status == 'ON_HOLD' %}selected{% endif %}>On Hold</option>
-
-                                        <option value="COMPLETED" {% if project.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
-
-                                        <option value="CANCELLED" {% if project.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
-
-                                    </select>
-
-                                    <button type="submit" class="btn btn-primary btn-sm">
-                                        Update
-                                    </button>
-
-                                </form>
-                            </td>
-
+                            <td>{{ package.project.title }}</td>
+                            <td>{{ package.department.name }}</td>
+                            <td>{{ package.get_status_display }}</td>
+                            <td>{{ package.start_date|default:"Not set" }}</td>
+                            <td>{{ package.deadline|default:"Not set" }}</td>
                         </tr>
 
                         {% endfor %}
@@ -229,7 +458,7 @@
             {% else %}
 
             <div class="manager-empty-inline">
-                No projects have been created for this department yet.
+                No work packages have been allocated yet.
             </div>
 
             {% endif %}
@@ -239,7 +468,55 @@
 
 </div>
 
+<script>
+    function toggleProjectForm(formId) {
+        const form = document.getElementById(formId);
+
+        if (!form) {
+            return;
+        }
+
+        const willOpen = form.hidden;
+
+        document.getElementById('internalProjectForm').hidden = true;
+
+        const workPackageForm = document.getElementById('workPackageForm');
+
+        if (workPackageForm) {
+            workPackageForm.hidden = true;
+        }
+
+        form.hidden = !willOpen;
+
+        if (willOpen) {
+            form.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    }
+
+    document.querySelectorAll('.project-card').forEach(function (card) {
+
+        card.addEventListener('click', function (event) {
+
+            if (event.target.closest('a, button, form, select, input, textarea')) {
+                return;
+            }
+
+            window.location.href = card.dataset.projectUrl;
+        });
+
+        card.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                window.location.href = card.dataset.projectUrl;
+            }
+
+        });
+
+    });
+</script>
+
 {% endblock %}
-
-
-

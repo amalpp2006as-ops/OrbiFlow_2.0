@@ -1,0 +1,482 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}{{ project.title }} | Project Details | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}Project Details{% endblock %}
+
+{% block dashboard_nav %}
+<a href="{% url 'manager-dashboard' %}">Dashboard</a>
+<a href="{% url 'team-members' %}">Team</a>
+<a href="{% url 'chat-dashboard' %}">Communication</a>
+<a href="{% url 'projects:manager-projects' %}" class="active">Projects</a>
+<a href="{% url 'projects:manager-tasks' %}">Tasks</a>
+<a href="{% url 'projects:manager-task-reviews' %}">Task Reviews</a>
+<a href="{% url 'projects:manager-deadlines' %}">Deadlines</a>
+<a href="{% url 'projects:manager-reports' %}">Reports</a>
+<hr>
+<a href="{% url 'profile-page' %}">Profile</a>
+<a href="{% url 'home' %}">Visit Website</a>
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="manager-logout">Logout</button>
+</form>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+    .project-detail-panel {
+        background: rgba(20, 27, 43, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 24px;
+        margin-top: 22px;
+    }
+
+    .project-detail-panel h5 {
+        color: #e8edf7;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .project-detail-item {
+        margin-bottom: 20px;
+    }
+
+    .project-detail-item span {
+        display: block;
+        color: #929db2;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .project-detail-item strong,
+    .project-detail-item p {
+        color: #e5eaf4;
+        font-size: 14px;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .project-detail-description {
+        color: #c5cede;
+        line-height: 1.8;
+        white-space: pre-line;
+    }
+
+    .project-detail-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: rgba(115, 145, 200, 0.15);
+        border: 1px solid rgba(115, 145, 200, 0.25);
+        color: #cbdcff;
+        font-size: 12px;
+        margin: 4px 5px 4px 0;
+    }
+
+    .project-detail-link {
+        color: #9dbdff;
+        text-decoration: none;
+    }
+
+    .project-detail-link:hover {
+        color: #ffffff;
+    }
+
+    .project-detail-row {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 15px 0;
+    }
+
+    .project-detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .project-detail-muted {
+        color: #929db2;
+        font-size: 13px;
+    }
+</style>
+
+<!-- BACK BUTTON -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+    <div>
+        <h3 style="color: #ffffff;">{{ project.title }}</h3>
+        <p style="color: #929db2;">
+            Project created {{ project.created_at|timesince }} ago
+        </p>
+    </div>
+
+    <a href="{% url 'projects:manager-projects' %}" class="btn btn-outline-light">
+        Back to Projects
+    </a>
+</div>
+
+<!-- PROJECT OVERVIEW -->
+<section class="project-detail-panel">
+    <h5>Project Overview</h5>
+
+    {% if is_project_manager %}
+
+        <div class="mb-3">
+            <span class="project-detail-badge">{{ project.get_status_display }}</span>
+            <span class="project-detail-badge">{{ project.get_priority_display }}</span>
+
+            {% if project.department %}
+                <span class="project-detail-badge">{{ project.department.name }}</span>
+            {% endif %}
+        </div>
+
+        <div class="project-detail-item">
+            <span>Project Description</span>
+            <p class="project-detail-description">
+                {{ project.description|default:"No project description provided." }}
+            </p>
+        </div>
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Customer</span>
+                    <strong>
+                        {% if project.customer %}
+                            {{ project.customer.get_full_name|default:project.customer.username }}
+                        {% else %}
+                            Internal Project
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Project Manager</span>
+                    <strong>
+                        {% if project.project_manager %}
+                            {{ project.project_manager.get_full_name|default:project.project_manager.username }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Created By</span>
+                    <strong>
+                        {{ project.created_by.get_full_name|default:project.created_by.username }}
+                    </strong>
+                </div>
+            </div>
+
+            {% if request.user.role == 'BUSINESS_OWNER' %}
+                <div class="col-md-4">
+                    <div class="project-detail-item">
+                        <span>Budget</span>
+                        <strong>
+                            {% if project.budget %}
+                                &#8377;{{ project.budget|floatformat:2 }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Start Date</span>
+                    <strong>{{ project.start_date|date:"d M Y"|default:"Not specified" }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Deadline</span>
+                    <strong>{{ project.deadline|date:"d M Y"|default:"Not specified" }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Created On</span>
+                    <strong>{{ project.created_at|date:"d M Y, h:i A" }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="project-detail-item">
+                    <span>Last Updated</span>
+                    <strong>{{ project.updated_at|date:"d M Y, h:i A" }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <p class="project-detail-muted">
+            This project is assigned to your department.
+            View the department work package and related tasks below.
+        </p>
+
+    {% endif %}
+</section>
+
+<!-- ORIGINAL CUSTOMER REQUEST -->
+{% if project_request %}
+<section class="project-detail-panel">
+    <h5>Original Customer Request</h5>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="project-detail-item">
+                <span>Request Title</span>
+                <strong>{{ project_request.title }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="project-detail-item">
+                <span>Request Status</span>
+                <strong>{{ project_request.get_status_display }}</strong>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="project-detail-item">
+                <span>Requested By</span>
+                <strong>
+                    {{ project_request.requested_by.get_full_name|default:project_request.requested_by.username }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="project-detail-item">
+                <span>Category</span>
+                <strong>{{ project_request.category|default:"Not specified" }}</strong>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="project-detail-item">
+                <span>Problem Statement</span>
+                <p class="project-detail-description">
+                    {{ project_request.problem_statement|default:"Not provided." }}
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="project-detail-item">
+                <span>Expected Outcome</span>
+                <p class="project-detail-description">
+                    {{ project_request.expected_outcome|default:"Not provided." }}
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="project-detail-item">
+                <span>Technologies</span>
+                <p>{{ project_request.technologies|default:"Not specified" }}</p>
+            </div>
+        </div>
+
+{% if request.user.role == 'BUSINESS_OWNER' %}
+<div class="col-md-6">
+    <div class="project-detail-item">
+        <span>Estimated Budget</span>
+        <strong>
+            {% if project_request.estimated_budget %}
+                ₹{{ project_request.estimated_budget|floatformat:2 }}
+            {% else %}
+                Not specified
+            {% endif %}
+        </strong>
+    </div>
+</div>
+{% endif %}
+
+        <div class="col-md-6">
+            <div class="project-detail-item">
+                <span>Estimated Start</span>
+                <strong>
+                    {{ project_request.estimated_start_date|date:"d M Y"|default:"Not specified" }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="project-detail-item">
+                <span>Expected Completion</span>
+                <strong>
+                    {{ project_request.expected_completion_date|date:"d M Y"|default:"Not specified" }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="project-detail-item">
+                <span>Additional Notes</span>
+                <p class="project-detail-description">
+                    {{ project_request.additional_notes|default:"No additional notes." }}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ATTACHMENTS -->
+{% if is_project_manager %}
+<section class="project-detail-panel">
+    <h5>Attachments</h5>
+
+    {% for attachment in attachments %}
+        <div class="project-detail-row d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <strong style="color: #e5eaf4;">
+                    {{ attachment.original_name }}
+                </strong>
+                <p class="project-detail-muted mb-0">
+                    Uploaded {{ attachment.uploaded_at|date:"d M Y, h:i A" }}
+                </p>
+            </div>
+
+            <a href="{{ attachment.file.url }}" target="_blank"
+               class="project-detail-link">
+                View / Download
+            </a>
+        </div>
+    {% empty %}
+        <p class="project-detail-muted">No attachments provided.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
+<!-- DEPARTMENT WORK PACKAGES -->
+<section class="project-detail-panel">
+    <h5>Department Work Packages</h5>
+
+    {% for package in work_packages %}
+        <div class="project-detail-row">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <strong style="color: #e5eaf4;">{{ package.title }}</strong>
+                <span class="project-detail-badge">{{ package.get_status_display }}</span>
+            </div>
+
+            <p class="project-detail-muted mt-2">
+                Department: {{ package.department.name }}
+            </p>
+
+            {% if package.description %}
+            <p class="project-detail-description">{{ package.description }}</p>
+            {% endif %}
+
+            {% if package.deliverables %}
+            <div class="project-detail-item mt-3">
+                <span>Deliverables</span>
+                <p class="project-detail-description">{{ package.deliverables }}</p>
+            </div>
+            {% endif %}
+
+            <p class="project-detail-muted mb-0">
+                Start: {{ package.start_date|date:"d M Y"|default:"Not specified" }}
+                &nbsp; | &nbsp;
+                Deadline: {{ package.deadline|date:"d M Y"|default:"Not specified" }}
+            </p>
+        </div>
+    {% empty %}
+        <p class="project-detail-muted">No department work packages allocated yet.</p>
+    {% endfor %}
+</section>
+
+<!-- PROJECT TASKS -->
+<section class="project-detail-panel">
+    <h5>Project Tasks</h5>
+
+    {% for task in tasks %}
+        <div class="project-detail-row">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <strong style="color: #e5eaf4;">{{ task.title }}</strong>
+                <span class="project-detail-badge">{{ task.get_status_display }}</span>
+            </div>
+
+            <p class="project-detail-muted mt-2 mb-2">
+                Department: {{ task.department.name|default:"Not assigned" }}
+            </p>
+
+            <p class="project-detail-description">
+                {{ task.description|default:"No description provided." }}
+            </p>
+
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <span class="project-detail-muted">Assigned Employee</span>
+                    <p style="color: #e5eaf4;">
+                        {% if task.assigned_to %}
+                            {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                        {% else %}
+                            Not assigned
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="project-detail-muted">Priority</span>
+                    <p style="color: #e5eaf4;">{{ task.get_priority_display }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="project-detail-muted">Due Date</span>
+                    <p style="color: #e5eaf4;">
+                        {{ task.due_date|date:"d M Y"|default:"Not specified" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="project-detail-muted">No tasks created for this project yet.</p>
+    {% endfor %}
+</section>
+
+<!-- ACTIVITY HISTORY -->
+{% if project_request %}
+<section class="project-detail-panel">
+    <h5>Activity History</h5>
+
+    {% for activity in activities %}
+        <div class="project-detail-row">
+            <strong style="color: #e5eaf4;">
+                {{ activity.action }}
+            </strong>
+
+            <p class="project-detail-description mt-2">
+                {{ activity.description }}
+            </p>
+
+            <p class="project-detail-muted mb-0">
+                {{ activity.performed_by.get_full_name|default:activity.performed_by.username }}
+                &nbsp; · &nbsp;
+                {{ activity.created_at|date:"d M Y, h:i A" }}
+            </p>
+        </div>
+    {% empty %}
+        <p class="project-detail-muted">No activity history available.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
+<div class="mt-4 mb-4">
+    <a href="{% url 'projects:manager-projects' %}" class="btn btn-outline-light">
+        Back to Projects
+    </a>
+</div>
+
+{% endblock %}
