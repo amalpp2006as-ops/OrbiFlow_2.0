@@ -601,13 +601,16 @@ def add_department(request):
             Department.objects.create(
                 company=request.user.company,
                 name=name,
-                description=description
-            )
+                description=description,
+                dashboard_mode=dashboard_mode
+                )
 
             messages.success(request, 'Department added successfully.')
             return redirect('departments-list')
 
-    return render(request, 'organization/forms/add_department.html')
+    return render(request, 'organization/forms/add_department.html', {
+        'dashboard_mode_choices': Department.DASHBOARD_MODE_CHOICES
+    })
 
 
 # EDIT DEPARTMENT
@@ -627,6 +630,7 @@ def edit_department(request, department_id):
 
         name = request.POST.get('name', '').strip()
         description = request.POST.get('description', '').strip()
+        dashboard_mode = request.POST.get('dashboard_mode', '').strip()
 
         if not name:
             messages.error(request, 'Please enter a department name.')

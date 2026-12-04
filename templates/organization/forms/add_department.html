@@ -15,7 +15,7 @@
 
 <hr>
 
-<a href="{% url 'profile-page' %}">My Profile</a>
+<a href="{% url 'profile-page' %}">Profile</a>
 <a href="{% url 'home' %}">Visit Website</a>
 
 <form method="POST" action="{% url 'logout' %}">
@@ -28,59 +28,59 @@
 {% block dashboard_content %}
 
 <style>
-.add-manager-container {
-    max-width: 750px;
-}
+    .add-manager-container {
+        max-width: 750px;
+    }
 
-.add-manager-card {
-    background: white;
-    border: 1px solid #eee;
-    border-radius: 10px;
-    padding: 30px;
-}
+    .add-manager-card {
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        padding: 30px;
+    }
 
-.add-manager-card label {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
+    .add-manager-card label {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
 
-.add-manager-card input,
-.add-manager-card textarea {
-    padding: 12px;
-    border-radius: 6px;
-}
+    .add-manager-card input,
+    .add-manager-card textarea {
+        padding: 12px;
+        border-radius: 6px;
+    }
 
-.add-manager-submit {
-    background: #dfa667;
-    color: white;
-    border: none;
-    padding: 12px 25px;
-    border-radius: 6px;
-    font-weight: 600;
-}
+    .add-manager-submit {
+        background: #dfa667;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
 
-.add-manager-submit:hover {
-    background: #c88d4f;
-}
+    .add-manager-submit:hover {
+        background: #c88d4f;
+    }
 
-.add-logout {
-    display: block;
-    width: 100%;
-    padding: 12px 15px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #a94442;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-}
+    .add-logout {
+        display: block;
+        width: 100%;
+        padding: 12px 15px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: #a94442;
+        text-align: left;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: inherit;
+    }
 
-.add-logout:hover {
-    background: #fff1f0;
-}
+    .add-logout:hover {
+        background: #fff1f0;
+    }
 </style>
 
 <div class="add-manager-container">
@@ -93,11 +93,11 @@
     </div>
 
     {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
-                {{ message }}
-            </div>
-        {% endfor %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
     {% endif %}
 
     <div class="add-manager-card">
@@ -111,38 +111,33 @@
             <div class="mb-4">
                 <label for="name">Department Name</label>
 
-                <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    class="form-control"
-                    placeholder="Example: Software Development"
-                    maxlength="100"
-                    required
-                >
+                <input type="text" name="name" id="name" class="form-control"
+                    placeholder="Example: Software Development" maxlength="100" required>
             </div>
 
             <div class="mb-4">
                 <label for="description">Department Description</label>
 
-                <textarea
-                    name="description"
-                    id="description"
-                    class="form-control"
-                    rows="4"
-                    placeholder="Describe the responsibilities of this department..."
-                ></textarea>
+                <textarea name="description" id="description" class="form-control" rows="4"
+                    placeholder="Describe the responsibilities of this department..."></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label for="dashboard_mode">Department Type</label>
+
+                <select name="dashboard_mode" id="dashboard_mode" class="form-control" required>
+                    <option value="">Select Department Type</option>
+
+                    {% for code, label in dashboard_mode_choices %}
+                    <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="mb-4">
                 <label>Company</label>
 
-                <input
-                    type="text"
-                    class="form-control"
-                    value="{{ request.user.company.name }}"
-                    readonly
-                >
+                <input type="text" class="form-control" value="{{ request.user.company.name }}" readonly>
             </div>
 
             <div class="d-flex gap-3 flex-wrap">
@@ -151,8 +146,7 @@
                     Create Department
                 </button>
 
-                <a href="{% url 'departments-list' %}"
-                   class="btn btn-light px-4 py-2">
+                <a href="{% url 'departments-list' %}" class="btn btn-light px-4 py-2">
                     Cancel
                 </a>
 
