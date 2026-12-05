@@ -87,6 +87,9 @@
 <a href="{% url 'customers-list' %}" class="{% if url_name == 'customers-list' %}active{% endif %}">
     <i class="fa fa-address-book-o me-2"></i>Customers
 </a>
+<a href="{% url 'crm-customers-list' %}" class="{% if url_name == 'crm-customers-list' or url_name == 'update-customer-status' or url_name == 'delete-crm-customer' %}active{% endif %}">
+    <i class="fa fa-handshake-o me-2"></i>CRM Customers
+</a>
 <a href="{% url 'chat-dashboard' %}" class="nav-link">
     <span>Communication</span>
 </a>

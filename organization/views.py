@@ -1378,7 +1378,7 @@ def remove_staff_member(request, user_id):
     return redirect(request.META.get('HTTP_REFERER') or 'employees-list')
 
 @login_required
-def customers_list(request):
+def crm_customers_list(request):
     if request.user.role != 'BUSINESS_OWNER':
         return redirect('dashboard-redirect')
 
@@ -1399,7 +1399,7 @@ def customers_list(request):
 
     all_customers = Customer.objects.filter(company=company)
 
-    return render(request, 'organization/customers/customers.html', {
+    return render(request, 'organization/customers/crm_customers.html', {
         'customers': customers,
         'selected_status': selected_status,
         'search_query': search_query,
@@ -1489,7 +1489,7 @@ def update_customer_status(request, customer_id):
         customer.save(update_fields=['status', 'updated_at'])
         messages.success(request, f'Status for "{customer.name}" updated to {customer.get_status_display()}.')
 
-    return redirect(request.META.get('HTTP_REFERER') or 'customers-list')
+    return redirect('crm-customers-list')
 
 
 @login_required
@@ -1502,7 +1502,7 @@ def delete_customer(request, customer_id):
     name = customer.name
     customer.delete()
     messages.success(request, f'Customer "{name}" removed.')
-    return redirect('customers-list')
+    return redirect('crm-customers-list')
 
 
 @login_required

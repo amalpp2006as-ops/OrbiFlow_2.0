@@ -1,4 +1,5 @@
 import json
+from django.db import transaction
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -254,28 +255,103 @@ def save_public_key(request):
 
 @login_required
 def room_keys(request, room_id):
-    room = get_object_or_404(ChatRoom, id=room_id, participants=request.user)
+    room = get_object_or_404(
+        ChatRoom,
+        id=room_id,
+        participants=request.user
+    )
 
     if request.method == 'POST':
-        body = json.loads(request.body)
+        try:
+            body = json.loads(request.body)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return JsonResponse(
+                {'error': 'Invalid JSON request.'},
+                status=400
+            )
+
+        if not isinstance(body, dict):
+            return JsonResponse(
+                {'error': 'Invalid request format.'},
+                status=400
+            )
+
         envelopes = body.get('envelopes', [])
+
+        if not isinstance(envelopes, list):
+            return JsonResponse(
+                {'error': 'Envelopes must be a list.'},
+                status=400
+            )
+
+        participant_ids = {
+            str(user_id)
+            for user_id in room.participants.values_list('pk', flat=True)
+        }
+
+        validated_envelopes = []
+
+        # Validate the complete batch before saving anything.
         for item in envelopes:
+            if not isinstance(item, dict):
+                return JsonResponse(
+                    {'error': 'Invalid envelope data.'},
+                    status=400
+                )
+
             target_id = item.get('user_id')
             encrypted_key = item.get('encrypted_room_key')
-            if target_id and encrypted_key:
+
+            if target_id is None or not isinstance(encrypted_key, str) or not encrypted_key.strip():
+                return JsonResponse(
+                    {'error': 'Missing or invalid envelope fields.'},
+                    status=400
+                )
+
+            if str(target_id) not in participant_ids:
+                return JsonResponse(
+                    {'error': 'Recipient is not a participant in this room.'},
+                    status=403
+                )
+
+            validated_envelopes.append({
+                'user_id': target_id,
+                'encrypted_room_key': encrypted_key,
+            })
+
+        # Save only after every envelope has passed validation.
+        with transaction.atomic():
+            for item in validated_envelopes:
                 RoomKeyEnvelope.objects.update_or_create(
                     room=room,
-                    user_id=target_id,
-                    defaults={'encrypted_room_key': encrypted_key},
+                    user_id=item['user_id'],
+                    defaults={
+                        'encrypted_room_key': item['encrypted_room_key']
+                    },
                 )
+
         return JsonResponse({'status': 'ok'})
 
-    participant_keys = list(
-        UserPublicKey.objects.filter(user__in=room.participants.all()).values('user_id', 'public_key_jwk')
-    )
-    my_envelope = RoomKeyEnvelope.objects.filter(room=room, user=request.user).first()
+    if request.method == 'GET':
+        participant_keys = list(
+            UserPublicKey.objects.filter(
+                user__in=room.participants.all()
+            ).values('user_id', 'public_key_jwk')
+        )
 
-    return JsonResponse({
-        'participant_keys': participant_keys,
-        'my_encrypted_room_key': my_envelope.encrypted_room_key if my_envelope else None,
-    })
+        my_envelope = RoomKeyEnvelope.objects.filter(
+            room=room,
+            user=request.user
+        ).first()
+
+        return JsonResponse({
+            'participant_keys': participant_keys,
+            'my_encrypted_room_key': (
+                my_envelope.encrypted_room_key if my_envelope else None
+            ),
+        })
+
+    return JsonResponse(
+        {'error': 'Method not allowed.'},
+        status=405
+    )

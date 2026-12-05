@@ -1,0 +1,751 @@
+{% extends "core/layouts/customer_base.html" %}
+
+{% block title %}Profile | OrbiFlow Client Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ==============================
+       PROFILE HEADER
+    ============================== */
+
+    .profile-header-card {
+        background: linear-gradient(120deg, #0B192C, #1E3A8A);
+        border-radius: 18px;
+        color: #fff;
+    }
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+        min-width: 82px;
+        border-radius: 50%;
+        background: #2563EB;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 30px;
+        font-weight: 700;
+        overflow: hidden;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* ==============================
+       PROFILE CARDS
+    ============================== */
+
+    .portal-card {
+        padding: 26px;
+        height: 100%;
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 22px;
+        color: #0F172A;
+    }
+
+    .detail-label {
+        color: #64748B;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #0F172A;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==============================
+       EDIT PROFILE FORM
+    ============================== */
+
+    .profile-edit-form {
+        display: none;
+        border-top: 1px solid #E2E8F0;
+        margin-top: 22px;
+        padding-top: 22px;
+    }
+
+    .profile-edit-form.show {
+        display: block;
+    }
+
+    .profile-edit-form label,
+    .email-verification label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+        color: #334155;
+    }
+
+    .profile-edit-form .form-control,
+    .email-verification .form-control {
+        width: 100%;
+        border: 1px solid #E2E8F0;
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #0F172A;
+        background: #fff;
+    }
+
+    .profile-edit-form .form-control:focus,
+    .email-verification .form-control:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .profile-edit-form input[type="file"] {
+        display: block;
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #E2E8F0;
+        border-radius: 9px;
+        background: #F8FAFC;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .profile-edit-form input[type="file"]::file-selector-button {
+        border: 0;
+        border-radius: 6px;
+        background: #DBEAFE;
+        color: #1D4ED8;
+        padding: 7px 12px;
+        margin-right: 12px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .profile-actions .btn {
+        border-radius: 9px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .profile-error {
+        color: #DC2626;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* ==============================
+       EMAIL VERIFICATION
+    ============================== */
+
+    .email-verification {
+        background: #EFF6FF;
+        border: 1px solid #DBEAFE;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    /* ==============================
+       SECURITY ICON
+    ============================== */
+
+    .security-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 11px;
+        background: #DBEAFE;
+        color: #1D4ED8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    /* ==============================
+       RESPONSIVE
+    ============================== */
+
+    @media (max-width: 576px) {
+        .portal-card {
+            padding: 19px;
+        }
+
+        .profile-header-card {
+            padding: 22px !important;
+        }
+
+        .email-verification {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block customer_content %}
+
+<!-- PAGE HEADING -->
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Account Profile</h3>
+        <p class="text-muted small mb-0">
+            Manage your personal information and account security.
+        </p>
+    </div>
+</div>
+
+
+<!-- PROFILE HEADER -->
+
+<div class="profile-header-card p-4 p-md-5 mb-4">
+    <div class="d-flex align-items-center gap-4 flex-wrap">
+
+        <div class="profile-avatar">
+            {% if request.user.profile_picture %}
+                <img src="{{ request.user.profile_picture.url }}"
+                     alt="Profile photo">
+            {% else %}
+                {{ request.user.first_name|default:request.user.username|first|upper }}
+            {% endif %}
+        </div>
+
+        <div>
+            <h4 class="fw-bold mb-1">
+                {{ request.user.get_full_name|default:request.user.username }}
+            </h4>
+
+            <p class="text-light opacity-75 mb-2">
+                @{{ request.user.username }}
+            </p>
+
+            <span class="badge bg-white bg-opacity-10 border border-light border-opacity-25">
+                Client Account
+            </span>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="row g-4">
+
+    <!-- PERSONAL INFORMATION -->
+
+    <div class="col-lg-8">
+        <div class="portal-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="section-title mb-0">Personal Information</h5>
+
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        id="editProfileBtn">
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit Profile
+                </button>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="detail-label">First Name</div>
+                    <div class="detail-value">
+                        {{ request.user.first_name|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Last Name</div>
+                    <div class="detail-value">
+                        {{ request.user.last_name|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Username</div>
+                    <div class="detail-value">
+                        {{ request.user.username }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Email Address</div>
+                    <div class="detail-value">
+                        {{ request.user.email|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Phone Number</div>
+                    <div class="detail-value">
+                        {{ request.user.phone|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Account Created</div>
+                    <div class="detail-value">
+                        {{ request.user.created_at|date:"d M Y" }}
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- EDIT PROFILE FORM -->
+
+            <div class="profile-edit-form" id="profileEditForm">
+
+                <h6 class="fw-bold mb-3">Update Profile Details</h6>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row">
+
+                        {% for field in form %}
+                            <div class="col-md-6 mb-3">
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="profile-error">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="profile-error mb-3">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="profile-actions">
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2 me-1"></i>
+                            Save Changes
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-light border"
+                                id="cancelEditBtn">
+                            Cancel
+                        </button>
+
+                    </div>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <div class="col-lg-4">
+        <div class="portal-card">
+
+            <h5 class="section-title">Account Information</h5>
+
+            <div class="mb-4">
+                <div class="detail-label">Account Type</div>
+                <div class="detail-value">Customer</div>
+            </div>
+
+            <div class="mb-4">
+                <div class="detail-label">Account Status</div>
+
+                {% if request.user.is_active %}
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                        Active
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2">
+                        Inactive
+                    </span>
+                {% endif %}
+            </div>
+
+            <div>
+                <div class="detail-label">Registered Email</div>
+                <div class="detail-value">
+                    {{ request.user.email|default:"Not provided" }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- EMAIL VERIFICATION -->
+
+    <div class="col-lg-8">
+        <div class="portal-card">
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+
+                <div class="security-icon">
+                    <i class="bi bi-envelope-check"></i>
+                </div>
+
+                <div>
+                    <h5 class="section-title mb-1">
+                        Email Address Verification
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Verify your new email address before updating your account.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="email-verification">
+
+                <div class="mb-3">
+                    <label for="newCustomerEmail">
+                        New Email Address
+                    </label>
+
+                    <input type="email"
+                           id="newCustomerEmail"
+                           class="form-control"
+                           placeholder="Enter your new email address"
+                           autocomplete="email"
+                           required>
+                </div>
+
+                <button type="button"
+                        class="btn btn-primary btn-sm"
+                        id="sendEmailOtpBtn">
+                    <i class="bi bi-send me-1"></i>
+                    Send Verification Code
+                </button>
+
+
+                <!-- OTP INPUT -->
+
+                <div id="emailOtpSection" style="display: none;" class="mt-4">
+
+                    <div class="mb-3">
+                        <label for="customerEmailOtp">
+                            Verification Code
+                        </label>
+
+                        <input type="text"
+                               id="customerEmailOtp"
+                               class="form-control"
+                               placeholder="Enter 6-digit code"
+                               maxlength="6"
+                               inputmode="numeric"
+                               autocomplete="one-time-code">
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-success btn-sm"
+                            id="verifyEmailOtpBtn">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Verify and Update Email
+                    </button>
+
+                </div>
+
+
+                <!-- OTP MESSAGE -->
+
+                <div id="emailChangeMessage"
+                     role="status"
+                     aria-live="polite"
+                     class="small mt-3">
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ACCOUNT SECURITY -->
+
+    <div class="col-lg-4">
+        <div class="portal-card">
+
+            <h5 class="section-title">Account Security</h5>
+
+            <div class="security-icon mb-3">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <p class="text-muted small">
+                Your password is protected and is never displayed.
+                You can reset it whenever necessary.
+            </p>
+
+            <a href="{% url 'forgot-password-page' %}"
+               class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-key me-1"></i>
+                Reset Password
+            </a>
+
+        </div>
+    </div>
+
+    <!-- LOGOUT -->
+
+    <div class="col-12">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 border-top pt-4">
+
+            <p class="text-muted small mb-0">
+                Manage your OrbiFlow account securely.
+            </p>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // =================================
+    // EDIT PROFILE
+    // =================================
+
+    const editButton = document.getElementById('editProfileBtn');
+    const cancelButton = document.getElementById('cancelEditBtn');
+    const editForm = document.getElementById('profileEditForm');
+
+    if (editButton && editForm) {
+        editButton.addEventListener('click', function () {
+            editForm.classList.add('show');
+            editForm.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        });
+    }
+
+    if (cancelButton && editForm) {
+        cancelButton.addEventListener('click', function () {
+            editForm.classList.remove('show');
+        });
+    }
+
+    {% if form.errors %}
+        if (editForm) {
+            editForm.classList.add('show');
+        }
+    {% endif %}
+
+
+    // =================================
+    // EMAIL OTP VERIFICATION
+    // =================================
+
+    const sendButton = document.getElementById('sendEmailOtpBtn');
+    const verifyButton = document.getElementById('verifyEmailOtpBtn');
+
+    const emailInput = document.getElementById('newCustomerEmail');
+    const otpInput = document.getElementById('customerEmailOtp');
+    const otpSection = document.getElementById('emailOtpSection');
+    const messageBox = document.getElementById('emailChangeMessage');
+
+    let otpRequestedEmail = '';
+
+    if (!sendButton || !verifyButton) {
+        return;
+    }
+
+    function showMessage(message, success = false) {
+        messageBox.textContent = message;
+
+        messageBox.className = success
+            ? 'small mt-3 text-success'
+            : 'small mt-3 text-danger';
+    }
+
+    function getCsrfToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+    }
+
+    async function sendRequest(url, data) {
+
+        const response = await fetch(url, {
+            method: 'POST',
+
+            headers: {
+                'X-CSRFToken': getCsrfToken(),
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+
+            body: new URLSearchParams(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Something went wrong.');
+        }
+
+        return result;
+    }
+
+
+    // SEND OTP
+
+    sendButton.addEventListener('click', async function () {
+
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!email) {
+            showMessage('Please enter your new email address.');
+            return;
+        }
+
+        if (!emailInput.checkValidity()) {
+            showMessage('Please enter a valid email address.');
+            return;
+        }
+
+        sendButton.disabled = true;
+        sendButton.textContent = 'Sending...';
+
+        try {
+
+            const result = await sendRequest(
+                "{% url 'send-email-change-otp' %}",
+                { email: email }
+            );
+
+            otpRequestedEmail = email;
+            otpInput.value = '';
+            otpSection.style.display = 'block';
+
+            showMessage(result.message, true);
+
+        } catch (error) {
+
+            showMessage(error.message);
+
+        } finally {
+
+            sendButton.disabled = false;
+
+            sendButton.innerHTML =
+                '<i class="bi bi-send me-1"></i> Send Verification Code';
+
+        }
+
+    });
+
+
+    // VERIFY OTP
+
+    verifyButton.addEventListener('click', async function () {
+
+        const email = emailInput.value.trim().toLowerCase();
+        const otp = otpInput.value.trim();
+
+        if (!otpRequestedEmail || email !== otpRequestedEmail) {
+
+            showMessage('Email changed. Please request a new verification code.');
+
+            otpSection.style.display = 'none';
+            otpInput.value = '';
+
+            return;
+        }
+
+        if (!/^\d{6}$/.test(otp)) {
+            showMessage('Please enter a valid 6-digit verification code.');
+            return;
+        }
+
+        verifyButton.disabled = true;
+        verifyButton.textContent = 'Verifying...';
+
+        try {
+
+            const result = await sendRequest(
+                "{% url 'verify-email-change-otp' %}",
+                {
+                    email: email,
+                    otp: otp
+                }
+            );
+
+            showMessage(result.message, true);
+
+            setTimeout(function () {
+                window.location.reload();
+            }, 1200);
+
+        } catch (error) {
+
+            showMessage(error.message);
+
+        } finally {
+
+            verifyButton.disabled = false;
+
+            verifyButton.innerHTML =
+                '<i class="bi bi-shield-check me-1"></i> Verify and Update Email';
+
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

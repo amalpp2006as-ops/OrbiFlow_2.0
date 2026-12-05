@@ -1,3 +1,11 @@
+import secrets
+from datetime import timedelta
+
+from django.contrib.auth.hashers import make_password, check_password
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+
 import json
 import random
 from django.contrib.auth import get_user_model, logout
@@ -11,6 +19,8 @@ from accounts.forms import ProfileForm
 from organization.models import CustomerRelationship, Department
 from projects.models import Project, ProjectRequest, Task, WorkSubmission
 from django.utils import timezone
+
+EMAIL_CHANGE_OTP_SESSION_KEY = 'customer_email_change_otp'
 
 
 def home(request):
@@ -294,11 +304,183 @@ def profile_page(request):
             customer=user
         ).select_related('company')
 
-    return render(request, 'core/dashboards/profile.html', {
+    template = (
+        'core/dashboards/customer_profile.html'
+        if user.role == 'CUSTOMER'
+        else 'core/dashboards/profile.html'
+    )
+
+    return render(request, template, {
         'form': form,
         'customer_companies': customer_companies
     })
 
+@login_required
+@require_POST
+def send_email_change_otp(request):
+
+    user = request.user
+
+    if user.role != 'CUSTOMER':
+        return JsonResponse({
+            'success': False,
+            'message': 'Only customer accounts can change their email.'
+        }, status=403)
+
+    new_email = request.POST.get('email', '').strip().lower()
+
+    try:
+        validate_email(new_email)
+    except ValidationError:
+        return JsonResponse({
+            'success': False,
+            'message': 'Please enter a valid email address.'
+        }, status=400)
+
+    if new_email == user.email.lower():
+        return JsonResponse({
+            'success': False,
+            'message': 'This is already your current email address.'
+        }, status=400)
+
+    User = get_user_model()
+
+    if User.objects.filter(email__iexact=new_email).exclude(
+        pk=user.pk
+    ).exists():
+        return JsonResponse({
+            'success': False,
+            'message': 'This email is already registered.'
+        }, status=400)
+
+    otp = str(secrets.randbelow(900000) + 100000)
+
+    try:
+        send_mail(
+            subject='OrbiFlow - Email Change Verification',
+            message=(
+                f'Your email change verification code is: {otp}\n\n'
+                'This OTP is valid for 10 minutes.\n'
+                'Do not share this code with anyone.'
+            ),
+            from_email=None,
+            recipient_list=[new_email],
+            fail_silently=False
+        )
+
+    except Exception:
+        return JsonResponse({
+            'success': False,
+            'message': 'Unable to send OTP. Please try again.'
+        }, status=500)
+
+    request.session[EMAIL_CHANGE_OTP_SESSION_KEY] = {
+        'user_id': user.pk,
+        'email': new_email,
+        'otp': make_password(otp),
+        'expires_at': (
+            timezone.now() + timedelta(minutes=10)
+        ).isoformat(),
+        'attempts': 0,
+    }
+
+    return JsonResponse({
+        'success': True,
+        'message': 'Verification code sent to your new email.'
+    })
+
+
+@login_required
+@require_POST
+def verify_email_change_otp(request):
+
+    user = request.user
+
+    if user.role != 'CUSTOMER':
+        return JsonResponse({
+            'success': False,
+            'message': 'Only customer accounts can change their email.'
+        }, status=403)
+
+    otp_data = request.session.get(
+        EMAIL_CHANGE_OTP_SESSION_KEY
+    )
+
+    if not otp_data:
+        return JsonResponse({
+            'success': False,
+            'message': 'Please request a verification code first.'
+        }, status=400)
+
+    if otp_data.get('user_id') != user.pk:
+        request.session.pop(EMAIL_CHANGE_OTP_SESSION_KEY, None)
+
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid verification session.'
+        }, status=400)
+
+    email = request.POST.get('email', '').strip().lower()
+    otp = request.POST.get('otp', '').strip()
+
+    if email != otp_data.get('email'):
+        return JsonResponse({
+            'success': False,
+            'message': 'Email does not match the verification request.'
+        }, status=400)
+
+    expiry = timezone.datetime.fromisoformat(
+        otp_data['expires_at']
+    )
+
+    if timezone.now() > expiry:
+        request.session.pop(EMAIL_CHANGE_OTP_SESSION_KEY, None)
+
+        return JsonResponse({
+            'success': False,
+            'message': 'OTP expired. Please request a new code.'
+        }, status=400)
+
+    if otp_data.get('attempts', 0) >= 5:
+        request.session.pop(EMAIL_CHANGE_OTP_SESSION_KEY, None)
+
+        return JsonResponse({
+            'success': False,
+            'message': 'Too many incorrect attempts. Request a new code.'
+        }, status=400)
+
+    if not check_password(otp, otp_data['otp']):
+
+        otp_data['attempts'] += 1
+        request.session[EMAIL_CHANGE_OTP_SESSION_KEY] = otp_data
+
+        return JsonResponse({
+            'success': False,
+            'message': 'Incorrect verification code.'
+        }, status=400)
+
+    User = get_user_model()
+
+    if User.objects.filter(email__iexact=email).exclude(
+        pk=user.pk
+    ).exists():
+        request.session.pop(EMAIL_CHANGE_OTP_SESSION_KEY, None)
+
+        return JsonResponse({
+            'success': False,
+            'message': 'This email is already registered.'
+        }, status=400)
+
+    user.email = email
+    user.save(update_fields=['email'])
+
+    request.session.pop(EMAIL_CHANGE_OTP_SESSION_KEY, None)
+
+    return JsonResponse({
+        'success': True,
+        'message': 'Email address updated successfully.',
+        'email': user.email
+    })
 
 @require_POST
 def logout_view(request):
