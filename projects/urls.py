@@ -31,7 +31,7 @@ urlpatterns = [
 
     path('manager/tasks/', views.manager_tasks, name='manager-tasks'),
     path('manager/task-reviews/', views.manager_task_reviews, name='manager-task-reviews'),
-    path('manager/work-submissions/', views.manager_task_reviews, name='manager-work-submissions'),
+    path('manager/work-submissions/', views.manager_work_submissions, name='manager-work-submissions'),
     path('manager/tasks/<int:task_id>/request-changes/', views.manager_request_changes, name='manager-request-changes'),
     path('manager/revisions/<int:revision_id>/approve/', views.manager_approve_revision, name='manager-approve-revision'),
     path('manager/submissions/<int:submission_id>/approve/', views.manager_approve_submission, name='manager-approve-submission'),
@@ -47,4 +47,46 @@ urlpatterns = [
     path('employee/rework-requests/', views.employee_rework_requests, name='employee-rework-requests'),
     path('employee/revisions/<int:revision_id>/resubmit/', views.employee_resubmit_revision, name='employee-resubmit-revision'),
     path('employee/deadlines/', views.employee_deadlines, name='employee-deadlines'),
+
+    path(
+    'owner/project/<int:project_id>/quotation/',
+    views.owner_project_quotation,
+    name='owner-project-quotation'
+    ),
+
+    path(
+    'customer/project/<int:project_id>/quotation/accept/',
+    views.customer_accept_quotation,
+    name='customer-accept-quotation'
+    ),
+
+    path(
+    'customer/project/<int:project_id>/quotation/decline/',
+    views.customer_decline_quotation,
+    name='customer-decline-quotation'
+    ),
+
+    path(
+    'customer/project/<int:project_id>/payment/<int:milestone_id>/',
+    views.customer_submit_payment,
+    name='customer-submit-payment'
+    ),
+
+    path(
+    'owner/payments/',
+    views.owner_project_payments,
+    name='owner-project-payments'
+    ),
+
+    path(
+    'owner/payment/<int:milestone_id>/verify/',
+    views.owner_verify_project_payment,
+    name='owner-verify-project-payment'
+    ),
+
+    path(
+    'owner/payment/<int:milestone_id>/request/',
+    views.owner_send_payment_request,
+    name='owner-send-payment-request'
+    ),
 ]

@@ -1,0 +1,358 @@
+{% extends "core/layouts/dashboard_base.html" %}
+
+{% block title %}Project Quotation | OrbiFlow{% endblock %}
+
+{% block dashboard_heading %}
+Project Quotation
+{% endblock %}
+
+{% block dashboard_nav %}
+    {% include "core/partials/_owner_nav.html" %}
+{% endblock %}
+
+{% block dashboard_content %}
+
+<style>
+    .quote-shell {
+        color: #E7EDF7;
+    }
+
+    .quote-panel {
+        background: rgba(25, 39, 61, 0.92);
+        border: 1px solid #30415C;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .quote-panel h5 {
+        color: #E7EDF7;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .quote-label {
+        display: block;
+        color: #AAB8CC;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .quote-input {
+        width: 100%;
+        background: #16263D;
+        border: 1px solid #30415C;
+        border-radius: 8px;
+        padding: 11px 13px;
+        color: #E7EDF7;
+        outline: none;
+        margin-bottom: 18px;
+    }
+
+    .quote-input:focus {
+        border-color: #dfa667;
+    }
+
+    .quote-help {
+        color: #AAB8CC;
+        font-size: 12px;
+        margin-top: -12px;
+        margin-bottom: 18px;
+    }
+
+    .quote-btn {
+        background: #dfa667;
+        color: #111827;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 20px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .quote-btn:hover {
+        background: #edbd86;
+    }
+
+    .quote-back {
+        color: #dfa667;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .quote-back:hover {
+        color: #edbd86;
+    }
+
+    .quote-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .quote-table th,
+    .quote-table td {
+        padding: 12px;
+        border-bottom: 1px solid #30415C;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .quote-table th {
+        color: #AAB8CC;
+        text-transform: uppercase;
+        font-size: 11px;
+    }
+
+    .quote-table td {
+        color: #E7EDF7;
+    }
+
+    .quote-note {
+        background: rgba(223, 166, 103, 0.10);
+        border: 1px solid rgba(223, 166, 103, 0.3);
+        color: #edbd86;
+        padding: 13px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    @media(max-width: 600px) {
+        .quote-panel {
+            padding: 17px;
+        }
+
+        .quote-table {
+            min-width: 500px;
+        }
+
+        .quote-table-wrap {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="quote-shell">
+
+    <div class="mb-4">
+        <a href="{% url 'projects:owner-projects-hub' %}" class="quote-back">
+            ← Back to Projects
+        </a>
+    </div>
+
+    <div class="quote-panel">
+
+        <h5>Project Information</h5>
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <div class="quote-label">Project</div>
+                <div>{{ project.title }}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="quote-label">Customer</div>
+                <div>
+                    {{ project.customer.get_full_name|default:project.customer.username }}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="quote-label">Project Status</div>
+                <div>{{ project.get_status_display }}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="quote-label">Quotation Status</div>
+                <div>
+                    {% if commercial %}
+                        {{ commercial.get_quote_status_display }}
+                    {% else %}
+                        Not Created
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="quote-panel">
+
+        <h5>Create Project Quotation</h5>
+
+        <div class="quote-note">
+            Set the total project price and divide it into three payment
+            milestones. The percentages must add up to exactly 100%.
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="row">
+
+                <div class="col-md-12">
+                    <label class="quote-label">
+                        Total Project Amount (₹)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="total_amount"
+                        class="quote-input"
+                        min="0.01"
+                        step="0.01"
+                        value="{% if commercial %}{{ commercial.total_amount }}{% endif %}"
+                        placeholder="Enter total quotation amount"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="quote-label">
+                        Advance Payment (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="advance_percentage"
+                        class="quote-input"
+                        min="0.01"
+                        max="99.99"
+                        step="0.01"
+                        value="30"
+                        required
+                    >
+
+                    <div class="quote-help">
+                        Paid before project work begins.
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="quote-label">
+                        Development Payment (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="development_percentage"
+                        class="quote-input"
+                        min="0.01"
+                        max="99.99"
+                        step="0.01"
+                        value="40"
+                        required
+                    >
+
+                    <div class="quote-help">
+                        Paid at the agreed development milestone.
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="quote-label">
+                        Final Payment (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        name="final_percentage"
+                        class="quote-input"
+                        min="0.01"
+                        max="99.99"
+                        step="0.01"
+                        value="30"
+                        required
+                    >
+
+                    <div class="quote-help">
+                        Paid before final project release.
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <label class="quote-label">
+                        Payment Terms and Conditions
+                    </label>
+
+                    <textarea
+                        name="payment_terms"
+                        class="quote-input"
+                        rows="5"
+                        placeholder="Enter payment terms, conditions, and important details..."
+                    >{% if commercial %}{{ commercial.payment_terms }}{% endif %}</textarea>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="quote-btn">
+                Send Quotation to Customer
+            </button>
+
+        </form>
+
+    </div>
+
+
+    {% if milestones %}
+
+    <div class="quote-panel">
+
+        <h5>Existing Payment Schedule</h5>
+
+        <div class="quote-table-wrap">
+
+            <table class="quote-table">
+
+                <thead>
+                    <tr>
+                        <th>Payment Stage</th>
+                        <th>Percentage</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for milestone in milestones %}
+
+                    <tr>
+                        <td>{{ milestone.title }}</td>
+
+                        <td>{{ milestone.percentage }}%</td>
+
+                        <td>₹{{ milestone.amount }}</td>
+
+                        <td>{{ milestone.get_status_display }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

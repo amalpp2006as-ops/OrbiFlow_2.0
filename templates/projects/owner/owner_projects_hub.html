@@ -1,9 +1,9 @@
 {% extends "core/layouts/dashboard_base.html" %}
 
-{% block title %}Departments | OrbiFlow{% endblock %}
+{% block title %}Project Management | OrbiFlow{% endblock %}
 
 {% block dashboard_heading %}
-Department Management
+Project Management
 {% endblock %}
 
 {% block dashboard_nav %}
@@ -98,6 +98,222 @@ Department Management
     }
     .prj-input:focus, .prj-select:focus { border-color: #8EACF5; outline: none; }
     .prj-modal-content { background: #19273D; border: 1px solid #30415C; color: #E7EDF7; border-radius: 14px; }
+
+    /* Official Project Cards */
+
+.prj-project-card {
+    background: #16263D;
+    border: 1px solid #30415C;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.prj-project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.prj-project-title {
+    color: #E7EDF7;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.prj-project-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    padding: 16px 0;
+    border-top: 1px solid #30415C;
+    border-bottom: 1px solid #30415C;
+}
+
+.prj-meta-label {
+    display: block;
+    color: #AAB8CC;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+}
+
+.prj-meta-value {
+    color: #E7EDF7;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.prj-project-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.prj-payment-details {
+    margin-top: 18px;
+    border: 1px solid #30415C;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.prj-payment-details summary {
+    padding: 14px 16px;
+    background: #19273D;
+    color: #E7EDF7;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.prj-payment-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.prj-payment-details summary::after {
+    content: "+";
+    color: #dfa667;
+    font-size: 20px;
+}
+
+.prj-payment-details[open] summary::after {
+    content: "−";
+}
+
+.prj-payment-content {
+    padding: 16px;
+}
+
+.prj-payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #30415C;
+}
+
+.prj-payment-row:last-child {
+    border-bottom: none;
+}
+
+.prj-payment-name {
+    color: #E7EDF7;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.prj-payment-info {
+    color: #AAB8CC;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.prj-payment-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+    .prj-project-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prj-project-card {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 400px) {
+    .prj-project-meta {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.prj-payment-review {
+    margin-top: 14px;
+    padding: 16px;
+    background: #19273D;
+    border: 1px solid #40516B;
+    border-radius: 10px;
+}
+
+.prj-review-title {
+    color: #E7EDF7;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.prj-review-info {
+    color: #AAB8CC;
+    font-size: 12px;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.prj-review-info strong {
+    color: #E7EDF7;
+}
+
+.prj-review-note {
+    width: 100%;
+    background: #111E32;
+    border: 1px solid #40516B;
+    border-radius: 7px;
+    padding: 10px;
+    color: #E7EDF7;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.prj-review-note:focus {
+    outline: none;
+    border-color: #dfa667;
+}
+
+.prj-review-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.prj-verify-btn {
+    background: #166534;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.prj-reject-btn {
+    background: #991B1B;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 </style>
 
 <div class="prj-shell">
@@ -153,6 +369,7 @@ Department Management
                         <th>Priority</th>
                         <th>Budget</th>
                         <th>Status</th>
+                        <th>Actions</th>
                         <th class="text-end">Action</th>
                     </tr>
                 </thead>
@@ -188,57 +405,311 @@ Department Management
         </div>
     </div>
 
-    <div class="prj-panel mb-0">
-        <div class="prj-header">
-            <div>
-                <h5>Official Company Projects ({{ total_projects_count }})</h5>
-                <span class="prj-sub">Active and completed initiatives across your departments</span>
-            </div>
-        </div>
+<div class="prj-panel mb-0">
 
-        <div class="table-responsive">
-            <table class="prj-table">
-                <thead>
-                    <tr>
-                        <th>Project</th>
-                        <th>Department</th>
-                        <th>Project Manager</th>
-                        <th>Deadline</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for project in projects %}
-                    <tr>
-                        <td>
-                            <div class="fw-semibold">{{ project.title }}</div>
-                            <div class="prj-sub">
-                                {% if project.customer %}Client: {{ project.customer.get_full_name|default:project.customer.username }}{% else %}Internal Project{% endif %}
-                            </div>
-                        </td>
-                        <td><span class="prj-badge">{{ project.department.name|default:"Unassigned" }}</span></td>
-                        <td>{% if project.project_manager %}{{ project.project_manager.get_full_name|default:project.project_manager.username }}{% else %}—{% endif %}</td>
-                        <td>{{ project.deadline|date:"M d, Y"|default:"—" }}</td>
-                        <td>
-                            <form method="POST" action="{% url 'projects:update-project-status' project.id %}" class="d-inline">
-                                {% csrf_token %}
-                                <select name="status" class="prj-select" onchange="this.form.submit()">
-                                    {% for code, label in status_choices %}
-                                        <option value="{{ code }}" {% if project.status == code %}selected{% endif %}>{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </form>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="5" class="text-center py-4 prj-sub">No official projects yet. Convert a customer request or create a new project.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <div class="prj-header">
+        <div>
+            <h5>Official Company Projects ({{ total_projects_count }})</h5>
+            <span class="prj-sub">
+                Manage projects, monitor progress and control customer payments.
+            </span>
         </div>
     </div>
+
+    {% for project in projects %}
+
+    <div class="prj-project-card">
+
+        <!-- PROJECT HEADER -->
+
+        <div class="prj-project-top">
+
+            <div>
+                <div class="prj-project-title">
+                    {{ project.title }}
+                </div>
+
+                <div class="prj-sub">
+                    {% if project.customer %}
+                        Customer:
+                        {{ project.customer.get_full_name|default:project.customer.username }}
+                    {% else %}
+                        Internal Project
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{% url 'projects:update-project-status' project.id %}">
+                {% csrf_token %}
+
+                <select name="status"
+                        class="prj-select"
+                        onchange="this.form.submit()">
+
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}"
+                            {% if project.status == code %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+
+        </div>
+
+
+        <!-- PROJECT INFORMATION -->
+
+        <div class="prj-project-meta">
+
+            <div>
+                <span class="prj-meta-label">Department</span>
+                <div class="prj-meta-value">
+                    {{ project.department.name|default:"Unassigned" }}
+                </div>
+            </div>
+
+            <div>
+                <span class="prj-meta-label">Project Manager</span>
+                <div class="prj-meta-value">
+                    {% if project.project_manager %}
+                        {{ project.project_manager.get_full_name|default:project.project_manager.username }}
+                    {% else %}
+                        Not assigned
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <span class="prj-meta-label">Deadline</span>
+                <div class="prj-meta-value">
+                    {{ project.deadline|date:"M d, Y"|default:"Not specified" }}
+                </div>
+            </div>
+
+            <div>
+                <span class="prj-meta-label">Priority</span>
+                <div class="prj-meta-value">
+                    {{ project.get_priority_display }}
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- PROJECT ACTIONS -->
+
+        <div class="prj-project-actions">
+
+            {% if project.customer %}
+
+                <a href="{% url 'projects:owner-project-quotation' project.id %}"
+                   class="prj-btn">
+                    Manage Quotation
+                </a>
+
+            {% else %}
+
+                <span class="prj-sub">Internal Project</span>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PAYMENT SCHEDULE -->
+
+        {% if project.customer %}
+
+            {% if project.payment_milestones_list %}
+
+                <details class="prj-payment-details">
+
+                    <summary>
+                        <span>
+                            Payment Schedule
+                            <span class="prj-badge ms-2">
+                                {{ project.payment_milestones_list|length }} Payments
+                            </span>
+                        </span>
+                    </summary>
+
+                    <div class="prj-payment-content">
+
+                        {% for payment in project.payment_milestones_list %}
+
+                            <div class="prj-payment-row">
+
+                                <div>
+
+                                    <div class="prj-payment-name">
+                                        {{ payment.title }}
+                                    </div>
+
+                                    <div class="prj-payment-info">
+                                        ₹{{ payment.amount }}
+                                        &nbsp; · &nbsp;
+                                        {{ payment.percentage }}%
+                                    </div>
+
+                                </div>
+
+                                <div class="prj-payment-action">
+
+                                    <span class="
+                                        prj-badge
+                                        {% if payment.status == 'VERIFIED' %}
+                                            prj-badge-ok
+                                        {% elif payment.status == 'REJECTED' %}
+                                            prj-badge-danger
+                                        {% elif payment.status == 'SUBMITTED' %}
+                                            prj-badge
+                                        {% else %}
+                                            prj-badge-warn
+                                        {% endif %}
+                                    ">
+                                        {{ payment.get_status_display }}
+                                    </span>
+
+                                    {% if project.next_payment_request.id == payment.id %}
+
+                                        <form method="POST"
+                                              action="{% url 'projects:owner-send-payment-request' payment.id %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="prj-btn">
+                                                Send Payment Request
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+			{% if payment.status == 'SUBMITTED' %}
+
+    <div class="prj-payment-review">
+
+        <div class="prj-review-title">
+            Customer Payment Verification
+        </div>
+
+        <div class="prj-review-info">
+            <strong>Customer:</strong>
+            {{ project.customer.get_full_name|default:project.customer.username }}
+        </div>
+
+        <div class="prj-review-info">
+            <strong>Transaction Reference / UTR:</strong>
+            {{ payment.transaction_reference|default:"Not provided" }}
+        </div>
+
+        <div class="prj-review-info">
+            <strong>Amount:</strong>
+            ₹{{ payment.amount|floatformat:2 }}
+        </div>
+
+        <div class="prj-review-info">
+            <strong>Submitted:</strong>
+            {{ payment.submitted_at|date:"d M Y, h:i A"|default:"Not available" }}
+        </div>
+
+        {% if payment.payment_proof %}
+            <div class="prj-review-info">
+                <strong>Payment Receipt:</strong>
+
+                <a href="{{ payment.payment_proof.url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   style="color:#dfa667;">
+                    View / Download Receipt
+                </a>
+            </div>
+        {% endif %}
+
+        {% if payment.customer_note %}
+            <div class="prj-review-info">
+                <strong>Customer Note:</strong>
+                {{ payment.customer_note|linebreaksbr }}
+            </div>
+        {% endif %}
+
+        <form method="POST"
+              action="{% url 'projects:owner-verify-project-payment' payment.id %}">
+
+            {% csrf_token %}
+
+            <label class="prj-review-info">
+                Owner Remarks
+            </label>
+
+            <textarea
+                name="owner_note"
+                class="prj-review-note"
+                rows="2"
+                placeholder="Enter verification remarks or rejection reason..."
+            ></textarea>
+
+            <div class="prj-review-actions">
+
+                <button type="submit"
+                        name="action"
+                        value="VERIFY"
+                        class="prj-verify-btn">
+                    Verify Payment
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="REJECT"
+                        class="prj-reject-btn"
+                        onclick="return confirm('Are you sure you want to reject this payment?');">
+                    Reject Payment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+{% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </details>
+
+            {% elif project.commercial %}
+
+                <div class="prj-sub mt-3">
+                    No payment milestones available.
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+        <div class="text-center py-5">
+            <h6 class="text-light">No Official Projects Yet</h6>
+            <p class="prj-sub">
+                Convert a customer request or create a new official project.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</div>
 </div>
 
 <div class="modal fade" id="createProjectModal" tabindex="-1">

@@ -1,0 +1,300 @@
+{% extends "core/layouts/customer_base.html" %}
+
+{% block title %}Submit Payment | OrbiFlow{% endblock %}
+
+{% block customer_content %}
+
+<style>
+.payment-page {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 25px 15px;
+}
+
+.payment-header {
+    margin-bottom: 25px;
+}
+
+.payment-header h3 {
+    color: #0B192C;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.payment-header p {
+    color: #64748B;
+    font-size: 14px;
+}
+
+.payment-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 20px;
+}
+
+.payment-project-name {
+    color: #0B192C;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.payment-label {
+    color: #64748B;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+}
+
+.payment-value {
+    color: #0B192C;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.payment-amount-box {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 22px 0;
+}
+
+.payment-amount {
+    color: #0B192C;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.payment-info {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E40AF;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+.payment-form-title {
+    color: #0B192C;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.payment-form label {
+    display: block;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.payment-form .form-control {
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 11px 13px;
+    font-size: 13px;
+}
+
+.payment-form .form-control:focus {
+    border-color: #64748B;
+    box-shadow: none;
+}
+
+.payment-hint {
+    color: #64748B;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.payment-submit {
+    background: #0B192C;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payment-submit:hover {
+    background: #1E293B;
+    color: #FFFFFF;
+}
+
+.payment-cancel {
+    background: #E2E8F0;
+    color: #334155;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.payment-cancel:hover {
+    background: #CBD5E1;
+    color: #0B192C;
+}
+
+@media(max-width: 576px) {
+    .payment-card {
+        padding: 20px;
+    }
+
+    .payment-amount {
+        font-size: 25px;
+    }
+}
+</style>
+
+<div class="payment-page">
+
+    <div class="payment-header">
+        <h3>Project Payment</h3>
+        <p>Submit your payment details for verification.</p>
+    </div>
+
+    <div class="payment-card">
+
+        <div class="payment-label">Project</div>
+
+        <div class="payment-project-name">
+            {{ project.title }}
+        </div>
+
+        <hr>
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <div class="payment-label">Payment Milestone</div>
+                <div class="payment-value">
+                    {{ milestone.title }}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="payment-label">Payment Stage</div>
+                <div class="payment-value">
+                    {{ milestone.get_stage_display }}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="payment-amount-box">
+            <div class="payment-label">Amount Requested</div>
+
+            <div class="payment-amount">
+                ₹{{ milestone.amount|floatformat:2 }}
+            </div>
+
+            <div class="payment-hint">
+                Payment percentage: {{ milestone.percentage }}%
+            </div>
+        </div>
+
+        <div class="payment-info">
+            <strong>Payment Instructions</strong><br>
+            Please use the official payment details provided by the company
+            for this project. Enter the transaction reference after completing
+            your transfer. Upload your payment receipt or screenshot for
+            verification.
+        </div>
+
+        <div class="payment-form-title">
+            Payment Confirmation
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="payment-form">
+
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label for="transaction_reference">
+                    Transaction Reference / UTR *
+                </label>
+
+                <input
+                    type="text"
+                    id="transaction_reference"
+                    name="transaction_reference"
+                    class="form-control"
+                    placeholder="Enter your transaction ID or UTR"
+                    maxlength="200"
+                    required
+                >
+
+                <div class="payment-hint">
+                    Enter the reference number generated by your bank or UPI app.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="payment_proof">
+                    Payment Receipt / Screenshot
+                </label>
+
+                <input
+                    type="file"
+                    id="payment_proof"
+                    name="payment_proof"
+                    class="form-control"
+                    accept=".jpg,.jpeg,.png,.pdf"
+                >
+
+                <div class="payment-hint">
+                    Accepted formats: JPG, JPEG, PNG and PDF.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="customer_note">
+                    Additional Note
+                </label>
+
+                <textarea
+                    id="customer_note"
+                    name="customer_note"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Any additional payment information..."
+                ></textarea>
+            </div>
+
+            <div class="payment-actions">
+
+                <button type="submit" class="payment-submit">
+                    Submit Payment
+                </button>
+
+                <a href="{% url 'projects:customer-projects' %}"
+                   class="payment-cancel">
+                    Back to Projects
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
