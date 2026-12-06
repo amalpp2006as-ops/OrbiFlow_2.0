@@ -1,15 +1,17 @@
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 from django.shortcuts import get_object_or_404
 
+from accounts.models import User
 from .models import Notification
+from .utils import send_notification_to_user
 
 
 @login_required
 @require_GET
 def notification_feed(request):
-
     notifications = Notification.objects.filter(
         recipient=request.user
     ).order_by('-created_at')[:20]
@@ -47,7 +49,6 @@ def notification_feed(request):
 @login_required
 @require_POST
 def mark_notification_read(request, notification_id):
-
     notification = get_object_or_404(
         Notification,
         id=notification_id,
@@ -66,7 +67,6 @@ def mark_notification_read(request, notification_id):
 @login_required
 @require_POST
 def delete_notification(request, notification_id):
-
     notification = get_object_or_404(
         Notification,
         id=notification_id,
@@ -84,7 +84,6 @@ def delete_notification(request, notification_id):
 @login_required
 @require_POST
 def delete_all_notifications(request):
-
     deleted_count, _ = Notification.objects.filter(
         recipient=request.user
     ).delete()
@@ -100,23 +99,34 @@ def delete_all_notifications(request):
 @require_POST
 def send_broadcast_notification(request):
     if request.user.role != 'BUSINESS_OWNER':
-        return JsonResponse({'success': False, 'message': 'Permission denied.'}, status=403)
+        return JsonResponse({
+            'success': False,
+            'message': 'Permission denied.'
+        }, status=403)
 
     company = request.user.company
+
     if not company:
-        return JsonResponse({'success': False, 'message': 'Company not found.'}, status=400)
+        return JsonResponse({
+            'success': False,
+            'message': 'Company not found.'
+        }, status=400)
 
     title = request.POST.get('title', '').strip()
     message = request.POST.get('message', '').strip()
     priority = request.POST.get('priority', 'GENERAL')
 
     if not title or not message:
-        return JsonResponse({'success': False, 'message': 'Title and message are required.'}, status=400)
+        return JsonResponse({
+            'success': False,
+            'message': 'Title and message are required.'
+        }, status=400)
 
     if priority not in ['URGENT', 'IMPORTANT', 'GENERAL']:
-        return JsonResponse({'success': False, 'message': 'Invalid priority.'}, status=400)
-
-    from accounts.models import User
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid priority.'
+        }, status=400)
 
     recipients = User.objects.filter(
         company=company,
@@ -124,10 +134,13 @@ def send_broadcast_notification(request):
         is_active=True
     )
 
-    recipient_ids = list(recipients.values_list('id', flat=True))
-    recipient_ids.append(request.user.id)
+    recipient_ids = set(
+        recipients.values_list('id', flat=True)
+    )
 
-    Notification.objects.bulk_create([
+    recipient_ids.add(request.user.id)
+
+    created_notifications = Notification.objects.bulk_create([
         Notification(
             company=company,
             recipient_id=user_id,
@@ -138,8 +151,11 @@ def send_broadcast_notification(request):
             notification_type='ANNOUNCEMENT',
             is_broadcast=True
         )
-        for user_id in set(recipient_ids)
+        for user_id in recipient_ids
     ])
+
+    for notification in created_notifications:
+        send_notification_to_user(notification)
 
     return JsonResponse({
         'success': True,
