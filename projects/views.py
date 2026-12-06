@@ -24,9 +24,13 @@ from .models import (
     TaskRevision,
     WorkSubmission,
     WorkSubmissionAttachment,
+    ProjectCommercial,
+    ProjectPaymentMilestone,
+    ProjectDelivery,
+    ProjectDeliveryDocument,
 )
 
-
+from decimal import Decimal, InvalidOperation
 from .utils import validate_project_attachments, validate_work_submission_attachments
 
 
@@ -192,7 +196,12 @@ def customer_projects(request):
         'company',
         'department',
         'project_manager',
-        'project_request'
+        'project_request',
+        'commercial',
+        'delivery'
+    ).prefetch_related(
+        'payment_milestones',
+        'delivery__documents'
     ).annotate(
         total_tasks=Count('tasks', distinct=True),
         completed_tasks=Count(
@@ -245,8 +254,40 @@ def owner_projects_hub(request):
     ).select_related(
         'customer',
         'department',
-        'project_manager'
+        'project_manager',
+        'commercial'
+    ).prefetch_related(
+        'payment_milestones'
     ).order_by('-created_at')
+
+    # Identify the next eligible payment for each project.
+    for project in projects:
+
+        commercial = getattr(project, 'commercial', None)
+
+        milestones = list(project.payment_milestones.all())
+
+        project.payment_milestones_list = milestones
+
+        project.next_payment_request = None
+
+        if commercial and commercial.quote_status == 'ACCEPTED':
+
+            next_payment = next(
+                (
+                    payment for payment in milestones
+                    if payment.status != 'VERIFIED'
+                ),
+                None
+            )
+
+            if next_payment and next_payment.status == 'PENDING':
+
+                if (
+                    next_payment.stage != 'FINAL'
+                    or project.status == 'COMPLETED'
+                ):
+                    project.next_payment_request = next_payment
 
     departments = Department.objects.filter(
         company=company,
@@ -1414,8 +1455,6 @@ def employee_resubmit_revision(request, revision_id):
 
     revision = get_object_or_404(
         TaskRevision,
-    WorkSubmission,
-    WorkSubmissionAttachment,
         id=revision_id,
         task__company=request.user.company,
         task__assigned_to=request.user,
@@ -2094,3 +2133,380 @@ def manager_work_submissions(request):
         'projects/manager/manager_work_submissions.html',
         context
     )
+
+@login_required
+def owner_project_quotation(request, project_id):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    project = get_object_or_404(
+        Project.objects.select_related('customer', 'company'),
+        id=project_id,
+        company=request.user.company
+    )
+
+    if not project.customer:
+        messages.error(request, 'This project has no registered customer.')
+        return redirect('projects:owner-projects-hub')
+
+    commercial = getattr(project, 'commercial', None)
+
+    if request.method == 'POST':
+
+        if commercial and commercial.quote_status == 'ACCEPTED':
+            messages.error(request, 'An accepted quotation cannot be changed.')
+            return redirect('projects:owner-project-quotation', project_id=project.id)
+
+        try:
+            total = Decimal(request.POST.get('total_amount', '0'))
+            advance_percent = Decimal(request.POST.get('advance_percentage', '0'))
+            development_percent = Decimal(request.POST.get('development_percentage', '0'))
+            final_percent = Decimal(request.POST.get('final_percentage', '0'))
+
+            if total <= 0:
+                raise ValueError('Quotation amount must be greater than zero.')
+
+            if min(advance_percent, development_percent, final_percent) <= 0:
+                raise ValueError('All three payment percentages must be greater than zero.')
+
+            if advance_percent + development_percent + final_percent != Decimal('100'):
+                raise ValueError('Payment percentages must total exactly 100%.')
+
+        except (InvalidOperation, ValueError) as error:
+            messages.error(request, str(error))
+            return redirect('projects:owner-project-quotation', project_id=project.id)
+
+        payment_terms = request.POST.get('payment_terms', '').strip()
+
+        advance_amount = (total * advance_percent / 100).quantize(Decimal('0.01'))
+        development_amount = (total * development_percent / 100).quantize(Decimal('0.01'))
+        final_amount = total - advance_amount - development_amount
+
+        with transaction.atomic():
+
+            commercial, created = ProjectCommercial.objects.get_or_create(
+                project=project,
+                defaults={
+                    'total_amount': total,
+                    'payment_terms': payment_terms,
+                    'quote_status': 'SENT',
+                }
+            )
+
+            commercial.total_amount = total
+            commercial.payment_terms = payment_terms
+            commercial.quote_status = 'SENT'
+            commercial.save()
+
+            ProjectPaymentMilestone.objects.filter(
+                project=project
+            ).delete()
+
+            ProjectPaymentMilestone.objects.bulk_create([
+                ProjectPaymentMilestone(
+                    project=project,
+                    title='Advance Payment',
+                    stage='ADVANCE',
+                    amount=advance_amount,
+                    percentage=advance_percent,
+                ),
+                ProjectPaymentMilestone(
+                    project=project,
+                    title='Development Payment',
+                    stage='DEVELOPMENT',
+                    amount=development_amount,
+                    percentage=development_percent,
+                ),
+                ProjectPaymentMilestone(
+                    project=project,
+                    title='Final Payment',
+                    stage='FINAL',
+                    amount=final_amount,
+                    percentage=final_percent,
+                ),
+            ])
+
+            project.budget = total
+            project.save(update_fields=['budget'])
+
+        messages.success(request, 'Quotation and payment schedule sent to the customer.')
+        return redirect('projects:owner-projects-hub')
+
+    milestones = (
+        project.payment_milestones.all()
+        if commercial else []
+    )
+
+    return render(request, 'projects/owner/project_quotation.html', {
+        'project': project,
+        'commercial': commercial,
+        'milestones': milestones,
+    })
+
+@login_required
+@require_POST
+def customer_accept_quotation(request, project_id):
+
+    project = get_object_or_404(
+        Project.objects.select_related('commercial'),
+        id=project_id,
+        customer=request.user
+    )
+
+    commercial = get_object_or_404(
+        ProjectCommercial,
+        project=project
+    )
+
+    if commercial.quote_status != 'SENT':
+        messages.error(request, 'This quotation is not available for acceptance.')
+        return redirect('projects:customer-projects')
+
+    commercial.quote_status = 'ACCEPTED'
+    commercial.customer_accepted_at = timezone.now()
+    commercial.save(update_fields=[
+        'quote_status',
+        'customer_accepted_at',
+        'updated_at'
+    ])
+
+    messages.success(request, 'Quotation accepted successfully.')
+
+    return redirect('projects:customer-projects')
+
+
+@login_required
+@require_POST
+def customer_decline_quotation(request, project_id):
+
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        customer=request.user
+    )
+
+    commercial = get_object_or_404(
+        ProjectCommercial,
+        project=project
+    )
+
+    if commercial.quote_status != 'SENT':
+        messages.error(request, 'This quotation cannot be declined.')
+        return redirect('projects:customer-projects')
+
+    commercial.quote_status = 'DECLINED'
+    commercial.save(update_fields=['quote_status', 'updated_at'])
+
+    messages.success(request, 'Quotation declined.')
+
+    return redirect('projects:customer-projects')
+
+@login_required
+def customer_submit_payment(request, project_id, milestone_id):
+
+    project = get_object_or_404(
+        Project.objects.select_related('commercial'),
+        id=project_id,
+        customer=request.user
+    )
+
+    if project.commercial.quote_status != 'ACCEPTED':
+        messages.error(request, 'Accept the quotation before making payments.')
+        return redirect('projects:customer-projects')
+
+    milestone = get_object_or_404(
+        ProjectPaymentMilestone,
+        id=milestone_id,
+        project=project
+    )
+
+    milestones = list(project.payment_milestones.order_by('id'))
+
+    # Find the first payment that has not been verified.
+    next_payment = next(
+        (item for item in milestones if item.status != 'VERIFIED'),
+        None
+    )
+
+    if next_payment is None or next_payment.id != milestone.id:
+        messages.error(request, 'This payment is not currently available.')
+        return redirect('projects:customer-projects')
+
+    if milestone.status not in ['REQUESTED', 'REJECTED']:
+        messages.error(
+            request,
+            'The owner has not requested this payment yet.'
+        )
+        return redirect('projects:customer-projects')
+
+    if milestone.stage == 'FINAL' and project.status != 'COMPLETED':
+        messages.error(
+            request,
+            'Final payment is available only after project completion.'
+        )
+        return redirect('projects:customer-projects')
+
+    if request.method == 'POST':
+
+        if milestone.status not in ['REQUESTED', 'REJECTED']:
+            messages.error(request, 'This payment has not been requested or has already been submitted.')
+            return redirect('projects:customer-projects')
+
+        reference = request.POST.get('transaction_reference', '').strip()
+        note = request.POST.get('customer_note', '').strip()
+        proof = request.FILES.get('payment_proof')
+
+        if not reference:
+            messages.error(request, 'Please enter the transaction reference.')
+            return redirect(
+                'projects:customer-submit-payment',
+                project_id=project.id,
+                milestone_id=milestone.id
+            )
+
+        milestone.transaction_reference = reference
+        milestone.customer_note = note
+        milestone.payment_proof = proof
+        milestone.status = 'SUBMITTED'
+        milestone.submitted_at = timezone.now()
+        milestone.owner_note = ''
+        milestone.verified_by = None
+        milestone.verified_at = None
+
+        milestone.save()
+
+        messages.success(request, 'Payment submitted for verification.')
+        return redirect('projects:customer-projects')
+
+    return render(
+        request,
+        'projects/customer/submit_payment.html',
+        {
+            'project': project,
+            'milestone': milestone,
+        }
+    )
+
+
+@login_required
+def owner_project_payments(request):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    payments = ProjectPaymentMilestone.objects.filter(
+        project__company=request.user.company,
+        status='SUBMITTED'
+    ).select_related(
+        'project',
+        'project__customer'
+    ).order_by('-submitted_at')
+
+    return render(
+        request,
+        'projects/owner/project_payments.html',
+        {
+            'payments': payments,
+        }
+    )
+
+def owner_verify_project_payment(request, milestone_id):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    milestone = get_object_or_404(
+        ProjectPaymentMilestone.objects.select_related('project'),
+        id=milestone_id,
+        project__company=request.user.company
+    )
+
+    if milestone.status != 'SUBMITTED':
+        messages.error(request, 'This payment is not awaiting verification.')
+        return redirect('projects:owner-projects-hub')
+
+    action = request.POST.get('action')
+    owner_note = request.POST.get('owner_note', '').strip()
+
+    if action == 'VERIFY':
+
+        earlier_payments = ProjectPaymentMilestone.objects.filter(
+            project=milestone.project,
+            id__lt=milestone.id
+        ).exclude(status='VERIFIED')
+
+        if earlier_payments.exists():
+            messages.error(request, 'Verify earlier payments first.')
+            return redirect('projects:owner-projects-hub')
+
+        milestone.status = 'VERIFIED'
+        milestone.verified_by = request.user
+        milestone.verified_at = timezone.now()
+        milestone.owner_note = owner_note
+        milestone.save()
+
+        messages.success(request, 'Payment verified successfully.')
+
+    elif action == 'REJECT':
+
+        milestone.status = 'REJECTED'
+        milestone.owner_note = owner_note
+        milestone.save()
+
+        messages.warning(request, 'Payment rejected.')
+
+    else:
+        messages.error(request, 'Invalid payment action.')
+
+    return redirect('projects:owner-projects-hub')
+
+@login_required
+@require_POST
+def owner_send_payment_request(request, milestone_id):
+
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    milestone = get_object_or_404(
+        ProjectPaymentMilestone.objects.select_related('project'),
+        id=milestone_id,
+        project__company=request.user.company
+    )
+
+    project = milestone.project
+
+    commercial = getattr(project, 'commercial', None)
+
+    if not commercial or commercial.quote_status != 'ACCEPTED':
+        messages.error(request, 'The project quotation must be accepted first.')
+        return redirect('projects:owner-projects-hub')
+
+    if milestone.status != 'PENDING':
+        messages.error(request, 'This payment is not available for a new request.')
+        return redirect('projects:owner-projects-hub')
+
+    milestones = list(project.payment_milestones.order_by('id'))
+
+    next_payment = next(
+        (payment for payment in milestones if payment.status != 'VERIFIED'),
+        None
+    )
+
+    if not next_payment or next_payment.id != milestone.id:
+        messages.error(request, 'Verify the previous payment before requesting the next one.')
+        return redirect('projects:owner-projects-hub')
+
+    if milestone.stage == 'FINAL' and project.status != 'COMPLETED':
+        messages.error(request, 'The project must be completed before requesting final payment.')
+        return redirect('projects:owner-projects-hub')
+
+    milestone.status = 'REQUESTED'
+    milestone.save(update_fields=['status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{milestone.title} request sent to the customer.'
+    )
+
+    return redirect('projects:owner-projects-hub')

@@ -1,4 +1,4 @@
-{% extends "core/layouts/dashboard_base.html" %}
+﻿{% extends "core/layouts/dashboard_base.html" %}
 
 {% block title %}Profile | OrbiFlow{% endblock %}
 
@@ -527,6 +527,76 @@
 
     </div>
 
+    {% if request.user.role == 'CUSTOMER' %}
+
+<div class="profile-card">
+
+    <h5 class="profile-card-title">Email Address Verification</h5>
+
+    <p style="color:#AAB8CC; font-size:13px; margin-bottom:20px;">
+        Update your registered email address after verifying ownership
+        of your new email.
+    </p>
+
+    <div class="mb-3">
+        <label>New Email Address</label>
+        <input
+            type="email"
+            id="newCustomerEmail"
+            class="form-control"
+            placeholder="Enter your new email address"
+            autocomplete="email"
+            required
+        >
+    </div>
+
+    <div class="profile-actions">
+        <button
+            type="button"
+            class="profile-btn profile-btn-primary"
+            id="sendEmailOtpBtn"
+        >
+            Send Verification Code
+        </button>
+    </div>
+
+    <div id="emailOtpSection" style="display:none; margin-top:22px;">
+
+        <div class="mb-3">
+            <label for="customerEmailOtp">Verification Code</label>
+            <input
+                type="text"
+                id="customerEmailOtp"
+                class="form-control"
+                placeholder="Enter 6-digit code"
+                maxlength="6"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+            >
+        </div>
+
+        <div class="profile-actions">
+            <button
+                type="button"
+                class="profile-btn profile-btn-primary"
+                id="verifyEmailOtpBtn"
+            >
+                Verify and Update Email
+            </button>
+        </div>
+
+    </div>
+
+    <div
+        id="emailChangeMessage"
+        role="status"
+        aria-live="polite"
+        style="margin-top:15px; font-size:13px;"
+    ></div>
+
+</div>
+
+{% endif %}
 
     <!-- ROLE-SPECIFIC INFORMATION -->
 
@@ -681,6 +751,140 @@
     {% if form.errors %}
     editForm.classList.add('show');
     {% endif %}
+
+// CUSTOMER EMAIL CHANGE VERIFICATION
+
+const sendEmailOtpBtn = document.getElementById('sendEmailOtpBtn');
+const verifyEmailOtpBtn = document.getElementById('verifyEmailOtpBtn');
+
+if (sendEmailOtpBtn && verifyEmailOtpBtn) {
+
+    const emailInput = document.getElementById('newCustomerEmail');
+    const otpInput = document.getElementById('customerEmailOtp');
+    const otpSection = document.getElementById('emailOtpSection');
+    const messageBox = document.getElementById('emailChangeMessage');
+
+    let otpRequestedEmail = '';
+
+    function showEmailMessage(message, success = false) {
+        messageBox.textContent = message;
+        messageBox.style.color = success ? '#75D69C' : '#FF8585';
+    }
+
+    function getCsrfToken() {
+        return document.querySelector(
+            '[name=csrfmiddlewaretoken]'
+        )?.value;
+    }
+
+    async function sendEmailRequest(url, data) {
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCsrfToken(),
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new URLSearchParams(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Something went wrong.');
+        }
+
+        return result;
+    }
+
+    sendEmailOtpBtn.addEventListener('click', async function () {
+
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!email) {
+            showEmailMessage('Please enter your new email address.');
+            return;
+        }
+
+        sendEmailOtpBtn.disabled = true;
+        sendEmailOtpBtn.textContent = 'Sending...';
+
+        try {
+
+            const result = await sendEmailRequest(
+                "{% url 'send-email-change-otp' %}",
+                { email: email }
+            );
+
+            otpRequestedEmail = email;
+            otpSection.style.display = 'block';
+
+            showEmailMessage(result.message, true);
+
+        } catch (error) {
+
+            showEmailMessage(error.message);
+
+        } finally {
+
+            sendEmailOtpBtn.disabled = false;
+            sendEmailOtpBtn.textContent = 'Send Verification Code';
+
+        }
+    });
+
+    verifyEmailOtpBtn.addEventListener('click', async function () {
+
+        const email = emailInput.value.trim().toLowerCase();
+        const otp = otpInput.value.trim();
+
+        if (!otpRequestedEmail || email !== otpRequestedEmail) {
+            showEmailMessage('Email changed. Please request a new verification code.');
+            otpSection.style.display = 'none';
+            otpInput.value = '';
+            return;
+        }
+
+        if (!/^\d{6}$/.test(otp)) {
+            showEmailMessage('Please enter a valid 6-digit verification code.');
+            return;
+        }
+
+        verifyEmailOtpBtn.disabled = true;
+        verifyEmailOtpBtn.textContent = 'Verifying...';
+
+        try {
+
+            const result = await sendEmailRequest(
+                "{% url 'verify-email-change-otp' %}",
+                {
+                    email: email,
+                    otp: otp
+                }
+            );
+
+            showEmailMessage(result.message, true);
+
+            // Refresh the profile to display the updated email.
+            setTimeout(function () {
+                window.location.reload();
+            }, 1200);
+
+        } catch (error) {
+
+            showEmailMessage(error.message);
+
+        } finally {
+
+            verifyEmailOtpBtn.disabled = false;
+            verifyEmailOtpBtn.textContent = 'Verify and Update Email';
+
+        }
+    });
+
+}
+
 </script>
 
 {% endblock %}

@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', function () {
     const bell = document.getElementById('notificationBell');
     const panel = document.getElementById('notificationPanel');
@@ -7,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const menu = document.getElementById('notificationMenu');
     const list = document.getElementById('notificationList');
     const soundToggle = document.getElementById('notificationSoundToggle');
+
     const sendOpen = document.getElementById('notificationSendOpen');
     const sendForm = document.getElementById('notificationSendForm');
     const broadcastForm = document.getElementById('notificationBroadcastForm');
@@ -14,103 +16,65 @@ document.addEventListener('DOMContentLoaded', function () {
     const sendStatus = document.getElementById('notificationSendStatus');
 
     if (!bell || !panel || !list) return;
-    if (clearAll) clearAll.addEventListener('click', function () {
-        menu.hidden = true;
-        deleteAllNotifications();
-    });
 
-    if (menuButton && menu) {
-        menuButton.addEventListener('click', function (event) {
-            event.stopPropagation();
-            menu.hidden = !menu.hidden;
-        });
-    }
-
-    if (sendOpen && sendForm) {
-        sendOpen.addEventListener('click', function () {
-            menu.hidden = true;
-            sendForm.hidden = !sendForm.hidden;
-        });
-    }
-
-    if (sendCancel && sendForm) {
-        sendCancel.addEventListener('click', function () {
-            sendForm.hidden = true;
-            broadcastForm.reset();
-            sendStatus.textContent = '';
-        });
-    }
-
-    if (broadcastForm) {
-        broadcastForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            const submitButton = broadcastForm.querySelector('[type="submit"]');
-            submitButton.disabled = true;
-            sendStatus.textContent = 'Sending...';
-
-            fetch('/notifications/send-broadcast/', {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken'),
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: new FormData(broadcastForm),
-                credentials: 'same-origin'
-            })
-            .then(response => response.json().then(data => {
-                if (!response.ok) throw new Error(data.message || 'Sending failed.');
-                return data;
-            }))
-            .then(data => {
-                sendStatus.textContent = data.message;
-                broadcastForm.reset();
-                setTimeout(() => {
-                    sendForm.hidden = true;
-                    sendStatus.textContent = '';
-                }, 1500);
-                loadNotifications();
-            })
-            .catch(error => {
-                sendStatus.textContent = error.message;
-            })
-            .finally(() => {
-                submitButton.disabled = false;
-            });
-        });
-    }
     const feedUrl = '/notifications/feed/';
+    const knownIds = new Set();
+    const selectedIds = new Set();
+
+    let notifications = [];
     let firstLoad = true;
-    let knownIds = new Set();
+    let selectionMode = false;
+    let socket = null;
+    let reconnectTimer = null;
+    let reconnectDelay = 1000;
+    let manuallyClosed = false;
 
-    soundToggle.checked = localStorage.getItem('notificationSound') === 'true';
+    // --------------------------------------------------
+    // CSRF
+    // --------------------------------------------------
 
-    soundToggle.addEventListener('change', function () {
-        localStorage.setItem('notificationSound', this.checked);
-    });
+    function getCookie(name) {
+        const cookies = document.cookie.split(';');
 
-    bell.addEventListener('click', function () {
-        panel.hidden = !panel.hidden;
-        bell.setAttribute('aria-expanded', String(!panel.hidden));
-    });
+        for (const cookie of cookies) {
+            const trimmed = cookie.trim();
 
-    close.addEventListener('click', function () {
-        panel.hidden = true;
-        bell.setAttribute('aria-expanded', 'false');
-    });
-
-    document.addEventListener('click', function (event) {
-        if (!panel.contains(event.target) && !bell.contains(event.target)) {
-            panel.hidden = true;
-            bell.setAttribute('aria-expanded', 'false');
+            if (trimmed.startsWith(name + '=')) {
+                return decodeURIComponent(
+                    trimmed.substring(name.length + 1)
+                );
+            }
         }
-    });
+
+        return '';
+    }
+
+    // --------------------------------------------------
+    // SOUND
+    // --------------------------------------------------
+
+    if (soundToggle) {
+        soundToggle.checked =
+            localStorage.getItem('notificationSound') === 'true';
+
+        soundToggle.addEventListener('change', function () {
+            localStorage.setItem(
+                'notificationSound',
+                String(this.checked)
+            );
+        });
+    }
 
     function playNotificationSound(priority) {
-        if (!soundToggle.checked) return;
+        if (!soundToggle || !soundToggle.checked) return;
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
 
         try {
-            const audio = new AudioContext();
+            const audio = new AudioContextClass();
             const oscillator = audio.createOscillator();
             const gain = audio.createGain();
 
@@ -120,7 +84,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 GENERAL: 440
             };
 
-            oscillator.frequency.value = frequencies[priority] || 440;
+            oscillator.frequency.value =
+                frequencies[priority] || frequencies.GENERAL;
+
             oscillator.type = 'sine';
             gain.gain.value = 0.08;
 
@@ -129,41 +95,82 @@ document.addEventListener('DOMContentLoaded', function () {
 
             oscillator.start();
             oscillator.stop(audio.currentTime + 0.18);
-            oscillator.onended = () => audio.close();
+
+            oscillator.onended = function () {
+                audio.close();
+            };
         } catch (error) {
-            console.log('Notification sound unavailable.');
+            console.warn('Notification sound unavailable.');
         }
     }
 
+    // --------------------------------------------------
+    // COUNTS
+    // --------------------------------------------------
+
     function updateCounts(counts) {
-        document.getElementById('notificationTotal').textContent =
-            counts.total || '';
+        const total = document.getElementById('notificationTotal');
+        const urgent = document.getElementById('urgentCount');
+        const important = document.getElementById('importantCount');
+        const general = document.getElementById('generalCount');
+        const summary = document.getElementById('notificationSummary');
 
-        document.getElementById('urgentCount').textContent =
-            counts.urgent || 0;
+        if (total) {
+            total.textContent = counts.total || 0;
+        }
 
-        document.getElementById('importantCount').textContent =
-            counts.important || 0;
+        if (urgent) {
+            urgent.textContent = counts.urgent || 0;
+        }
 
-        document.getElementById('generalCount').textContent =
-            counts.general || 0;
+        if (important) {
+            important.textContent = counts.important || 0;
+        }
 
-        document.getElementById('notificationSummary').textContent =
-            (counts.total || 0) + ' unread notifications';
+        if (general) {
+            general.textContent = counts.general || 0;
+        }
+
+        if (summary) {
+            summary.textContent =
+                (counts.total || 0) + ' unread notifications';
+        }
     }
 
-    let selectedIds = new Set();
-    let selectionMode = false;
+    // --------------------------------------------------
+    // TIMESTAMP
+    // --------------------------------------------------
 
-    function renderNotifications(notifications) {
+    function formatTimestamp(value) {
+        if (!value) return '';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return '';
+
+        return new Intl.DateTimeFormat(undefined, {
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: '2-digit'
+        }).format(date);
+    }
+
+    // --------------------------------------------------
+    // NOTIFICATION LIST
+    // --------------------------------------------------
+
+    function renderNotifications(items) {
         list.replaceChildren();
         list.classList.toggle('selection-mode', selectionMode);
 
-        if (!notifications.length) {
+        if (!items.length) {
             selectedIds.clear();
+
             const empty = document.createElement('div');
             empty.className = 'notification-empty';
             empty.textContent = 'You have no notifications.';
+
             list.appendChild(empty);
             return;
         }
@@ -173,36 +180,57 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const selectButton = document.createElement('button');
         selectButton.type = 'button';
-        selectButton.textContent = selectionMode ? 'Cancel' : 'Select';
+        selectButton.textContent =
+            selectionMode ? 'Cancel' : 'Select';
+
         selectButton.addEventListener('click', function () {
             selectionMode = !selectionMode;
-            if (!selectionMode) selectedIds.clear();
+
+            if (!selectionMode) {
+                selectedIds.clear();
+            }
+
             renderNotifications(notifications);
         });
 
         toolbar.appendChild(selectButton);
 
-        const deleteSelected = document.createElement('button');
-        deleteSelected.type = 'button';
-        deleteSelected.textContent = 'Delete Selected';
-        deleteSelected.disabled = selectedIds.size === 0;
-        deleteSelected.addEventListener('click', deleteSelectedNotifications);
+        if (selectionMode) {
+            const deleteSelected = document.createElement('button');
+            deleteSelected.type = 'button';
+            deleteSelected.textContent = 'Delete Selected';
+            deleteSelected.disabled = selectedIds.size === 0;
 
-        toolbar.appendChild(deleteSelected);
+            deleteSelected.addEventListener(
+                'click',
+                deleteSelectedNotifications
+            );
+
+            toolbar.appendChild(deleteSelected);
+        }
+
         list.appendChild(toolbar);
 
-        notifications.forEach(function (item) {
+        items.forEach(function (item) {
             const element = document.createElement('div');
+
             element.className =
                 'notification-item ' +
-                item.priority.toLowerCase() +
+                String(item.priority || 'GENERAL').toLowerCase() +
                 (item.is_read ? '' : ' unread');
+
+            // Selection checkbox
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.className = 'notification-select';
             checkbox.checked = selectedIds.has(item.id);
-            checkbox.setAttribute('aria-label', 'Select notification');
+            checkbox.setAttribute(
+                'aria-label',
+                'Select notification'
+            );
+
+            checkbox.hidden = !selectionMode;
 
             checkbox.addEventListener('change', function () {
                 if (this.checked) {
@@ -210,20 +238,54 @@ document.addEventListener('DOMContentLoaded', function () {
                 } else {
                     selectedIds.delete(item.id);
                 }
-                deleteSelected.disabled = selectedIds.size === 0;
+
+                const deleteButton = toolbar.querySelector(
+                    'button:last-child'
+                );
+
+                if (selectionMode && deleteButton) {
+                    deleteButton.disabled = selectedIds.size === 0;
+                }
             });
 
-            const content = document.createElement(item.link ? 'a' : 'div');
+            // Notification content
+
+            const content = document.createElement(
+                item.link ? 'a' : 'div'
+            );
+
             content.className = 'notification-content';
-            if (item.link) content.href = item.link;
+
+            if (item.link) {
+                content.href = item.link;
+            }
+
+            const heading = document.createElement('div');
+            heading.className = 'notification-heading';
+
+            const dot = document.createElement('span');
+            dot.className =
+                'notification-priority-dot ' +
+                String(item.priority || 'GENERAL').toLowerCase();
+
+            dot.setAttribute(
+                'aria-label',
+                String(item.priority || 'GENERAL')
+            );
 
             const title = document.createElement('strong');
-            title.textContent = item.title;
+            title.textContent = item.title || 'Notification';
+
+            heading.append(dot, title);
 
             const message = document.createElement('p');
-            message.textContent = item.message;
+            message.textContent = item.message || '';
 
-            content.append(title, message);
+            const timestamp = document.createElement('small');
+            timestamp.className = 'notification-timestamp';
+            timestamp.textContent = formatTimestamp(item.created_at);
+
+            content.append(heading, message, timestamp);
 
             if (!item.is_read) {
                 content.addEventListener('click', function () {
@@ -231,204 +293,587 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             }
 
+            // Delete button
+
             const deleteButton = document.createElement('button');
             deleteButton.type = 'button';
             deleteButton.className = 'notification-delete';
-            deleteButton.textContent = '×';
+            deleteButton.textContent = 'Ã—';
             deleteButton.title = 'Delete notification';
+            deleteButton.setAttribute(
+                'aria-label',
+                'Delete notification'
+            );
 
             deleteButton.addEventListener('click', function (event) {
                 event.preventDefault();
                 event.stopPropagation();
+
                 deleteNotification(item.id);
             });
 
-            element.append(checkbox, content, deleteButton);
+            element.append(
+                checkbox,
+                content,
+                deleteButton
+            );
+
             list.appendChild(element);
         });
     }
 
-    function deleteSelectedNotifications() {
-        if (!selectedIds.size) return;
+    // --------------------------------------------------
+    // LOAD NOTIFICATIONS
+    // --------------------------------------------------
 
-        if (!confirm('Delete the selected notifications?')) return;
-
-        const ids = Array.from(selectedIds);
-
-        Promise.all(ids.map(function (id) {
-            return fetch('/notifications/delete/' + id + '/', {
-                method: 'POST',
+    async function loadNotifications() {
+        try {
+            const response = await fetch(feedUrl, {
+                credentials: 'same-origin',
                 headers: {
-                    'X-CSRFToken': getCookie('csrftoken'),
                     'X-Requested-With': 'XMLHttpRequest'
-                },
-                credentials: 'same-origin'
-            }).then(response => {
-                if (!response.ok) throw new Error('Could not delete notification ' + id);
-                return response.json();
+                }
             });
-        }))
-        .then(function () {
-            selectedIds.clear();
-            loadNotifications();
-        })
-        .catch(error => {
-            console.error('Delete selected notifications:', error);
-            loadNotifications();
-        });
-    }
-    function deleteNotification(id) {
-        fetch('/notifications/delete/' + id + '/', {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': getCookie('csrftoken'),
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            credentials: 'same-origin'
-        })
-        .then(response => {
-            if (!response.ok) throw new Error('Delete failed');
-            return response.json();
-        })
-        .then(() => loadNotifications())
-        .catch(error => console.error('Delete notification:', error));
+
+            if (!response.ok) {
+                throw new Error('Notification request failed.');
+            }
+
+            const data = await response.json();
+
+            data.notifications.forEach(function (item) {
+                if (!knownIds.has(item.id)) {
+                    knownIds.add(item.id);
+
+                    if (!firstLoad) {
+                        playNotificationSound(item.priority);
+                        showToast(item);
+                    }
+                }
+            });
+
+            notifications = data.notifications;
+
+            updateCounts(data.counts);
+            renderNotifications(notifications);
+
+            firstLoad = false;
+
+        } catch (error) {
+            console.error('Notification loading error:', error);
+        }
     }
 
-    function deleteAllNotifications() {
-        if (!confirm('Delete all your notifications? This cannot be undone.')) {
+    // --------------------------------------------------
+    // WEBSOCKET CONNECTION
+    // --------------------------------------------------
+
+    function connectNotificationSocket() {
+        if (
+            manuallyClosed ||
+            socket &&
+            (
+                socket.readyState === WebSocket.OPEN ||
+                socket.readyState === WebSocket.CONNECTING
+            )
+        ) {
             return;
         }
 
-        fetch('/notifications/delete-all/', {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': getCookie('csrftoken'),
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            credentials: 'same-origin'
-        })
-        .then(response => {
-            if (!response.ok) throw new Error('Delete all failed');
-            return response.json();
-        })
-        .then(() => loadNotifications())
-        .catch(error => console.error('Delete all notifications:', error));
-    }
-    function getCookie(name) {
-        const cookies = document.cookie.split(';');
+        const protocol =
+            window.location.protocol === 'https:' ? 'wss:' : 'ws:';
 
-        for (const cookie of cookies) {
-            const trimmed = cookie.trim();
+        const socketUrl =
+            protocol + '//' + window.location.host +
+            '/ws/notifications/';
 
-            if (trimmed.startsWith(name + '=')) {
-                return decodeURIComponent(trimmed.substring(name.length + 1));
-            }
+        try {
+            socket = new WebSocket(socketUrl);
+        } catch (error) {
+            console.error('Notification WebSocket error:', error);
+            scheduleReconnect();
+            return;
         }
 
-        return '';
+        socket.onopen = function () {
+            console.log('Notification WebSocket connected.');
+
+            reconnectDelay = 1000;
+
+            if (reconnectTimer) {
+                clearTimeout(reconnectTimer);
+                reconnectTimer = null;
+            }
+
+            loadNotifications();
+        };
+
+        socket.onmessage = function (event) {
+            try {
+                const data = JSON.parse(event.data);
+
+                if (
+                    data.type !== 'notification' ||
+                    !data.notification
+                ) {
+                    return;
+                }
+
+                const item = data.notification;
+
+                if (knownIds.has(item.id)) {
+                    return;
+                }
+
+                knownIds.add(item.id);
+
+                notifications.unshift(item);
+
+                notifications = notifications.slice(0, 20);
+
+                playNotificationSound(item.priority);
+                showToast(item);
+
+                renderNotifications(notifications);
+
+                // Refresh authoritative unread counts.
+                loadNotifications();
+
+            } catch (error) {
+                console.error(
+                    'Notification WebSocket message error:',
+                    error
+                );
+            }
+        };
+
+        socket.onerror = function (error) {
+            console.error('Notification WebSocket error:', error);
+        };
+
+        socket.onclose = function () {
+            console.warn('Notification WebSocket disconnected.');
+            socket = null;
+            scheduleReconnect();
+        };
     }
 
-    function markAsRead(id) {
-        fetch('/notifications/read/' + id + '/', {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': getCookie('csrftoken'),
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            credentials: 'same-origin'
-        }).then(function (response) {
-            if (response.ok) loadNotifications();
-        });
+    function scheduleReconnect() {
+        if (manuallyClosed || reconnectTimer) return;
+
+        reconnectTimer = setTimeout(function () {
+            reconnectTimer = null;
+            connectNotificationSocket();
+        }, reconnectDelay);
+
+        reconnectDelay = Math.min(
+            reconnectDelay * 2,
+            30000
+        );
     }
+
+    // --------------------------------------------------
+    // TOAST POPUP
+    // --------------------------------------------------
 
     function showToast(item) {
-        let container = document.getElementById('notificationToastContainer');
+        let container = document.getElementById(
+            'notificationToastContainer'
+        );
 
         if (!container) {
             container = document.createElement('div');
             container.id = 'notificationToastContainer';
-            container.style.cssText =
-                'position:fixed;top:95px;right:20px;z-index:2000;' +
-                'width:min(350px,calc(100vw - 30px));';
+
             document.body.appendChild(container);
         }
 
         const toast = document.createElement('div');
-        toast.className = 'notification-toast ' + item.priority.toLowerCase();
-        toast.style.cssText =
-            'position:relative;margin-bottom:12px;padding:16px 38px 16px 16px;' +
-            'border:1px solid rgba(145,171,211,.2);border-left:4px solid;' +
-            'border-radius:12px;background:#142135;color:#fff;' +
-            'box-shadow:0 8px 25px rgba(0,0,0,.3);';
+
+        toast.className =
+            'notification-toast ' +
+            String(item.priority || 'GENERAL').toLowerCase();
+
+        const heading = document.createElement('div');
+        heading.className = 'notification-toast-heading';
+
+        const dot = document.createElement('span');
+        dot.className =
+            'notification-priority-dot ' +
+            String(item.priority || 'GENERAL').toLowerCase();
 
         const title = document.createElement('strong');
-        title.textContent = item.title;
-        title.style.display = 'block';
+        title.textContent = item.title || 'Notification';
+
+        heading.append(dot, title);
 
         const message = document.createElement('p');
-        message.textContent = item.message;
-        message.style.cssText =
-            'margin:6px 0 0;color:#b8c5d8;font-size:13px;';
+        message.textContent = item.message || '';
+
+        const timestamp = document.createElement('small');
+        timestamp.textContent = formatTimestamp(item.created_at);
 
         const dismiss = document.createElement('button');
         dismiss.type = 'button';
-        dismiss.textContent = '×';
-        dismiss.setAttribute('aria-label', 'Dismiss notification');
-        dismiss.style.cssText =
-            'position:absolute;top:8px;right:12px;border:0;' +
-            'background:transparent;color:#b8c5d8;font-size:22px;cursor:pointer;';
+        dismiss.className = 'notification-toast-dismiss';
+        dismiss.textContent = 'Ã—';
+        dismiss.setAttribute(
+            'aria-label',
+            'Dismiss notification'
+        );
 
-        const borders = {
-            URGENT: '#ef5350',
-            IMPORTANT: '#f4c542',
-            GENERAL: '#36bd83'
-        };
+        dismiss.addEventListener('click', function () {
+            toast.remove();
+        });
 
-        toast.style.borderLeftColor = borders[item.priority] || borders.GENERAL;
+        toast.append(
+            heading,
+            message,
+            timestamp,
+            dismiss
+        );
 
-        dismiss.addEventListener('click', () => toast.remove());
-
-        toast.append(title, message, dismiss);
         container.appendChild(toast);
 
-        setTimeout(() => {
-            toast.remove();
+        setTimeout(function () {
+            toast.classList.add('notification-toast-hide');
+
+            setTimeout(function () {
+                toast.remove();
+            }, 300);
         }, 6000);
     }
-    function loadNotifications() {
-        fetch(feedUrl, {
-            credentials: 'same-origin'
-        })
-        .then(response => {
-            if (!response.ok) throw new Error('Notification request failed');
-            return response.json();
-        })
-        .then(data => {
-            data.notifications.forEach(function (item) {
-                if (!firstLoad && !knownIds.has(item.id)) {
-                    playNotificationSound(item.priority);
-                    showToast(item);
+
+    // --------------------------------------------------
+    // MARK AS READ
+    // --------------------------------------------------
+
+    async function markAsRead(id) {
+        try {
+            const response = await fetch(
+                '/notifications/read/' + id + '/',
+                {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
                 }
+            );
 
-                knownIds.add(item.id);
-            });
+            if (!response.ok) {
+                throw new Error('Could not mark notification as read.');
+            }
 
-            updateCounts(data.counts);
-            renderNotifications(data.notifications);
-            firstLoad = false;
-        })
-        .catch(error => console.error('Notifications:', error));
+            const item = notifications.find(
+                notification => notification.id === id
+            );
+
+            if (item) {
+                item.is_read = true;
+            }
+
+            await loadNotifications();
+
+        } catch (error) {
+            console.error('Mark as read error:', error);
+        }
     }
 
-    loadNotifications();
-    setInterval(loadNotifications, 15000);
+    // --------------------------------------------------
+    // DELETE ONE
+    // --------------------------------------------------
+
+    async function deleteNotification(id) {
+        try {
+            const response = await fetch(
+                '/notifications/delete/' + id + '/',
+                {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Delete failed.');
+            }
+
+            selectedIds.delete(id);
+            knownIds.delete(id);
+
+            await loadNotifications();
+
+        } catch (error) {
+            console.error('Delete notification error:', error);
+        }
+    }
+
+    // --------------------------------------------------
+    // DELETE SELECTED
+    // --------------------------------------------------
+
+    async function deleteSelectedNotifications() {
+        if (!selectedIds.size) return;
+
+        if (!confirm('Delete the selected notifications?')) {
+            return;
+        }
+
+        const ids = Array.from(selectedIds);
+
+        try {
+            await Promise.all(
+                ids.map(async function (id) {
+                    const response = await fetch(
+                        '/notifications/delete/' + id + '/',
+                        {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': getCookie('csrftoken'),
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            credentials: 'same-origin'
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            'Could not delete notification ' + id
+                        );
+                    }
+                })
+            );
+
+            ids.forEach(function (id) {
+                knownIds.delete(id);
+            });
+
+            selectedIds.clear();
+            selectionMode = false;
+
+            await loadNotifications();
+
+        } catch (error) {
+            console.error('Delete selected notifications:', error);
+            await loadNotifications();
+        }
+    }
+
+    // --------------------------------------------------
+    // DELETE ALL
+    // --------------------------------------------------
+
+    async function deleteAllNotifications() {
+        if (
+            !confirm(
+                'Delete all your notifications? This cannot be undone.'
+            )
+        ) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                '/notifications/delete-all/',
+                {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('Delete all failed.');
+            }
+
+            knownIds.clear();
+            selectedIds.clear();
+            selectionMode = false;
+
+            await loadNotifications();
+
+        } catch (error) {
+            console.error('Delete all notifications:', error);
+        }
+    }
+
+    // --------------------------------------------------
+    // BROADCAST NOTIFICATION
+    // --------------------------------------------------
+
+    if (broadcastForm) {
+        broadcastForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const submitButton = broadcastForm.querySelector(
+                '[type="submit"]'
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            if (sendStatus) {
+                sendStatus.textContent = 'Sending...';
+            }
+
+            try {
+                const response = await fetch(
+                    '/notifications/send-broadcast/',
+                    {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken'),
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new FormData(broadcastForm),
+                        credentials: 'same-origin'
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || 'Sending failed.'
+                    );
+                }
+
+                if (sendStatus) {
+                    sendStatus.textContent = data.message;
+                }
+
+                broadcastForm.reset();
+
+                await loadNotifications();
+
+                setTimeout(function () {
+                    if (sendForm) sendForm.hidden = true;
+                    if (sendStatus) sendStatus.textContent = '';
+                }, 1500);
+
+            } catch (error) {
+                if (sendStatus) {
+                    sendStatus.textContent = error.message;
+                }
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+            }
+        });
+    }
+
+    // --------------------------------------------------
+    // PANEL AND MENU CONTROLS
+    // --------------------------------------------------
+
+    bell.addEventListener('click', function () {
+        panel.hidden = !panel.hidden;
+
+        bell.setAttribute(
+            'aria-expanded',
+            String(!panel.hidden)
+        );
+    });
+
+    if (close) {
+        close.addEventListener('click', function () {
+            panel.hidden = true;
+            bell.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    if (menuButton && menu) {
+        menuButton.addEventListener('click', function (event) {
+            event.stopPropagation();
+            menu.hidden = !menu.hidden;
+        });
+    }
+
+    if (clearAll) {
+        clearAll.addEventListener('click', function () {
+            if (menu) menu.hidden = true;
+            deleteAllNotifications();
+        });
+    }
+
+    if (sendOpen && sendForm) {
+        sendOpen.addEventListener('click', function () {
+            if (menu) menu.hidden = true;
+            sendForm.hidden = !sendForm.hidden;
+        });
+    }
+
+    if (sendCancel && sendForm) {
+        sendCancel.addEventListener('click', function () {
+            sendForm.hidden = true;
+
+            if (broadcastForm) {
+                broadcastForm.reset();
+            }
+
+            if (sendStatus) {
+                sendStatus.textContent = '';
+            }
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        if (
+            !panel.contains(event.target) &&
+            !bell.contains(event.target)
+        ) {
+            panel.hidden = true;
+            bell.setAttribute('aria-expanded', 'false');
+        }
+
+        if (
+            menu &&
+            menuButton &&
+            !menu.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
+            menu.hidden = true;
+        }
+    });
+
+    // --------------------------------------------------
+    // START
+    // --------------------------------------------------
+
+    loadNotifications().then(function () {
+        connectNotificationSocket();
+    });
+
+    // Fallback refresh if WebSocket is unavailable.
+    // Real-time updates normally arrive through WebSocket.
+    setInterval(function () {
+        if (
+            !socket ||
+            socket.readyState !== WebSocket.OPEN
+        ) {
+            loadNotifications();
+        }
+    }, 60000);
+
+    window.addEventListener('beforeunload', function () {
+        manuallyClosed = true;
+
+        if (reconnectTimer) {
+            clearTimeout(reconnectTimer);
+        }
+
+        if (socket) {
+            socket.close();
+        }
+    });
 });
-
-
-
-
-
-
-
-
-

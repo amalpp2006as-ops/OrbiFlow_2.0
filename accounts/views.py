@@ -6,6 +6,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.response import Response
 
 import secrets
+from datetime import timedelta
 
 from django.contrib.auth.hashers import make_password, check_password
 from django.core.mail import send_mail
@@ -13,6 +14,8 @@ from django.utils import timezone
 
 from rest_framework import generics, status
 from django.contrib.auth import get_user_model
+
+CUSTOMER_OTP_SESSION_KEY = 'customer_otp_registration'
 
 from .serializers import (
     OwnerRegisterSerializer,
@@ -336,4 +339,5 @@ def dashboard_redirect(request):
         return redirect('customer-dashboard')
 
     return redirect('login-page')
+
 

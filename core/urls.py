@@ -16,6 +16,16 @@ urlpatterns = [
     path('employee-dashboard/', views.employee_dashboard, name='employee-dashboard'),
     path('customer-dashboard/', views.customer_dashboard, name='customer-dashboard'),
     path('profile/', views.profile_page, name='profile-page'),
+    path(
+    'profile/send-email-otp/',
+    views.send_email_change_otp,
+    name='send-email-change-otp'
+    ),
+    path(
+    'profile/verify-email-otp/',
+    views.verify_email_change_otp,
+    name='verify-email-change-otp'
+    ),
     path('logout/', views.logout_view, name='logout'),
     path('ai/chat/', views.ai_assistant_chat, name='ai-assistant-chat'),
 ]

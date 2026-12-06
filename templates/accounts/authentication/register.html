@@ -1,306 +1,1086 @@
 ﻿{% extends 'accounts/authentication/base.html' %}
 
-{% block title %}
-Create Account | OrbiFlow
-{% endblock %}
+{% block title %}Create Account | OrbiFlow{% endblock %}
 
 {% block content %}
 
 <style>
-    .register-section {
-        background: #f5f2ed;
-        padding: 70px 20px;
-    }
-
-    .register-card {
-        max-width: 650px;
-        margin: auto;
-        background: #ffffff;
-        padding: 45px;
-        border-radius: 12px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
-    }
-
-    .register-label {
-        color: #b58b63;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 2px;
-        text-align: center;
-        margin-bottom: 12px;
-    }
-
-    .register-card h2 {
-        color: #22201d;
-        font-size: 28px;
-        font-weight: 600;
-        text-align: center;
-        margin-bottom: 10px;
-    }
-
-    .register-description {
-        color: #85817b;
-        font-size: 13px;
-        text-align: center;
-        margin-bottom: 30px;
-    }
-
-    .register-card label {
-        display: block;
-        color: #22201d;
-        font-size: 13px;
-        font-weight: 500;
-        margin-bottom: 8px;
-    }
-
-    .register-card input {
-        width: 100%;
-        padding: 13px 14px;
-        border: 1px solid #dedbd5;
-        border-radius: 5px;
-        outline: none;
-        font-family: 'Poppins', sans-serif;
-        font-size: 13px;
-        margin-bottom: 20px;
-        background: #ffffff;
+    * {
         box-sizing: border-box;
     }
 
-    .register-card input:focus {
-        border-color: #b58b63;
-        box-shadow: none;
-    }
+    /* =====================================
+       PAGE BACKGROUND
+    ===================================== */
 
-    .register-card .form-row {
+    .register-section {
+        min-height: 100vh;
+        min-height: 100svh;
+        width: 100%;
+        padding: 20px 15px;
+
         display: flex;
-        gap: 15px;
+        align-items: center;
+        justify-content: center;
+
+        background:
+            radial-gradient(circle at 15% 20%, rgba(37, 99, 235, .25), transparent 35%),
+            radial-gradient(circle at 85% 80%, rgba(96, 165, 250, .20), transparent 35%),
+            linear-gradient(135deg, #071426, #102746 55%, #09182b);
     }
 
-    .register-card .form-row > div {
-        flex: 1;
+    /* =====================================
+       MAIN CARD
+    ===================================== */
+
+    .register-card {
+        position: relative;
+        z-index: 2;
+
+        width: 100%;
+        max-width: 740px;
+
+        padding: 25px 30px;
+
+        border: 1px solid rgba(255, 255, 255, .35);
+        border-radius: 20px;
+
+        background: rgba(255, 255, 255, .17);
+
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+
+        box-shadow:
+            0 20px 55px rgba(0, 0, 0, .22),
+            inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+
+    /* =====================================
+       HEADING
+    ===================================== */
+
+    .register-heading {
+        color: #ffffff;
+        font-size: 25px;
+        font-weight: 700;
+
+        margin: 0 0 4px;
+        line-height: 1.3;
+    }
+
+    .register-description {
+        color: rgba(255, 255, 255, .75);
+        font-size: 11px;
+
+        margin: 0 0 13px;
+    }
+
+    /* =====================================
+       CREDENTIALS BOX
+    ===================================== */
+
+    .section-box {
+        padding: 13px 15px;
+
+        border: 1px solid rgba(255, 255, 255, .38);
+        border-radius: 9px;
+
+        background: rgba(255, 255, 255, .10);
+    }
+
+    .section-title {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 650;
+
+        margin: 0 0 12px;
+    }
+
+    /* =====================================
+       FORM ROWS
+    ===================================== */
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+
+        gap: 15px;
+        margin-bottom: 12px;
+    }
+
+    .form-group {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .form-group label {
+        display: block;
+
+        color: rgba(255, 255, 255, .92);
+
+        font-size: 11px;
+        font-weight: 500;
+
+        margin-bottom: 4px;
+    }
+
+    .form-group input {
+        display: block;
+
+        width: 100%;
+        height: 36px;
+
+        padding: 7px 10px;
+
+        border: 1px solid rgba(255, 255, 255, .35);
+        border-radius: 5px;
+
+        outline: none;
+
+        background: rgba(255, 255, 255, .95);
+        color: #172033;
+
+        font-family: inherit;
+        font-size: 12px;
+
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group input::placeholder {
+        color: #8b929e;
+    }
+
+    .form-group input:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 2px rgba(96, 165, 250, .2);
+    }
+
+    /* =====================================
+       EMAIL AND OTP BUTTON
+    ===================================== */
+
+    .email-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        gap: 8px;
+        align-items: end;
+    }
+
+    .email-row .form-group {
         min-width: 0;
     }
 
-    .section-heading {
-        color: #b58b63;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 1px;
-        margin: 15px 0 18px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #eee9e2;
-    }
+    .send-otp-btn {
+        height: 36px;
 
-    .register-btn {
-        width: 100%;
-        padding: 14px;
-        background: #22201d;
-        color: #ffffff;
+        padding: 0 12px;
+
         border: none;
         border-radius: 5px;
-        font-size: 14px;
-        font-weight: 500;
+
+        background: #2563eb;
+        color: #ffffff;
+
+        font-size: 10px;
+        font-weight: 600;
+
+        white-space: nowrap;
         cursor: pointer;
-        transition: 0.3s;
-        margin-top: 10px;
+
+        transition: background .2s;
     }
 
-    .register-btn:hover:not(:disabled) {
-        background: #b58b63;
+    .send-otp-btn:hover:not(:disabled) {
+        background: #1d4ed8;
     }
 
-    .register-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
+    /* =====================================
+       PASSWORD SHOW / HIDE
+    ===================================== */
+
+    .password-wrapper {
+        position: relative;
+        width: 100%;
     }
+
+    .password-wrapper input {
+        padding-right: 38px;
+    }
+
+    .password-toggle {
+        position: absolute;
+
+        top: 50%;
+        right: 9px;
+
+        transform: translateY(-50%);
+
+        padding: 3px;
+
+        border: none;
+        background: transparent;
+
+        color: #64748b;
+        font-size: 15px;
+
+        cursor: pointer;
+    }
+
+    .password-toggle:hover {
+        color: #2563eb;
+    }
+
+    /* =====================================
+       OTP SECTION
+    ===================================== */
 
     .otp-section {
-        background: #faf8f5;
-        padding: 20px;
-        border-radius: 6px;
-        margin-bottom: 20px;
+        padding: 11px 13px;
+        margin: 0 0 12px;
+
+        border: 1px solid rgba(147, 197, 253, .4);
+        border-radius: 7px;
+
+        background: rgba(37, 99, 235, .13);
     }
 
-    .otp-section p {
-        color: #85817b;
-        font-size: 12px;
-        line-height: 1.7;
+    .otp-section[hidden] {
+        display: none !important;
+    }
+
+    .otp-heading {
+        color: #bfdbfe;
+
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+
+        margin-bottom: 4px;
+    }
+
+    .otp-description {
+        color: rgba(255, 255, 255, .78);
+
+        font-size: 10px;
+        line-height: 1.5;
+
+        margin-bottom: 8px;
     }
 
     .otp-actions {
         display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
     }
 
     .otp-actions button {
-        flex: 1;
-        min-width: 120px;
-        padding: 12px;
-        border: 1px solid #b58b63;
+        padding: 7px 12px;
+
+        border: 1px solid rgba(147, 197, 253, .5);
         border-radius: 5px;
-        background: #ffffff;
-        color: #22201d;
-        font-size: 12px;
+
+        background: rgba(255, 255, 255, .10);
+        color: #ffffff;
+
+        font-size: 10px;
         cursor: pointer;
     }
 
     .otp-actions button:hover:not(:disabled) {
-        background: #b58b63;
-        color: #ffffff;
+        background: #2563eb;
     }
 
-    .otp-actions button:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
+    /* =====================================
+       TERMS AND CONDITIONS
+    ===================================== */
+
+    .terms-wrapper {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+
+        margin-top: 13px;
     }
 
-    #message {
-        font-size: 13px;
-        line-height: 1.7;
-        margin-top: 18px;
+    .terms-wrapper input {
+        width: 14px;
+        height: 14px;
+
+        margin-top: 2px;
+
+        accent-color: #3b82f6;
+        flex-shrink: 0;
+
+        cursor: pointer;
     }
 
-    .login-link {
-        text-align: center;
-        margin-top: 25px;
-        color: #85817b;
-        font-size: 13px;
+    .terms-wrapper label {
+        color: rgba(255, 255, 255, .85);
+
+        font-size: 10px;
+        line-height: 1.6;
+
+        cursor: pointer;
     }
 
-    .login-link a {
-        color: #b58b63;
+    .terms-wrapper a {
+        color: #bfdbfe;
         text-decoration: none;
         font-weight: 600;
     }
 
-    @media (max-width: 576px) {
-        .register-card {
-            padding: 30px 22px;
+    /* =====================================
+       REGISTER BUTTON
+    ===================================== */
+
+    .register-btn {
+        display: block;
+        width: 100%;
+        height: 38px;
+
+        margin-top: 12px;
+
+        border: none;
+        border-radius: 6px;
+
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        color: #ffffff;
+
+        font-size: 12px;
+        font-weight: 650;
+
+        cursor: pointer;
+        transition: background .2s;
+    }
+
+    .register-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    }
+
+    .register-btn:disabled,
+    .send-otp-btn:disabled,
+    .otp-actions button:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+    /* =====================================
+       MESSAGE
+    ===================================== */
+
+    #message {
+        font-size: 11px;
+        line-height: 1.5;
+        margin-top: 7px;
+    }
+
+    /* =====================================
+       LOGIN LINK
+    ===================================== */
+
+    .login-link {
+        text-align: center;
+
+        margin-top: 11px;
+
+        color: rgba(255, 255, 255, .8);
+        font-size: 11px;
+    }
+
+    .login-link a {
+        color: #bfdbfe;
+        text-decoration: none;
+        font-weight: 700;
+        margin-left: 4px;
+    }
+
+    /* =====================================
+       SHORT LAPTOP SCREENS
+    ===================================== */
+
+    @media (min-width: 768px) and (max-height: 800px) {
+
+        .register-section {
+            padding-top: 12px;
+            padding-bottom: 12px;
         }
 
-        .register-card .form-row {
-            display: block;
+        .register-card {
+            padding: 19px 28px;
+        }
+
+        .register-heading {
+            font-size: 23px;
+        }
+
+        .register-description {
+            margin-bottom: 10px;
+        }
+
+        .section-box {
+            padding: 10px 14px;
+        }
+
+        .section-title {
+            margin-bottom: 9px;
+        }
+
+        .form-row {
+            gap: 13px;
+            margin-bottom: 9px;
+        }
+
+        .form-group input,
+        .send-otp-btn {
+            height: 33px;
+        }
+
+        .register-btn {
+            height: 35px;
+            margin-top: 9px;
+        }
+
+        .terms-wrapper {
+            margin-top: 10px;
+        }
+
+        .login-link {
+            margin-top: 8px;
         }
     }
+
+    /* =====================================
+       TABLETS AND MOBILE
+    ===================================== */
+
+    @media (max-width: 767px) {
+
+        .register-section {
+            min-height: 100svh;
+            align-items: flex-start;
+            justify-content: flex-start;
+
+            padding: 25px 14px;
+        }
+
+        .register-card {
+            max-width: 500px;
+            margin: auto;
+            padding: 23px 18px;
+
+            border-radius: 15px;
+        }
+
+        .register-heading {
+            font-size: 22px;
+        }
+
+        .register-description {
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+
+        .section-box {
+            padding: 15px 12px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 11px;
+            margin-bottom: 12px;
+        }
+
+        .email-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .send-otp-btn {
+            width: 100%;
+            height: 38px;
+        }
+
+        .form-group input {
+            height: 40px;
+        }
+
+        .register-btn {
+            height: 41px;
+        }
+
+        .terms-wrapper {
+            margin-top: 13px;
+        }
+    }
+
+    /* =====================================
+       SMALL PHONES
+    ===================================== */
+
+    @media (max-width: 380px) {
+
+        .register-card {
+            padding: 20px 13px;
+        }
+
+        .register-heading {
+            font-size: 20px;
+        }
+
+        .otp-actions {
+            flex-direction: column;
+        }
+    }
+
+    /* POLICY LINKS */
+
+    .terms-wrapper a {
+        color: #93c5fd;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .terms-wrapper a:hover {
+        color: #ffffff;
+        text-decoration: underline;
+    }
+
+    /* POLICY MODAL */
+
+    .policy-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(5px);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .policy-modal.active {
+        display: flex;
+    }
+
+    .policy-modal-content {
+        width: 100%;
+        max-width: 650px;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .policy-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 24px;
+        background: #0b192c;
+        color: #ffffff;
+    }
+
+    .policy-modal-header h2 {
+        font-size: 19px;
+        margin: 0;
+    }
+
+    .policy-close {
+        border: none;
+        background: transparent;
+        color: #ffffff;
+        font-size: 28px;
+        cursor: pointer;
+    }
+
+    .policy-modal-body {
+        padding: 22px 25px;
+        overflow-y: auto;
+        color: #334155;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .policy-content h3 {
+        color: #0b192c;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 17px 0 6px;
+    }
+
+    .policy-content h3:first-child {
+        margin-top: 0;
+    }
+
+    .policy-content p {
+        margin-bottom: 12px;
+    }
+
+    #backToRegistration {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    #backToRegistration:hover {
+        background: #1d4ed8;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 767px) {
+
+        .policy-modal {
+            padding: 12px;
+        }
+
+        .policy-modal-content {
+            max-height: 90vh;
+        }
+
+        .policy-modal-header {
+            padding: 15px 17px;
+        }
+
+        .policy-modal-body {
+            padding: 18px;
+        }
+
+    }
 </style>
+
 
 <div class="register-section">
 
     <div class="register-card">
 
-        <div class="register-label">
-            JOIN ORBIFLOW
-        </div>
-
-        <h2>Create Your Account</h2>
+        <h2 class="register-heading">
+            Register for a new user account
+        </h2>
 
         <p class="register-description">
-            Create your OrbiFlow customer account and get started.
+            Create your OrbiFlow customer account.
         </p>
+
 
         <form id="registerForm">
 
-            <div class="section-heading">
-                PERSONAL INFORMATION
-            </div>
+            <div class="section-box">
 
-            <div class="form-row">
+                <h3 class="section-title">Credentials</h3>
 
-                <div>
-                    <label for="first_name">First Name</label>
-                    <input type="text" id="first_name" required>
-                </div>
+                <!-- ROW 1: FIRST NAME AND LAST NAME -->
 
-                <div>
-                    <label for="last_name">Last Name</label>
-                    <input type="text" id="last_name" required>
-                </div>
+                <div class="form-row">
 
-            </div>
+                    <div class="form-group">
+                        <label for="first_name">First Name*</label>
+                        <input type="text" id="first_name" placeholder="Enter first name" autocomplete="given-name"
+                            required>
+                    </div>
 
-            <label for="username">Username</label>
-            <input type="text" id="username" required>
-
-            <label for="email">Email Address</label>
-            <input type="email" id="email" required>
-
-            <button type="button" class="register-btn" id="sendOtpButton">
-                Send Verification Code
-            </button>
-
-            <div id="otpSection" class="otp-section" hidden>
-
-                <div class="section-heading">
-                    EMAIL VERIFICATION
-                </div>
-
-                <p>
-                    Enter the six-digit verification code sent to your email.
-                    The code is valid for 10 minutes.
-                </p>
-
-                <label for="otp">Verification Code</label>
-                <input
-                    type="text"
-                    id="otp"
-                    inputmode="numeric"
-                    maxlength="6"
-                    pattern="[0-9]{6}"
-                    placeholder="Enter 6-digit OTP"
-                >
-
-                <div class="otp-actions">
-
-                    <button type="button" id="verifyOtpButton">
-                        Verify OTP
-                    </button>
-
-                    <button type="button" id="resendOtpButton">
-                        Resend OTP
-                    </button>
+                    <div class="form-group">
+                        <label for="last_name">Last Name*</label>
+                        <input type="text" id="last_name" placeholder="Enter last name" autocomplete="family-name"
+                            required>
+                    </div>
 
                 </div>
 
+
+                <!-- ROW 2: EMAIL AND SEND OTP -->
+
+                <div class="form-row">
+
+                    <div class="form-group" style="grid-column: 1 / -1;">
+
+                        <div class="email-row">
+
+                            <div class="form-group">
+                                <label for="email">Email ID*</label>
+                                <input type="email" id="email" placeholder="Enter email address" autocomplete="email"
+                                    required>
+                            </div>
+
+                            <button type="button" class="send-otp-btn" id="sendOtpButton">
+                                Send Verification Code
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OTP VERIFICATION -->
+
+                <div id="otpSection" class="otp-section" hidden>
+
+                    <div class="otp-heading">EMAIL VERIFICATION</div>
+
+                    <p class="otp-description">
+                        Enter the six-digit verification code sent to your email.
+                        The code is valid for 10 minutes.
+                    </p>
+
+                    <div class="form-group">
+
+                        <label for="otp">Verification Code</label>
+
+                        <input type="text" id="otp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"
+                            placeholder="Enter 6-digit OTP">
+
+                    </div>
+
+                    <div class="otp-actions">
+
+                        <button type="button" id="verifyOtpButton">
+                            Verify OTP
+                        </button>
+
+                        <button type="button" id="resendOtpButton">
+                            Resend OTP
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ROW 3: PASSWORD AND CONFIRM PASSWORD -->
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="password">Password*</label>
+
+                        <div class="password-wrapper">
+
+                            <input type="password" id="password" placeholder="Enter password"
+                                autocomplete="new-password" required>
+
+                            <button type="button" class="password-toggle" data-target="password"
+                                aria-label="Show password">
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="confirm_password">
+                            Confirm Password*
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input type="password" id="confirm_password" placeholder="Confirm password"
+                                autocomplete="new-password" required>
+
+                            <button type="button" class="password-toggle" data-target="confirm_password"
+                                aria-label="Show password">
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
 
-            <label for="phone">Phone Number</label>
-            <input
-                type="tel"
-                id="phone"
-                inputmode="numeric"
-                maxlength="10"
-                minlength="10"
-                pattern="[0-9]{10}"
-                placeholder="Enter 10-digit phone number"
-                required
-            >
 
-            <label for="profile_picture">Profile Photo</label>
-            <input type="file" id="profile_picture" accept="image/*">
+            <!-- TERMS -->
 
-            <div class="section-heading">
-                ACCOUNT SECURITY
+            <div class="terms-wrapper">
+
+                <input type="checkbox" id="terms" required>
+
+                <label for="terms">
+                    I agree to the
+                    <a href="#termsModal" class="policy-link" data-policy="terms">
+                        Terms of Service
+                    </a>
+                    and
+                    <a href="#termsModal" class="policy-link" data-policy="privacy">
+                        Privacy Policy
+                    </a>
+                    of OrbiFlow.
+                </label>
+
             </div>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" required>
 
-            <label for="confirm_password">Confirm Password</label>
-            <input type="password" id="confirm_password" required>
+            <!-- CREATE ACCOUNT -->
 
-            <button
-                type="submit"
-                class="register-btn"
-                id="registerButton"
-                disabled
-            >
+            <button type="submit" class="register-btn" id="registerButton" disabled>
                 Verify Email to Create Account
             </button>
 
         </form>
 
+        <!-- TERMS AND PRIVACY POPUP -->
+
+        <div class="policy-modal" id="termsModal" aria-hidden="true">
+
+            <div class="policy-modal-content">
+
+                <div class="policy-modal-header">
+
+                    <h2 id="policyTitle">Terms of Service</h2>
+
+                    <button type="button" class="policy-close" id="closePolicy">
+                        &times;
+                    </button>
+
+                </div>
+
+                <div class="policy-modal-body">
+
+                    <!-- TERMS OF SERVICE -->
+
+                    <div id="termsContent" class="policy-content">
+
+                        <h3>1. Introduction</h3>
+                        <p>
+                            Welcome to OrbiFlow. These Terms of Service govern your
+                            access to and use of the OrbiFlow website, customer portal,
+                            account services and project management features.
+                        </p>
+
+                        <p>
+                            By creating an account or using our services, you agree
+                            to these Terms.
+                        </p>
+
+                        <h3>2. Account Registration</h3>
+                        <p>
+                            Users must provide accurate registration information,
+                            use a valid email address and complete the required
+                            email verification process.
+                        </p>
+
+                        <h3>3. Account Security</h3>
+                        <p>
+                            You are responsible for maintaining the confidentiality
+                            of your account credentials and notifying OrbiFlow if
+                            you suspect unauthorized access.
+                        </p>
+
+                        <h3>4. Use of Services</h3>
+                        <p>
+                            OrbiFlow provides features for customer accounts,
+                            project requests, file submissions, project updates
+                            and communication with authorized company representatives.
+                        </p>
+
+                        <h3>5. Project Requests</h3>
+                        <p>
+                            Customers must provide accurate project descriptions
+                            and relevant materials. Submitting a project request
+                            does not automatically mean that OrbiFlow has accepted
+                            the project. Scope, pricing, timelines and deliverables
+                            may require separate confirmation.
+                        </p>
+
+                        <h3>6. Uploaded Files</h3>
+                        <p>
+                            Customers retain ownership of the materials they submit.
+                            They grant OrbiFlow permission to use those materials
+                            only as reasonably necessary to review requests and
+                            provide the requested services.
+                        </p>
+
+                        <h3>7. Acceptable Use</h3>
+                        <p>
+                            Users must not attempt unauthorized access, interfere
+                            with platform security, upload malicious files,
+                            impersonate others or use the platform for unlawful
+                            activities.
+                        </p>
+
+                        <h3>8. Intellectual Property</h3>
+                        <p>
+                            The OrbiFlow name, branding, website design and
+                            platform materials are owned by or licensed to
+                            the platform operator unless otherwise stated.
+                        </p>
+
+                        <h3>9. Service Availability</h3>
+                        <p>
+                            We aim to maintain reliable access to our services.
+                            However, interruptions may occur because of maintenance,
+                            technical failures or circumstances beyond our control.
+                        </p>
+
+                        <h3>10. Account Suspension</h3>
+                        <p>
+                            OrbiFlow may restrict or suspend accounts involved
+                            in unauthorized activities, violations of these Terms
+                            or activities that threaten platform security.
+                        </p>
+
+                        <h3>11. Changes to These Terms</h3>
+                        <p>
+                            We may update these Terms to reflect changes in our
+                            services, operations or legal requirements. Updated
+                            versions will be published on the platform.
+                        </p>
+
+                        <h3>12. Governing Law</h3>
+                        <p>
+                            These Terms shall be governed by the laws of India,
+                            subject to applicable consumer protection laws and
+                            mandatory legal requirements.
+                        </p>
+
+                        <h3>13. Contact Information</h3>
+                        <p>
+                            Company: [Registered Company Name]<br>
+                            Email: [Official Support Email]<br>
+                            Address: [Registered Business Address]
+                        </p>
+
+                    </div>
+
+
+                    <!-- PRIVACY POLICY -->
+
+                    <div id="privacyContent" class="policy-content" hidden>
+
+                        <h3>1. Introduction</h3>
+                        <p>
+                            OrbiFlow respects user privacy and is committed to
+                            handling personal information responsibly. This
+                            Privacy Policy explains how information is collected,
+                            used, stored and protected.
+                        </p>
+
+                        <h3>2. Information We Collect</h3>
+                        <p>
+                            Depending on how you use our services, we may collect
+                            your name, username, email address, phone number,
+                            profile photograph and account information.
+                        </p>
+
+                        <h3>3. Project Information</h3>
+                        <p>
+                            When you submit a project request, we may collect
+                            project descriptions, requirements, uploaded images,
+                            documents and related communications.
+                        </p>
+
+                        <h3>4. Technical Information</h3>
+                        <p>
+                            Our systems may record technical information such as
+                            IP addresses, browser information, device information,
+                            access timestamps and diagnostic logs.
+                        </p>
+
+                        <h3>5. How We Use Information</h3>
+                        <p>
+                            We use information to manage accounts, verify email
+                            addresses, process project requests, communicate
+                            with customers, provide support and maintain platform
+                            security.
+                        </p>
+
+                        <h3>6. Email Verification and Security</h3>
+                        <p>
+                            Email verification helps confirm access to the
+                            registered email address. Passwords are handled
+                            using protected password-storage mechanisms.
+                        </p>
+
+                        <h3>7. Information Sharing</h3>
+                        <p>
+                            Information may be accessed by authorized company
+                            personnel and relevant technical service providers
+                            when necessary to operate the platform and provide
+                            services. Information may also be disclosed where
+                            required by applicable law.
+                        </p>
+
+                        <h3>8. Data Protection</h3>
+                        <p>
+                            We aim to apply reasonable technical and
+                            organizational safeguards to protect personal
+                            information against unauthorized access, alteration,
+                            disclosure or loss.
+                        </p>
+
+                        <h3>9. Data Retention</h3>
+                        <p>
+                            Personal information is retained only for as long
+                            as reasonably necessary for service delivery,
+                            security, legal obligations and legitimate business
+                            requirements.
+                        </p>
+
+                        <h3>10. Cookies</h3>
+                        <p>
+                            Our website may use cookies or similar technologies
+                            to support authenticated sessions, security and
+                            essential platform functionality.
+                        </p>
+
+                        <h3>11. Your Privacy Rights</h3>
+                        <p>
+                            Subject to applicable law, you may request access
+                            to, correction of or deletion of your personal
+                            information. Identity verification may be required
+                            before processing such requests.
+                        </p>
+
+                        <h3>12. Third-Party Services</h3>
+                        <p>
+                            External websites and services may have their own
+                            privacy practices. We encourage users to review
+                            their policies before providing personal information.
+                        </p>
+
+                        <h3>13. Changes to This Policy</h3>
+                        <p>
+                            We may update this Privacy Policy when our services,
+                            data-handling practices or legal obligations change.
+                            The latest version will be published on our platform.
+                        </p>
+
+                        <h3>14. Privacy Contact</h3>
+                        <p>
+                            Company: [Registered Company Name]<br>
+                            Privacy Email: [Official Privacy Email]<br>
+                            Support Email: [Official Support Email]<br>
+                            Address: [Registered Business Address]
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
         <div id="message" role="status" aria-live="polite"></div>
+
 
         <div class="login-link">
             Already have an account?
@@ -311,8 +1091,8 @@ Create Account | OrbiFlow
 
 </div>
 
-<script>
 
+<script>
     const customerRegisterUrl = "{% url 'customer-register' %}";
     const loginUrl = "{% url 'login-page' %}";
 
@@ -327,25 +1107,53 @@ Create Account | OrbiFlow
     const resendOtpButton = document.getElementById("resendOtpButton");
     const registerButton = document.getElementById("registerButton");
 
+    const termsCheckbox = document.getElementById("terms");
     const message = document.getElementById("message");
 
     let emailVerified = false;
     let otpSent = false;
 
+
+    // PASSWORD SHOW / HIDE
+
+    document.querySelectorAll(".password-toggle").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const input = document.getElementById(this.dataset.target);
+            const icon = this.querySelector("i");
+
+            if (input.type === "password") {
+
+                input.type = "text";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+                this.setAttribute("aria-label", "Hide password");
+
+            } else {
+
+                input.type = "password";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+                this.setAttribute("aria-label", "Show password");
+
+            }
+
+        });
+
+    });
+
+
+    // MESSAGE
+
     function showMessage(text, success = false) {
-        message.style.color = success ? "green" : "red";
+        message.style.color = success ? "#86efac" : "#fecaca";
         message.textContent = text;
     }
 
+
     function getErrorMessage(result) {
 
-        if (result.message) {
-            return result.message;
-        }
-
-        if (result.detail) {
-            return result.detail;
-        }
+        if (result.message) return result.message;
+        if (result.detail) return result.detail;
 
         let errors = [];
 
@@ -364,6 +1172,27 @@ Create Account | OrbiFlow
         return errors.join(" ") || "Something went wrong. Please try again.";
     }
 
+
+    // BUTTON STATE
+
+    function updateRegisterButton() {
+
+        const canRegister = emailVerified && termsCheckbox.checked;
+
+        registerButton.disabled = !canRegister;
+
+        registerButton.textContent = emailVerified
+            ? "Create Account"
+            : "Verify Email to Create Account";
+
+    }
+
+
+    termsCheckbox.addEventListener("change", updateRegisterButton);
+
+
+    // SEND OTP
+
     async function sendOtp() {
 
         const email = emailInput.value.trim().toLowerCase();
@@ -375,8 +1204,8 @@ Create Account | OrbiFlow
 
         sendOtpButton.disabled = true;
         resendOtpButton.disabled = true;
-
         sendOtpButton.textContent = "Sending...";
+
         message.textContent = "";
 
         const data = new FormData();
@@ -405,8 +1234,7 @@ Create Account | OrbiFlow
             otpSection.hidden = false;
             otpInput.value = "";
 
-            registerButton.disabled = true;
-            registerButton.textContent = "Verify Email to Create Account";
+            updateRegisterButton();
 
             showMessage(result.message, true);
 
@@ -418,12 +1246,14 @@ Create Account | OrbiFlow
 
             sendOtpButton.disabled = false;
             resendOtpButton.disabled = false;
-
             sendOtpButton.textContent = "Send Verification Code";
 
         }
 
     }
+
+
+    // VERIFY OTP
 
     async function verifyOtp() {
 
@@ -466,15 +1296,17 @@ Create Account | OrbiFlow
 
             emailVerified = true;
 
-            registerButton.disabled = false;
-            registerButton.textContent = "Create Account";
-
             otpInput.disabled = true;
             verifyOtpButton.disabled = true;
             resendOtpButton.disabled = true;
             sendOtpButton.disabled = true;
 
-            showMessage("Email verified successfully. You can now create your account.", true);
+            updateRegisterButton();
+
+            showMessage(
+                "Email verified successfully. You can now create your account.",
+                true
+            );
 
         } catch (error) {
 
@@ -486,24 +1318,29 @@ Create Account | OrbiFlow
                 verifyOtpButton.disabled = false;
             }
 
-            verifyOtpButton.textContent = emailVerified ? "Verified" : "Verify OTP";
+            verifyOtpButton.textContent = emailVerified
+                ? "Verified"
+                : "Verify OTP";
 
         }
 
     }
 
+
     sendOtpButton.addEventListener("click", sendOtp);
-
     resendOtpButton.addEventListener("click", sendOtp);
-
     verifyOtpButton.addEventListener("click", verifyOtp);
 
-    emailInput.addEventListener("input", function() {
+
+    // RESET OTP IF EMAIL CHANGES
+
+    emailInput.addEventListener("input", function () {
 
         emailVerified = false;
         otpSent = false;
 
         otpSection.hidden = true;
+
         otpInput.value = "";
         otpInput.disabled = false;
 
@@ -511,16 +1348,39 @@ Create Account | OrbiFlow
         resendOtpButton.disabled = false;
         sendOtpButton.disabled = false;
 
-        registerButton.disabled = true;
-        registerButton.textContent = "Verify Email to Create Account";
-
         verifyOtpButton.textContent = "Verify OTP";
+
+        updateRegisterButton();
 
         message.textContent = "";
 
     });
 
-    registerForm.addEventListener("submit", async function(event) {
+
+    // AUTOMATIC USERNAME GENERATION
+
+    function generateUsername(email) {
+
+        const prefix = email.split("@")[0];
+
+        const base = prefix
+            .toLowerCase()
+            .replace(/[^a-z0-9_]/g, "")
+            .substring(0, 25) || "customer";
+
+        const randomValues = new Uint32Array(1);
+        crypto.getRandomValues(randomValues);
+
+        const suffix = randomValues[0].toString(36).substring(0, 8);
+
+        return `customer_${base}_${suffix}`;
+
+    }
+
+
+    // CREATE ACCOUNT
+
+    registerForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -529,31 +1389,33 @@ Create Account | OrbiFlow
             return;
         }
 
-        const phone = document.getElementById("phone").value.trim();
+        if (!termsCheckbox.checked) {
+            showMessage("Please accept the Terms of Service and Privacy Policy.");
+            return;
+        }
 
-        if (!/^[0-9]{10}$/.test(phone)) {
-            showMessage("Phone number must contain exactly 10 digits.");
+        const email = emailInput.value.trim().toLowerCase();
+
+        const firstName = document.getElementById("first_name").value.trim();
+        const lastName = document.getElementById("last_name").value.trim();
+
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirm_password").value;
+
+        if (password !== confirmPassword) {
+            showMessage("Passwords do not match.");
             return;
         }
 
         const data = new FormData();
 
         data.append("action", "create_account");
-
-        data.append("first_name", document.getElementById("first_name").value);
-        data.append("last_name", document.getElementById("last_name").value);
-        data.append("username", document.getElementById("username").value);
-        data.append("email", emailInput.value.trim().toLowerCase());
-        data.append("phone", phone);
-
-        data.append("password", document.getElementById("password").value);
-        data.append("confirm_password", document.getElementById("confirm_password").value);
-
-        const profilePicture = document.getElementById("profile_picture").files[0];
-
-        if (profilePicture) {
-            data.append("profile_picture", profilePicture);
-        }
+        data.append("username", generateUsername(email));
+        data.append("first_name", firstName);
+        data.append("last_name", lastName);
+        data.append("email", email);
+        data.append("password", password);
+        data.append("confirm_password", confirmPassword);
 
         registerButton.disabled = true;
         registerButton.textContent = "Creating Account...";
@@ -582,16 +1444,15 @@ Create Account | OrbiFlow
                 emailVerified = false;
                 otpSent = false;
 
-                setTimeout(function() {
+                setTimeout(function () {
                     window.location.href = loginUrl;
                 }, 2000);
 
             } else {
 
                 showMessage(getErrorMessage(result));
-
                 registerButton.disabled = false;
-                registerButton.textContent = "Create Account";
+                updateRegisterButton();
 
             }
 
@@ -600,8 +1461,92 @@ Create Account | OrbiFlow
             showMessage("Unable to connect to the server. Please try again.");
 
             registerButton.disabled = false;
-            registerButton.textContent = "Create Account";
+            updateRegisterButton();
 
+        }
+
+    });
+
+    // TERMS AND PRIVACY POPUP
+
+    const policyModal = document.getElementById("termsModal");
+
+    const termsContent = document.getElementById("termsContent");
+    const privacyContent = document.getElementById("privacyContent");
+
+    const policyTitle = document.getElementById("policyTitle");
+
+    const policyLinks = document.querySelectorAll(".policy-link");
+
+    function openPolicy(type) {
+
+        policyModal.classList.add("active");
+        policyModal.setAttribute("aria-hidden", "false");
+
+        if (type === "terms") {
+
+            termsContent.hidden = false;
+            privacyContent.hidden = true;
+
+            policyTitle.textContent = "Terms of Service";
+
+        } else {
+
+            termsContent.hidden = true;
+            privacyContent.hidden = false;
+
+            policyTitle.textContent = "Privacy Policy";
+
+        }
+
+        document.body.style.overflow = "hidden";
+    }
+
+    function closePolicy() {
+
+        policyModal.classList.remove("active");
+        policyModal.setAttribute("aria-hidden", "true");
+
+        document.body.style.overflow = "";
+
+    }
+
+    policyLinks.forEach(link => {
+
+        link.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            openPolicy(this.dataset.policy);
+
+        });
+
+    });
+
+    document.getElementById("closePolicy").addEventListener(
+        "click",
+        closePolicy
+    );
+
+    // Close when clicking outside the popup
+
+    policyModal.addEventListener("click", function (event) {
+
+        if (event.target === policyModal) {
+            closePolicy();
+        }
+
+    });
+
+    // Close using Escape key
+
+    document.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Escape" &&
+            policyModal.classList.contains("active")
+        ) {
+            closePolicy();
         }
 
     });

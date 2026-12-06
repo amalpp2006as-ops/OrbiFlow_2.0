@@ -5,74 +5,140 @@
             id="notificationBell"
             aria-label="Notifications"
             aria-expanded="false">
+
         <span class="notification-bell-icon">&#128276;</span>
         <span class="notification-total" id="notificationTotal">0</span>
+
     </button>
 
     <div class="notification-panel" id="notificationPanel" hidden>
 
+        <!-- Header -->
         <div class="notification-panel-header">
+
             <div>
                 <h6>Notifications</h6>
                 <small id="notificationSummary">Stay updated</small>
             </div>
+
             <div class="notification-menu-wrap">
-    <button type="button" id="notificationMenuButton" class="notification-menu-button" aria-label="More options">&#8942;</button>
-    <div id="notificationMenu" class="notification-menu" hidden>
-        <button type="button" id="notificationClearAll">Clear all notifications</button>
-        {% if request.user.role == 'BUSINESS_OWNER' %}
-        <button type="button" id="notificationSendOpen">Send notification</button>
-        {% endif %}
-    </div>
-</div>
-<button type="button" id="notificationClose"
-                    aria-label="Close notifications">&times;</button>
+
+                <button type="button"
+                        id="notificationMenuButton"
+                        class="notification-menu-button"
+                        aria-label="More options">
+                    &#8942;
+                </button>
+
+                <div id="notificationMenu"
+                     class="notification-menu"
+                     hidden>
+
+                    <button type="button" id="notificationClearAll">
+                        Clear all notifications
+                    </button>
+
+                    {% if request.user.role == 'BUSINESS_OWNER' %}
+                    <button type="button" id="notificationSendOpen">
+                        Send notification
+                    </button>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <button type="button"
+                    id="notificationClose"
+                    aria-label="Close notifications">
+                &times;
+            </button>
+
         </div>
 
+        <!-- Priority counters -->
         <div class="notification-priority-counts">
+
             <span class="priority-count urgent">
-                <i></i> <b id="urgentCount">0</b>
+                <i></i>
+                <b id="urgentCount">0</b>
             </span>
+
             <span class="priority-count important">
-                <i></i> <b id="importantCount">0</b>
+                <i></i>
+                <b id="importantCount">0</b>
             </span>
+
             <span class="priority-count general">
-                <i></i> <b id="generalCount">0</b>
+                <i></i>
+                <b id="generalCount">0</b>
             </span>
+
         </div>
 
+        <!-- Broadcast form -->
         {% if request.user.role == 'BUSINESS_OWNER' %}
-<div id="notificationSendForm" class="notification-send-form" hidden>
-    <h6>Send Notification</h6>
-    <form id="notificationBroadcastForm">
-        <input type="text" name="title" placeholder="Notification title" maxlength="150" required>
-        <textarea name="message" placeholder="Write your notification..." required></textarea>
-        <select name="priority">
-            <option value="GENERAL">General</option>
-            <option value="IMPORTANT">Important</option>
-            <option value="URGENT">Urgent</option>
-        </select>
-        <div class="notification-send-actions">
-            <button type="submit">Send</button>
-            <button type="button" id="notificationSendCancel">Cancel</button>
-        </div>
-        <small id="notificationSendStatus"></small>
-    </form>
-</div>
-{% endif %}
-<div class="notification-list" id="notificationList">
-            <div class="notification-empty">Loading notifications...</div>
+
+        <div id="notificationSendForm"
+             class="notification-send-form"
+             hidden>
+
+            <h6>Send Notification</h6>
+
+            <form id="notificationBroadcastForm">
+
+                <input type="text"
+                       name="title"
+                       placeholder="Notification title"
+                       maxlength="150"
+                       required>
+
+                <textarea name="message"
+                          placeholder="Write your notification..."
+                          required></textarea>
+
+                <select name="priority">
+                    <option value="GENERAL">General</option>
+                    <option value="IMPORTANT">Important</option>
+                    <option value="URGENT">Urgent</option>
+                </select>
+
+                <div class="notification-send-actions">
+
+                    <button type="submit">Send</button>
+
+                    <button type="button" id="notificationSendCancel">
+                        Cancel
+                    </button>
+
+                </div>
+
+                <small id="notificationSendStatus"></small>
+
+            </form>
+
         </div>
 
+        {% endif %}
+
+        <!-- Notification list -->
+        <div class="notification-list" id="notificationList">
+
+            <div class="notification-empty">
+                Loading notifications...
+            </div>
+
+        </div>
+
+        <!-- Footer -->
         <div class="notification-panel-footer">
+
             <label>
                 <input type="checkbox" id="notificationSoundToggle">
                 Notification sound
             </label>
+
         </div>
 
     </div>
+
 </div>
-
-
-

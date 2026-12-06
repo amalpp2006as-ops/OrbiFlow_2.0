@@ -573,3 +573,222 @@ class WorkSubmissionAttachment(models.Model):
 
     def __str__(self):
         return self.file.name
+
+# ==========================================
+# PROJECT COMMERCIALS / QUOTATION
+# ==========================================
+
+class ProjectCommercial(models.Model):
+
+    QUOTE_STATUS_CHOICES = [
+        ('DRAFT', 'Draft'),
+        ('SENT', 'Quotation Sent'),
+        ('ACCEPTED', 'Accepted'),
+        ('DECLINED', 'Declined'),
+    ]
+
+    project = models.OneToOneField(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='commercial'
+    )
+
+    total_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    payment_terms = models.TextField(blank=True)
+
+    quote_status = models.CharField(
+        max_length=20,
+        choices=QUOTE_STATUS_CHOICES,
+        default='DRAFT'
+    )
+
+    customer_accepted_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'Quotation - {self.project.title}'
+
+
+# ==========================================
+# PROJECT PAYMENT MILESTONES
+# ==========================================
+
+class ProjectPaymentMilestone(models.Model):
+
+    STAGE_CHOICES = [
+        ('ADVANCE', 'Advance Payment'),
+        ('DEVELOPMENT', 'Development Milestone'),
+        ('FINAL', 'Final Payment'),
+        ('CUSTOM', 'Custom Payment'),
+    ]
+
+    STATUS_CHOICES = [
+        ('PENDING', 'Waiting for Payment Request'),
+        ('REQUESTED', 'Payment Requested'),
+        ('SUBMITTED', 'Payment Submitted'),
+        ('VERIFIED', 'Verified'),
+        ('REJECTED', 'Payment Rejected'),
+    ]
+
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='payment_milestones'
+    )
+
+    title = models.CharField(max_length=150)
+
+    stage = models.CharField(
+        max_length=20,
+        choices=STAGE_CHOICES,
+        default='CUSTOM'
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=0
+    )
+
+    due_date = models.DateField(null=True, blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='PENDING'
+    )
+
+    transaction_reference = models.CharField(
+        max_length=200,
+        blank=True
+    )
+
+    payment_proof = models.FileField(
+        upload_to='project_payments/proofs/',
+        null=True,
+        blank=True,
+        validators=[FileExtensionValidator(
+            allowed_extensions=['jpg', 'jpeg', 'png', 'pdf']
+        )]
+    )
+
+    customer_note = models.TextField(blank=True)
+    owner_note = models.TextField(blank=True)
+
+    submitted_at = models.DateTimeField(null=True, blank=True)
+
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='verified_project_payments'
+    )
+
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return f'{self.project.title} - {self.title}'
+
+
+# ==========================================
+# PROJECT DELIVERY
+# ==========================================
+
+class ProjectDelivery(models.Model):
+
+    STATUS_CHOICES = [
+        ('PLANNING', 'Planning'),
+        ('PREVIEW_SHARED', 'Preview Shared'),
+        ('AWAITING_ACCEPTANCE', 'Awaiting Customer Acceptance'),
+        ('READY_FOR_RELEASE', 'Ready for Final Release'),
+        ('RELEASED', 'Final Delivery Released'),
+    ]
+
+    project = models.OneToOneField(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='delivery'
+    )
+
+    preview_url = models.URLField(blank=True)
+
+    delivery_summary = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=30,
+        choices=STATUS_CHOICES,
+        default='PLANNING'
+    )
+
+    customer_feedback = models.TextField(blank=True)
+
+    customer_accepted_at = models.DateTimeField(null=True, blank=True)
+
+    released_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'Delivery - {self.project.title}'
+
+
+# ==========================================
+# PROJECT DELIVERY DOCUMENTS
+# ==========================================
+
+class ProjectDeliveryDocument(models.Model):
+
+    VISIBILITY_CHOICES = [
+        ('PREVIEW', 'Preview Document'),
+        ('FINAL', 'Final Deliverable'),
+        ('INTERNAL', 'Internal Document'),
+    ]
+
+    delivery = models.ForeignKey(
+        ProjectDelivery,
+        on_delete=models.CASCADE,
+        related_name='documents'
+    )
+
+    title = models.CharField(max_length=200)
+
+    file = models.FileField(
+        upload_to='project_deliveries/',
+        validators=[FileExtensionValidator(
+            allowed_extensions=[
+                'pdf', 'zip', 'rar', 'doc', 'docx',
+                'jpg', 'jpeg', 'png', 'txt'
+            ]
+        )]
+    )
+
+    visibility = models.CharField(
+        max_length=10,
+        choices=VISIBILITY_CHOICES,
+        default='FINAL'
+    )
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
