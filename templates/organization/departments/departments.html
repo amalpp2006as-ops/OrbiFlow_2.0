@@ -11,11 +11,15 @@ Department Management
 {% endblock %}
 
 {% block dashboard_content %}
+
 <style>
+
 .department-page {
     width: 100%;
     color: #E7EDF7;
 }
+
+/* HEADER */
 
 .department-header {
     display: flex;
@@ -29,6 +33,7 @@ Department Management
 .department-header h3 {
     margin-bottom: 7px;
     color: #E7EDF7;
+    font-weight: 600;
 }
 
 .department-add-btn {
@@ -46,6 +51,36 @@ Department Management
     color: #ffffff;
 }
 
+/* STATISTICS */
+
+.department-stat-card {
+    height: 100%;
+    background: #19273D;
+    border: 1px solid #30415C;
+    border-radius: 9px;
+    padding: 22px;
+    transition: background 0.2s ease;
+}
+
+.department-stat-card:hover {
+    background: #20314B;
+}
+
+.department-stat-label {
+    color: #AAB8CC;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.department-stat-value {
+    color: #E7EDF7;
+    font-size: 27px;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+/* TABLE CARD */
+
 .department-card {
     background: #19273D;
     border: 1px solid #30415C;
@@ -55,40 +90,77 @@ Department Management
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
-.department-table {
-    width: 100%;
-    border-collapse: collapse;
+.department-card h5 {
+    color: #E7EDF7;
+    font-weight: 600;
+    font-size: 17px;
 }
 
-.department-table th,
-.department-table td {
-    padding: 15px 12px;
-    text-align: left;
-    border-bottom: 1px solid #30415C;
+/* TABLE */
+
+.department-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #30415C;
+    border-radius: 8px;
+}
+
+.department-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 .department-table th {
-    color: #AAB8CC;
-    font-size: 12px;
-    text-transform: uppercase;
+    padding: 16px 14px;
+    text-align: left;
     background: #16263D;
+    color: #AAB8CC;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .department-table td {
-    font-size: 14px;
-    color: #E7EDF7;
+    padding: 16px 14px;
+    color: #DCE5F3;
+    font-size: 13px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(48, 65, 92, 0.65);
 }
 
-.department-table tr:last-child td {
+.department-table tbody tr {
+    background: #19273D;
+    transition: background 0.2s ease;
+}
+
+.department-table tbody tr:hover {
+    background: #22344F;
+}
+
+.department-table tbody tr:last-child td {
     border-bottom: none;
 }
 
+.department-table td strong {
+    color: #E7EDF7;
+    font-weight: 600;
+}
+
+/* STATUS */
+
 .department-status {
-    background: rgba(46, 204, 113, 0.12);
-    color: #65D99A;
+    display: inline-block;
     padding: 6px 12px;
     border-radius: 20px;
-    font-size: 12px;
+    background: rgba(46, 204, 113, 0.12);
+    color: #65D99A;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .department-inactive {
@@ -96,78 +168,135 @@ Department Management
     color: #F28B82;
 }
 
+/* ACTION BUTTONS */
+
 .department-edit-btn {
-    background: #668EDB;
-    color: #ffffff;
-    padding: 7px 13px;
+    display: inline-block;
+    background: #304C76;
+    color: #DCE8FF;
+    border: 1px solid #496A9B;
+    padding: 7px 12px;
     border-radius: 5px;
     text-decoration: none;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
     transition: all 0.2s ease;
 }
 
 .department-edit-btn:hover {
-    background: #8EACF5;
-    color: #0B1424;
+    background: #405F91;
+    color: #FFFFFF;
 }
 
 .department-toggle-btn {
     background: #202F46;
     color: #AAB8CC;
-    border: 1px solid #30415C;
-    padding: 6px 12px;
+    border: 1px solid #40516B;
+    padding: 7px 12px;
     border-radius: 5px;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
     transition: all 0.2s ease;
 }
 
 .department-toggle-btn:hover {
-    background: #263A56;
-    border-color: #8EACF5;
-    color: #E7EDF7;
+    background: #344761;
+    color: #FFFFFF;
+    border-color: #668EDB;
 }
+
+/* EMPTY STATE */
 
 .department-empty {
     text-align: center;
-    padding: 35px 15px;
-    color: #8292AA;
+    padding: 45px 15px !important;
+    color: #8292AA !important;
 }
 
-.manager-logout {
-    display: block;
-    width: 100%;
-    padding: 12px 15px;
-    border: none;
+.department-empty h6 {
+    color: #DCE5F3;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.department-empty p {
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+/* PAGINATION */
+
+.department-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #30415C;
+}
+
+.department-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.department-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 90px;
+    padding: 9px 15px;
     border-radius: 6px;
-    background: transparent;
-    color: #F28B82;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
+    background: #202F46;
+    border: 1px solid #40516B;
+    color: #DCE5F3;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
     transition: all 0.2s ease;
 }
 
-.manager-logout:hover {
-    background: rgba(231, 76, 60, 0.12);
-    color: #FF9B91;
+.department-page-btn:hover {
+    background: #304C76;
+    border-color: #668EDB;
+    color: #FFFFFF;
 }
 
-/* Responsive Design */
+.department-page-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.department-page-info {
+    color: #AAB8CC;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.department-pagination-summary {
+    color: #8292AA;
+    font-size: 12px;
+}
+
+/* MESSAGES */
+
+.department-page .alert {
+    border-radius: 7px;
+}
+
+/* RESPONSIVE */
 
 @media(max-width: 768px) {
+
     .department-card {
         padding: 18px;
-    }
-
-    .department-table {
-        min-width: 750px;
-    }
-
-    .department-table-container {
-        overflow-x: auto;
-        width: 100%;
     }
 
     .department-header {
@@ -177,9 +306,11 @@ Department Management
     .department-add-btn {
         padding: 10px 16px;
     }
+
 }
 
-@media(max-width: 480px) {
+@media(max-width: 576px) {
+
     .department-card {
         padding: 14px;
     }
@@ -187,23 +318,45 @@ Department Management
     .department-header h3 {
         font-size: 20px;
     }
+
+    .department-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .department-pagination-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .department-page-btn {
+        flex: 1;
+    }
+
 }
+
 </style>
 
 
 <div class="department-page">
 
+    <!-- HEADER -->
+
     <div class="department-header">
 
         <div>
             <h3>Departments</h3>
+
             <p class="text-muted mb-0">
                 Manage your company's departments and their managers.
             </p>
         </div>
 
-        <a href="{% url 'add-department' %}" class="department-add-btn">
+        <a href="{% url 'add-department' %}"
+           class="department-add-btn">
+
             + Add Department
+
         </a>
 
     </div>
@@ -214,26 +367,53 @@ Department Management
     <div class="row g-4 mb-4">
 
         <div class="col-md-6 col-xl-4">
-            <div class="card border-0 shadow-sm p-4">
-                <p class="text-muted mb-2">Total Departments</p>
-                <h2>{{ departments|length }}</h2>
+
+            <div class="department-stat-card">
+
+                <p class="department-stat-label">
+                    Total Departments
+                </p>
+
+                <h2 class="department-stat-value">
+                    {{ department_count }}
+                </h2>
+
             </div>
+
         </div>
 
-        <div class="col-md-6 col-xl-4">
-            <div class="card border-0 shadow-sm p-4">
-                <p class="text-muted mb-2">Active Departments</p>
-                <h2>{{ active_count }}</h2>
-            </div>
-        </div>
 
         <div class="col-md-6 col-xl-4">
-            <div class="card border-0 shadow-sm p-4">
-                <p class="text-muted mb-2">Company</p>
-                <h5 class="mt-2">
+
+            <div class="department-stat-card">
+
+                <p class="department-stat-label">
+                    Active Departments
+                </p>
+
+                <h2 class="department-stat-value">
+                    {{ active_count }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-4">
+
+            <div class="department-stat-card">
+
+                <p class="department-stat-label">
+                    Company
+                </p>
+
+                <h5 class="mt-2 mb-0">
                     {{ request.user.company.name|default:"Not available" }}
                 </h5>
+
             </div>
+
         </div>
 
     </div>
@@ -242,109 +422,260 @@ Department Management
     <!-- MESSAGES -->
 
     {% if messages %}
+
         {% for message in messages %}
+
             <div class="alert alert-{{ message.tags }}">
                 {{ message }}
             </div>
+
         {% endfor %}
+
     {% endif %}
 
 
     <!-- DEPARTMENTS TABLE -->
 
-    <div class="department-card">
+    <div id="department-section">
 
-        <h5 class="mb-4">All Departments</h5>
+        <div class="department-card">
 
-        <div class="department-table-container">
+            <!-- TABLE HEADER -->
 
-            <table class="department-table">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
 
-                <thead>
-                    <tr>
-                        <th>Department</th>
-                        <th>Description</th>
-                        <th>Manager</th>
-                        <th>Employees</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+                <div>
 
-                <tbody>
+                    <h5 class="mb-1">
+                        All Departments
+                    </h5>
 
-                    {% for department in departments %}
+                    <small class="text-muted">
+                        Manage departments, assigned managers and employees.
+                    </small>
 
-                        <tr>
+                </div>
 
-                            <td>
-                                <strong>{{ department.name }}</strong>
-                            </td>
+                <span class="department-pagination-summary">
+                    {{ department_count }} department{{ department_count|pluralize }}
+                </span>
 
-                            <td>
-                                {{ department.description|default:"Not provided"|truncatechars:50 }}
-                            </td>
+            </div>
 
-                            <td>
-                                {% if department.manager %}
-                                    {{ department.manager.get_full_name|default:department.manager.username }}
-                                {% else %}
-                                    Not assigned
-                                {% endif %}
-                            </td>
 
-                            <td>
-                                {{ department.members.count }}
-                            </td>
+            <!-- TABLE -->
 
-                            <td>
-                                {% if department.is_active %}
-                                    <span class="department-status">Active</span>
-                                {% else %}
-                                    <span class="department-status department-inactive">Inactive</span>
-                                {% endif %}
-                            </td>
+            <div class="department-table-container">
 
-                            <td>
+                <table class="department-table">
 
-                                <a href="{% url 'edit-department' department.id %}"
-                                   class="department-edit-btn">
-                                    Edit
-                                </a>
-
-                                <form method="POST"
-                                      action="{% url 'toggle-department' department.id %}"
-                                      style="display:inline;">
-                                    {% csrf_token %}
-
-                                    <button type="submit" class="department-toggle-btn">
-                                        {% if department.is_active %}
-                                            Deactivate
-                                        {% else %}
-                                            Activate
-                                        {% endif %}
-                                    </button>
-
-                                </form>
-
-                            </td>
-
-                        </tr>
-
-                    {% empty %}
+                    <thead>
 
                         <tr>
-                            <td colspan="6" class="department-empty">
-                                <h6>No departments created yet.</h6>
-                                <p>Click Add Department to create your first department.</p>
-                            </td>
+                            <th>Department</th>
+                            <th>Description</th>
+                            <th>Manager</th>
+                            <th>Employees</th>
+                            <th>Status</th>
+                            <th>Actions</th>
                         </tr>
 
-                    {% endfor %}
+                    </thead>
 
-                </tbody>
 
-            </table>
+                    <tbody>
+
+                        {% for department in departments %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ department.name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ department.description|default:"Not provided"|truncatechars:50 }}
+                                </td>
+
+                                <td>
+
+                                    {% if department.manager %}
+
+                                        {{ department.manager.get_full_name|default:department.manager.username }}
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            Not assigned
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ department.members.count }}
+                                </td>
+
+                                <td>
+
+                                    {% if department.is_active %}
+
+                                        <span class="department-status">
+                                            Active
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="department-status department-inactive">
+                                            Inactive
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <a href="{% url 'edit-department' department.id %}"
+                                           class="department-edit-btn">
+
+                                            Edit
+
+                                        </a>
+
+
+                                        <form method="POST"
+                                              action="{% url 'toggle-department' department.id %}"
+                                              style="display:inline;">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="department-toggle-btn">
+
+                                                {% if department.is_active %}
+
+                                                    Deactivate
+
+                                                {% else %}
+
+                                                    Activate
+
+                                                {% endif %}
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="6"
+                                    class="department-empty">
+
+                                    <h6>
+                                        No departments created yet.
+                                    </h6>
+
+                                    <p>
+                                        Click Add Department to create your first department.
+                                    </p>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- AJAX PAGINATION -->
+
+            {% if departments.has_other_pages %}
+
+                <div class="department-pagination">
+
+                    <!-- RECORD COUNT -->
+
+                    <div class="department-pagination-summary">
+
+                        Showing {{ departments.start_index }}–{{ departments.end_index }}
+                        of {{ departments.paginator.count }} departments
+
+                    </div>
+
+
+                    <!-- PAGINATION CONTROLS -->
+
+                    <div class="department-pagination-controls">
+
+                        {% if departments.has_previous %}
+
+                            <a href="?department_page={{ departments.previous_page_number }}"
+                               class="department-page-btn"
+                               data-ajax-pagination="department-section">
+
+                                &laquo; Previous
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="department-page-btn disabled">
+                                &laquo; Previous
+                            </span>
+
+                        {% endif %}
+
+
+                        <span class="department-page-info">
+
+                            Page {{ departments.number }}
+                            of {{ departments.paginator.num_pages }}
+
+                        </span>
+
+
+                        {% if departments.has_next %}
+
+                            <a href="?department_page={{ departments.next_page_number }}"
+                               class="department-page-btn"
+                               data-ajax-pagination="department-section">
+
+                                Next &raquo;
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="department-page-btn disabled">
+                                Next &raquo;
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
 
         </div>
 

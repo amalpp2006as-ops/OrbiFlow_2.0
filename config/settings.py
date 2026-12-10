@@ -211,3 +211,11 @@ CHANNEL_LAYERS = {
 
 LOGIN_URL = '/api/accounts/login/'
 
+# ==========================================
+# RAZORPAY PAYMENT GATEWAY
+# ==========================================
+
+RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID')
+RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET')
+RAZORPAY_WEBHOOK_SECRET = os.getenv('RAZORPAY_WEBHOOK_SECRET')
+

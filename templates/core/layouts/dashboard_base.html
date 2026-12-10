@@ -8,6 +8,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'core/images/favicon.png' %}">
 
 {% if request.user.is_authenticated and request.user.role == 'MANAGER' %}
 <link rel="stylesheet" href="{% static 'core/css/manager.css' %}">

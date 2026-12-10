@@ -11,104 +11,433 @@ Tasks Board
 {% endblock %}
 
 {% block dashboard_content %}
+
 <style>
-    .tsk-shell { color: #E7EDF7; }
+    .tsk-shell {
+        color: #E7EDF7;
+    }
+
     .tsk-panel {
-        background: rgba(25, 39, 61, 0.85);
+        background: rgba(25, 39, 61, 0.88);
         border: 1px solid #30415C;
         border-radius: 14px;
-        padding: 22px 24px;
-        margin-bottom: 24px;
+        padding: 22px;
+        margin-bottom: 22px;
         box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
     }
+
     .tsk-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 18px;
-        padding-bottom: 12px;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
         border-bottom: 1px solid #30415C;
     }
-    .tsk-header h5 { margin: 0; font-size: 16px; font-weight: 700; color: #E7EDF7; }
-    .tsk-sub { font-size: 12px; color: #AAB8CC; }
+
+    .tsk-header h5 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #E7EDF7;
+    }
+
+    .tsk-sub {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #AAB8CC;
+    }
+
+    /* STATISTICS */
+
     .tsk-stat {
+        height: 100%;
         background: #19273D;
         border: 1px solid #30415C;
-        border-radius: 14px;
-        padding: 18px 20px;
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        border-radius: 13px;
+        padding: 17px 19px;
+        transition: border-color .2s ease;
     }
-    .tsk-stat:hover { transform: scale(1.02); border-color: #8EACF5; }
-    .tsk-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #AAB8CC; font-weight: 700; }
-    .tsk-stat-val { font-size: 28px; font-weight: 800; color: #E7EDF7; margin-top: 6px; }
+
+    .tsk-stat:hover {
+        border-color: #8EACF5;
+    }
+
+    .tsk-stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        color: #AAB8CC;
+        font-weight: 700;
+    }
+
+    .tsk-stat-val {
+        font-size: 27px;
+        font-weight: 800;
+        color: #E7EDF7;
+        margin-top: 7px;
+    }
+
+    .tsk-stat-note {
+        font-size: 11px;
+        color: #8798B2;
+        margin-top: 3px;
+    }
+
+    /* BUTTONS */
+
     .tsk-btn {
         background: #8EACF5;
         color: #0B1424 !important;
-        border: none;
-        border-radius: 10px;
-        padding: 8px 15px;
+        border: 1px solid #8EACF5;
+        border-radius: 9px;
+        padding: 9px 15px;
         font-size: 13px;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 7px;
         cursor: pointer;
-        transition: transform 0.2s ease, background 0.2s ease;
+        text-decoration: none;
+        transition: background .2s ease, border-color .2s ease;
     }
-    .tsk-btn:hover { background: #AFC5FA; transform: scale(1.03); }
-    .tsk-input, .tsk-select {
+
+    .tsk-btn:hover {
+        background: #AFC5FA;
+        border-color: #AFC5FA;
+    }
+
+    .tsk-btn-outline {
+        background: transparent;
+        color: #AFC5FA !important;
+        border: 1px solid #52698F;
+        border-radius: 9px;
+        padding: 8px 13px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .tsk-btn-outline:hover {
+        background: rgba(142, 172, 245, .10);
+        border-color: #8EACF5;
+    }
+
+    /* FILTERS */
+
+    .tsk-filter-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .tsk-input,
+    .tsk-select {
+        background: #16263D !important;
+        border: 1px solid #30415C !important;
+        color: #E7EDF7 !important;
+        border-radius: 8px !important;
+        padding: 8px 11px !important;
+        font-size: 12px !important;
+        min-height: 36px;
+    }
+
+    .tsk-select option {
         background: #16263D;
-        border: 1px solid #30415C;
         color: #E7EDF7;
-        border-radius: 8px;
-        padding: 7px 11px;
-        font-size: 13px;
     }
-    .tsk-input:focus, .tsk-select:focus { border-color: #8EACF5; outline: none; }
-    .tsk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    .tsk-input:focus,
+    .tsk-select:focus {
+        border-color: #8EACF5 !important;
+        box-shadow: 0 0 0 2px rgba(142, 172, 245, .10) !important;
+        outline: none;
+    }
+
+    /* TABLE */
+
+    .tsk-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .tsk-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
     .tsk-table th {
         background: #16263D;
         color: #AAB8CC;
-        font-size: 11px;
+        font-size: 10px;
         text-transform: uppercase;
-        letter-spacing: 0.7px;
-        padding: 11px 12px;
+        letter-spacing: .7px;
+        padding: 13px 12px;
         border-bottom: 1px solid #30415C;
+        white-space: nowrap;
     }
+
     .tsk-table td {
         padding: 13px 12px;
         border-bottom: 1px solid #30415C;
         color: #E7EDF7;
         vertical-align: middle;
     }
-    .tsk-table tr:last-child td { border-bottom: none; }
-    .tsk-badge {
-        font-size: 11px;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: rgba(142, 172, 245, 0.14);
-        color: #AFC5FA;
+
+    .tsk-table tbody tr {
+        transition: background .15s ease;
     }
-    .tsk-prio-urgent, .tsk-prio-high { background: rgba(220, 53, 69, 0.18); color: #ff6b6b; }
-    .tsk-prio-medium { background: rgba(223, 166, 103, 0.18); color: #dfa667; }
-    .tsk-prio-low { background: rgba(25, 135, 84, 0.18); color: #4cd964; }
+
+    .tsk-table tbody tr:hover {
+        background: rgba(142, 172, 245, .045);
+    }
+
+    .tsk-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .tsk-task-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #E7EDF7;
+    }
+
+    .tsk-task-project {
+        font-size: 11px;
+        color: #AAB8CC;
+        margin-top: 4px;
+    }
+
+    /* BADGES */
+
+    .tsk-badge {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(142, 172, 245, .14);
+        color: #AFC5FA;
+        white-space: nowrap;
+    }
+
+    .tsk-prio-urgent,
+    .tsk-prio-high {
+        background: rgba(220, 53, 69, .16);
+        color: #FF777F;
+    }
+
+    .tsk-prio-medium {
+        background: rgba(223, 166, 103, .16);
+        color: #DFA667;
+    }
+
+    .tsk-prio-low {
+        background: rgba(25, 135, 84, .16);
+        color: #4CD49A;
+    }
+
+    /* STATUS */
+
+    .tsk-status-select {
+        min-width: 125px;
+        max-width: 145px;
+    }
+
+    /* ACTIONS */
+
     .tsk-del-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         border: 1px solid #30415C;
         background: #16263D;
         color: #AAB8CC;
         border-radius: 8px;
-        padding: 5px 10px;
         font-size: 12px;
         cursor: pointer;
+        transition: all .2s ease;
     }
-    .tsk-del-btn:hover { border-color: #ff6b6b; color: #ff6b6b; }
-    .tsk-modal-content { background: #19273D; border: 1px solid #30415C; color: #E7EDF7; border-radius: 14px; }
+
+    .tsk-del-btn:hover {
+        border-color: #FF6B6B;
+        color: #FF6B6B;
+        background: rgba(255, 107, 107, .08);
+    }
+
+    /* PAGINATION */
+
+    .tsk-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 17px;
+        margin-top: 12px;
+        border-top: 1px solid #30415C;
+    }
+
+    .tsk-pagination-info {
+        font-size: 12px;
+        color: #AAB8CC;
+    }
+
+    .tsk-pagination-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .tsk-page-link {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #30415C;
+        border-radius: 7px;
+        background: #16263D;
+        color: #AAB8CC;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .tsk-page-link:hover,
+    .tsk-page-link.active {
+        background: #8EACF5;
+        border-color: #8EACF5;
+        color: #0B1424;
+    }
+
+    .tsk-page-link.disabled {
+        opacity: .4;
+        pointer-events: none;
+    }
+
+    /* MODAL */
+
+    .tsk-modal-content {
+        background: #19273D;
+        border: 1px solid #30415C;
+        color: #E7EDF7;
+        border-radius: 14px;
+    }
+
+    .tsk-modal-content .modal-header,
+    .tsk-modal-content .modal-footer {
+        border-color: #30415C !important;
+    }
+
+    .tsk-modal-content .form-label {
+        color: #AAB8CC;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .tsk-modal-content textarea {
+        resize: vertical;
+    }
+
+    /* EMPTY STATE */
+
+    .tsk-empty {
+        padding: 45px 20px !important;
+        text-align: center;
+        color: #AAB8CC !important;
+    }
+
+    .tsk-empty i {
+        display: block;
+        font-size: 27px;
+        color: #8EACF5;
+        margin-bottom: 12px;
+    }
+
+    /* AJAX LOADING */
+
+    #taskResults {
+        transition: opacity .15s ease;
+    }
+
+    #taskResults.tsk-loading {
+        opacity: .45;
+        pointer-events: none;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 767px) {
+        .tsk-panel {
+            padding: 16px;
+        }
+
+        .tsk-header {
+            align-items: flex-start;
+        }
+
+        .tsk-filter-bar {
+            width: 100%;
+        }
+
+        .tsk-filter-bar form {
+            width: 100%;
+        }
+
+        .tsk-filter-bar select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .tsk-header > .tsk-btn {
+            width: 100%;
+        }
+
+        .tsk-stat {
+            padding: 14px;
+        }
+
+        .tsk-stat-val {
+            font-size: 23px;
+        }
+
+        .tsk-pagination {
+            align-items: flex-start;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .tsk-panel {
+            padding: 13px;
+        }
+
+        .tsk-stat-label {
+            font-size: 9px;
+        }
+
+        .tsk-stat-val {
+            font-size: 21px;
+        }
+
+        .tsk-pagination-controls {
+            width: 100%;
+        }
+    }
 </style>
 
 <div class="tsk-shell">
+
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -118,183 +447,683 @@ Tasks Board
         {% endfor %}
     {% endif %}
 
-    <div class="row g-4 mb-4">
+    <!-- TASK STATISTICS -->
+
+    <div class="row g-3 mb-4">
+
         <div class="col-6 col-md-3">
             <div class="tsk-stat">
                 <div class="tsk-stat-label">To Do</div>
-                <div class="tsk-stat-val">{{ todo_count }}</div>
+                <div class="tsk-stat-val">{{ todo_count|default:0 }}</div>
+                <div class="tsk-stat-note">Tasks awaiting work</div>
             </div>
         </div>
+
         <div class="col-6 col-md-3">
             <div class="tsk-stat">
                 <div class="tsk-stat-label">In Progress</div>
-                <div class="tsk-stat-val">{{ in_progress_count }}</div>
+                <div class="tsk-stat-val">{{ in_progress_count|default:0 }}</div>
+                <div class="tsk-stat-note">Currently being worked on</div>
             </div>
         </div>
+
         <div class="col-6 col-md-3">
             <div class="tsk-stat">
                 <div class="tsk-stat-label">In Review</div>
-                <div class="tsk-stat-val">{{ in_review_count }}</div>
+                <div class="tsk-stat-val">{{ in_review_count|default:0 }}</div>
+                <div class="tsk-stat-note">Waiting for review</div>
             </div>
         </div>
+
         <div class="col-6 col-md-3">
             <div class="tsk-stat">
                 <div class="tsk-stat-label">Completed</div>
-                <div class="tsk-stat-val">{{ completed_count }}</div>
+                <div class="tsk-stat-val">{{ completed_count|default:0 }}</div>
+                <div class="tsk-stat-note">Successfully completed</div>
             </div>
         </div>
+
     </div>
 
-    <div class="tsk-panel mb-0">
+    <!-- TASK MANAGEMENT -->
+
+    <div class="tsk-panel">
+
         <div class="tsk-header">
+
             <div>
                 <h5>All Company Tasks</h5>
-                <span class="tsk-sub">Assign deliverables across projects and track completion</span>
+                <span class="tsk-sub">
+                    Manage assignments, monitor progress and track deadlines.
+                </span>
             </div>
-            <div class="d-flex gap-2 flex-wrap align-items-center">
-                <form method="GET" class="d-flex gap-2 flex-wrap">
-                    <select name="project" class="tsk-select" onchange="this.form.submit()">
+
+            <button type="button"
+                    class="tsk-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#createTaskModal">
+                <i class="fa fa-plus"></i>
+                Create Task
+            </button>
+
+        </div>
+
+        <!-- FILTERS -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div class="tsk-filter-bar">
+
+                <form method="GET"
+                      id="taskFilterForm"
+                      class="d-flex flex-wrap gap-2">
+
+                    <select name="project"
+                            class="form-select tsk-select"
+                            aria-label="Filter by project">
+
                         <option value="">All Projects</option>
+
                         {% for proj in projects %}
-                            <option value="{{ proj.id }}" {% if selected_project == proj.id|stringformat:"s" %}selected{% endif %}>{{ proj.title }}</option>
+                            <option value="{{ proj.id }}"
+                                {% if selected_project == proj.id|stringformat:"s" %}selected{% endif %}>
+                                {{ proj.title }}
+                            </option>
                         {% endfor %}
+
                     </select>
-                    <select name="status" class="tsk-select" onchange="this.form.submit()">
+
+                    <select name="status"
+                            class="form-select tsk-select"
+                            aria-label="Filter by status">
+
                         <option value="">All Statuses</option>
+
                         {% for code, label in status_choices %}
-                            <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+                            <option value="{{ code }}"
+                                {% if selected_status == code %}selected{% endif %}>
+                                {{ label }}
+                            </option>
                         {% endfor %}
+
                     </select>
+
+                    <button type="submit" class="tsk-btn">
+                        <i class="fa fa-filter"></i>
+                        Filter
+                    </button>
+
+                    <a href="{% url 'projects:owner-tasks-board' %}"
+                       class="tsk-btn-outline d-inline-flex align-items-center">
+                        <i class="fa fa-refresh"></i>
+                        Reset
+                    </a>
+
                 </form>
-                <button type="button" class="tsk-btn" data-bs-toggle="modal" data-bs-target="#createTaskModal">
-                    <i class="fa fa-plus"></i> New Task
-                </button>
+
             </div>
+
+            <div class="tsk-sub">
+                {% if tasks.paginator %}
+                    {{ tasks.paginator.count }} task{{ tasks.paginator.count|pluralize }}
+                {% else %}
+                    Task overview
+                {% endif %}
+            </div>
+
         </div>
 
-        <div class="table-responsive">
-            <table class="tsk-table">
-                <thead>
-                    <tr>
-                        <th>Task</th>
-                        <th>Project</th>
-                        <th>Department</th>
-                        <th>Assigned To</th>
-                        <th>Priority</th>
-                        <th>Due Date</th>
-                        <th>Status</th>
-                        <th class="text-end">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for task in tasks %}
-                    <tr>
-                        <td class="fw-semibold">{{ task.title }}</td>
-                        <td>{{ task.project.title }}</td>
-                        <td><span class="tsk-badge">{{ task.department.name|default:"Unassigned" }}</span></td>
-                        <td>{% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}{% else %}—{% endif %}</td>
-                        <td>
-                            <span class="tsk-badge tsk-prio-{{ task.priority|lower }}">{{ task.get_priority_display }}</span>
-                        </td>
-                        <td>{{ task.due_date|date:"M d, Y"|default:"—" }}</td>
-                        <td>
-                            <form method="POST" action="{% url 'projects:update-task-status' task.id %}">
-                                {% csrf_token %}
-                                <select name="status" class="tsk-select" onchange="this.form.submit()">
-                                    {% for code, label in status_choices %}
-                                        <option value="{{ code }}" {% if task.status == code %}selected{% endif %}>{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </form>
-                        </td>
-                        <td class="text-end">
-                            <form method="POST" action="{% url 'projects:delete-task' task.id %}" onsubmit="return confirm('Delete this task?');">
-                                {% csrf_token %}
-                                <button type="submit" class="tsk-del-btn"><i class="fa fa-trash"></i></button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="8" class="text-center py-4 tsk-sub">
-                            No tasks found. Click "New Task" to assign work to your teams.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <!-- TASK RESULTS: AJAX REPLACEMENT AREA -->
+
+        <div id="taskResults">
+
+            <div class="tsk-table-wrap">
+
+                <table class="tsk-table">
+
+                    <thead>
+                        <tr>
+                            <th>Task Details</th>
+                            <th>Project</th>
+                            <th>Department</th>
+                            <th>Assigned To</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for task in tasks %}
+
+                            <tr>
+
+                                <td>
+                                    <div class="tsk-task-title">
+                                        {{ task.title }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ task.project.title|default:"—" }}
+                                </td>
+
+                                <td>
+                                    <span class="tsk-badge">
+                                        {{ task.department.name|default:"Unassigned" }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if task.assigned_to %}
+                                        {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                                    {% else %}
+                                        <span class="tsk-sub">Unassigned</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="tsk-badge tsk-prio-{{ task.priority|lower }}">
+                                        {{ task.get_priority_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if task.due_date %}
+                                        {{ task.due_date|date:"M d, Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <form method="POST"
+                                          action="{% url 'projects:update-task-status' task.id %}"
+                                          class="tsk-status-form">
+
+                                        {% csrf_token %}
+
+                                        <select name="status"
+                                                class="form-select tsk-select tsk-status-select"
+                                                onchange="this.form.submit()">
+
+                                            {% for code, label in status_choices %}
+                                                <option value="{{ code }}"
+                                                    {% if task.status == code %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+
+                                        </select>
+
+                                    </form>
+                                </td>
+
+                                <td class="text-end">
+
+                                    <form method="POST"
+                                          action="{% url 'projects:delete-task' task.id %}"
+                                          onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="tsk-del-btn"
+                                                title="Delete task"
+                                                aria-label="Delete task">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="8" class="tsk-empty">
+                                    <i class="fa fa-clipboard-list"></i>
+                                    <strong>No tasks found</strong>
+                                    <span class="tsk-sub">
+                                        Create a new task or change your filters.
+                                    </span>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINATION -->
+
+            {% if tasks.has_other_pages %}
+
+                <div class="tsk-pagination">
+
+                    <div class="tsk-pagination-info">
+                        Page {{ tasks.number }} of {{ tasks.paginator.num_pages }}
+                    </div>
+
+                    <div class="tsk-pagination-controls">
+
+                        {% if tasks.has_previous %}
+                            <a href="?page=1"
+                               class="tsk-page-link ajax-task-pagination"
+                               data-page="1"
+                               aria-label="First page">
+                                <i class="fa fa-angles-left"></i>
+                            </a>
+
+                            <a href="?page={{ tasks.previous_page_number }}"
+                               class="tsk-page-link ajax-task-pagination"
+                               data-page="{{ tasks.previous_page_number }}"
+                               aria-label="Previous page">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+                        {% else %}
+                            <span class="tsk-page-link disabled">
+                                <i class="fa fa-angles-left"></i>
+                            </span>
+                            <span class="tsk-page-link disabled">
+                                <i class="fa fa-angle-left"></i>
+                            </span>
+                        {% endif %}
+
+                        {% for num in tasks.paginator.page_range %}
+
+                            {% if tasks.number == num %}
+
+                                <span class="tsk-page-link active">
+                                    {{ num }}
+                                </span>
+
+                            {% elif num > tasks.number|add:"-3" and num < tasks.number|add:"3" %}
+
+                                <a href="?page={{ num }}"
+                                   class="tsk-page-link ajax-task-pagination"
+                                   data-page="{{ num }}">
+                                    {{ num }}
+                                </a>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% if tasks.has_next %}
+
+                            <a href="?page={{ tasks.next_page_number }}"
+                               class="tsk-page-link ajax-task-pagination"
+                               data-page="{{ tasks.next_page_number }}"
+                               aria-label="Next page">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                            <a href="?page={{ tasks.paginator.num_pages }}"
+                               class="tsk-page-link ajax-task-pagination"
+                               data-page="{{ tasks.paginator.num_pages }}"
+                               aria-label="Last page">
+                                <i class="fa fa-angles-right"></i>
+                            </a>
+
+                        {% else %}
+
+                            <span class="tsk-page-link disabled">
+                                <i class="fa fa-angle-right"></i>
+                            </span>
+                            <span class="tsk-page-link disabled">
+                                <i class="fa fa-angles-right"></i>
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
         </div>
+
     </div>
+
 </div>
 
-<div class="modal fade" id="createTaskModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+
+<!-- CREATE TASK MODAL -->
+
+<div class="modal fade"
+     id="createTaskModal"
+     tabindex="-1"
+     aria-labelledby="createTaskModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
         <div class="modal-content tsk-modal-content">
-            <div class="modal-header border-secondary">
-                <h5 class="modal-title fw-bold">Create New Task</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+
+            <div class="modal-header">
+
+                <div>
+                    <h5 class="modal-title fw-bold" id="createTaskModalLabel">
+                        Create New Task
+                    </h5>
+                    <span class="tsk-sub">
+                        Assign work to a project and team member.
+                    </span>
+                </div>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
             </div>
+
             <form method="POST" action="{% url 'projects:create-task' %}">
+
                 {% csrf_token %}
+
                 <div class="modal-body">
+
                     <div class="mb-3">
-                        <label class="form-label small">Task Title</label>
-                        <input type="text" name="title" class="form-control tsk-input" required>
+
+                        <label class="form-label">
+                            Task Title
+                        </label>
+
+                        <input type="text"
+                               name="title"
+                               class="form-control tsk-input"
+                               placeholder="Enter task title"
+                               required>
+
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label small">Description</label>
-                        <textarea name="description" rows="3" class="form-control tsk-input"></textarea>
+
+                        <label class="form-label">
+                            Description
+                        </label>
+
+                        <textarea name="description"
+                                  rows="3"
+                                  class="form-control tsk-input"
+                                  placeholder="Describe the task and expected deliverables"></textarea>
+
                     </div>
+
                     <div class="row g-3 mb-3">
+
                         <div class="col-md-6">
-                            <label class="form-label small">Project</label>
-                            <select name="project" class="form-select tsk-select" required>
-                                <option value="">Select Project</option>
+
+                            <label class="form-label">
+                                Project
+                            </label>
+
+                            <select name="project"
+                                    class="form-select tsk-select"
+                                    required>
+
+                                <option value="">
+                                    Select Project
+                                </option>
+
                                 {% for proj in projects %}
-                                    <option value="{{ proj.id }}">{{ proj.title }}</option>
+                                    <option value="{{ proj.id }}">
+                                        {{ proj.title }}
+                                    </option>
                                 {% endfor %}
+
                             </select>
+
                         </div>
+
                         <div class="col-md-6">
-                            <label class="form-label small">Department</label>
-                            <select name="department" class="form-select tsk-select">
-                                <option value="">Use Project Department</option>
+
+                            <label class="form-label">
+                                Department
+                            </label>
+
+                            <select name="department"
+                                    class="form-select tsk-select">
+
+                                <option value="">
+                                    Use Project Department
+                                </option>
+
                                 {% for dept in departments %}
-                                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                    <option value="{{ dept.id }}">
+                                        {{ dept.name }}
+                                    </option>
                                 {% endfor %}
+
                             </select>
+
                         </div>
+
                     </div>
+
                     <div class="row g-3">
+
                         <div class="col-md-4">
-                            <label class="form-label small">Assign To</label>
-                            <select name="assigned_to" class="form-select tsk-select">
-                                <option value="">Unassigned</option>
+
+                            <label class="form-label">
+                                Assign To
+                            </label>
+
+                            <select name="assigned_to"
+                                    class="form-select tsk-select">
+
+                                <option value="">
+                                    Unassigned
+                                </option>
+
                                 {% for member in staff %}
-                                    <option value="{{ member.id }}">{{ member.get_full_name|default:member.username }} ({{ member.role|title }})</option>
+                                    <option value="{{ member.id }}">
+                                        {{ member.get_full_name|default:member.username }}
+                                        ({{ member.role|title }})
+                                    </option>
                                 {% endfor %}
+
                             </select>
+
                         </div>
+
                         <div class="col-md-4">
-                            <label class="form-label small">Priority</label>
-                            <select name="priority" class="form-select tsk-select">
+
+                            <label class="form-label">
+                                Priority
+                            </label>
+
+                            <select name="priority"
+                                    class="form-select tsk-select">
+
                                 {% for code, label in priority_choices %}
-                                    <option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>
+                                    <option value="{{ code }}"
+                                        {% if code == 'MEDIUM' %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
                                 {% endfor %}
+
                             </select>
+
                         </div>
+
                         <div class="col-md-4">
-                            <label class="form-label small">Due Date</label>
-                            <input type="date" name="due_date" class="form-control tsk-input">
+
+                            <label class="form-label">
+                                Due Date
+                            </label>
+
+                            <input type="date"
+                                   name="due_date"
+                                   class="form-control tsk-input">
+
                         </div>
+
                     </div>
+
                 </div>
-                <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="tsk-btn">Create Task</button>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-light btn-sm"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="tsk-btn">
+                        <i class="fa fa-plus"></i>
+                        Create Task
+                    </button>
+
                 </div>
+
             </form>
+
         </div>
+
     </div>
+
 </div>
+
+
+<!-- AJAX PAGINATION -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const taskResults = document.getElementById("taskResults");
+    const filterForm = document.getElementById("taskFilterForm");
+
+    if (!taskResults) {
+        return;
+    }
+
+    function getCurrentFilters() {
+        const params = new URLSearchParams();
+
+        if (filterForm) {
+            const formData = new FormData(filterForm);
+
+            for (const [key, value] of formData.entries()) {
+                if (value) {
+                    params.set(key, value);
+                }
+            }
+        }
+
+        return params;
+    }
+
+    async function loadTasks(url, updateHistory = true) {
+
+        taskResults.classList.add("tsk-loading");
+
+        try {
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load tasks.");
+            }
+
+            const html = await response.text();
+
+            const parser = new DOMParser();
+            const documentPage = parser.parseFromString(html, "text/html");
+
+            const newResults = documentPage.getElementById("taskResults");
+
+            if (!newResults) {
+                window.location.href = url;
+                return;
+            }
+
+            taskResults.innerHTML = newResults.innerHTML;
+
+            if (updateHistory) {
+                window.history.pushState({}, "", url);
+            }
+
+            taskResults.classList.remove("tsk-loading");
+
+        } catch (error) {
+
+            console.error("Task pagination error:", error);
+            window.location.href = url;
+
+        }
+
+    }
+
+    /* PAGINATION CLICK */
+
+    document.addEventListener("click", function (event) {
+
+        const link = event.target.closest(".ajax-task-pagination");
+
+        if (!link) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const page = link.dataset.page;
+        const params = getCurrentFilters();
+
+        params.set("page", page);
+
+        const url = window.location.pathname + "?" + params.toString();
+
+        loadTasks(url);
+
+    });
+
+    /* FILTER SUBMISSION */
+
+    if (filterForm) {
+
+        filterForm.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const params = getCurrentFilters();
+
+            params.set("page", "1");
+
+            const url = window.location.pathname + "?" + params.toString();
+
+            loadTasks(url);
+
+        });
+
+    }
+
+    /* BROWSER BACK / FORWARD */
+
+    window.addEventListener("popstate", function () {
+
+        loadTasks(window.location.href, false);
+
+    });
+
+});
+</script>
+
 {% endblock %}

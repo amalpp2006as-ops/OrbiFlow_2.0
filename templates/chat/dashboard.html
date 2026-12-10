@@ -228,17 +228,6 @@
             color: var(--dash-muted);
         }
 
-        .e2ee-badge {
-            display: inline-block;
-            font-size: 9px;
-            color: #4ade80;
-            background: rgba(74, 222, 128, .10);
-            border: 1px solid rgba(74, 222, 128, .20);
-            padding: 3px 9px;
-            border-radius: 20px;
-            margin-left: 7px;
-        }
-
         .header-actions {
             display: flex;
             gap: 8px;
@@ -875,10 +864,6 @@
                 font-size: 9px;
             }
 
-            .e2ee-badge {
-                display: none;
-            }
-
             .header-actions {
                 gap: 5px;
             }
@@ -932,6 +917,9 @@
             .message-toolbar-actions {
                 gap: 5px;
             }
+        }
+        .chat-options-menu {
+            background: rgba(0, 0, 0, 0.98);
         }
     </style>
 </head>
@@ -1029,7 +1017,6 @@
             <div class="chat-header-info">
                 <h3 id="activeRoomTitle">
                     Select a conversation
-                    <span class="e2ee-badge">E2E Encrypted</span>
                 </h3>
 
                 <span id="activeRoomSub">
@@ -1112,10 +1099,10 @@
         <div class="messages-feed" id="messagesFeed">
 
             <div class="empty-state">
-                <h3>OrbiFlow Secure Communication</h3>
+                <h3>OrbiFlow Communication Hub</h3>
                 <p>
-                    Messages are end-to-end encrypted in your browser.
-                    Select a team group or an allowed member to start.
+                    Send messages, share files and stay connected with your team.
+                    Audio and video meetings open separately through Jitsi. Select a team group or an allowed member to start.
                 </p>
             </div>
 
@@ -1146,7 +1133,7 @@
             <input type="text"
                 class="text-input"
                 id="messageInput"
-                placeholder="Type an encrypted message...">
+                placeholder="Type a message...">
 
             <button class="send-btn" onclick="sendTextMessage()">
                 Send
@@ -1224,11 +1211,9 @@
         const CSRF_TOKEN = "{{ csrf_token }}";
 
         let activeRoomId = null;
-        let activeRoomKey = null;
+                const attachmentObjectUrls = new Set();
         let chatSocket = null;
 
-        let myPrivateKey = null;
-        let myPublicKey = null;
 
         let mediaRecorder = null;
         let audioChunks = [];
@@ -1240,236 +1225,6 @@
         let selectionMode = false;
         let selectedMessages = new Set();
 
-        /* ---------------- ENCRYPTION ---------------- */
-
-        function bufToBase64(buffer) {
-            const bytes = new Uint8Array(buffer);
-            let binary = '';
-
-            for (let i = 0; i < bytes.byteLength; i++) {
-                binary += String.fromCharCode(bytes[i]);
-            }
-
-            return btoa(binary);
-        }
-
-        function base64ToBuf(base64) {
-            const binary = atob(base64);
-            const bytes = new Uint8Array(binary.length);
-
-            for (let i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-
-            return bytes.buffer;
-        }
-
-        async function initUserKeys() {
-
-            const privStorageKey = `orbiflow_priv_${CURRENT_USER_ID}`;
-            const pubStorageKey = `orbiflow_pub_${CURRENT_USER_ID}`;
-
-            const savedPriv = localStorage.getItem(privStorageKey);
-            const savedPub = localStorage.getItem(pubStorageKey);
-
-            if (savedPriv && savedPub) {
-
-                myPrivateKey = await crypto.subtle.importKey(
-                    'jwk',
-                    JSON.parse(savedPriv),
-                    { name: 'RSA-OAEP', hash: 'SHA-256' },
-                    true,
-                    ['decrypt']
-                );
-
-                myPublicKey = await crypto.subtle.importKey(
-                    'jwk',
-                    JSON.parse(savedPub),
-                    { name: 'RSA-OAEP', hash: 'SHA-256' },
-                    true,
-                    ['encrypt']
-                );
-
-                await fetch('/chat/keys/public/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': CSRF_TOKEN
-                    },
-                    body: JSON.stringify({
-                        public_key_jwk: JSON.parse(savedPub)
-                    })
-                });
-
-                return;
-            }
-
-            const keyPair = await crypto.subtle.generateKey(
-                {
-                    name: 'RSA-OAEP',
-                    modulusLength: 2048,
-                    publicExponent: new Uint8Array([1, 0, 1]),
-                    hash: 'SHA-256'
-                },
-                true,
-                ['encrypt', 'decrypt']
-            );
-
-            myPrivateKey = keyPair.privateKey;
-            myPublicKey = keyPair.publicKey;
-
-            const privJwk = await crypto.subtle.exportKey('jwk', myPrivateKey);
-            const pubJwk = await crypto.subtle.exportKey('jwk', myPublicKey);
-
-            localStorage.setItem(privStorageKey, JSON.stringify(privJwk));
-            localStorage.setItem(pubStorageKey, JSON.stringify(pubJwk));
-
-            await fetch('/chat/keys/public/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': CSRF_TOKEN
-                },
-                body: JSON.stringify({
-                    public_key_jwk: pubJwk
-                })
-            });
-        }
-
-        async function setupRoomKey(roomId) {
-
-            const res = await fetch(`/chat/room/${roomId}/keys/`);
-            const data = await res.json();
-
-            if (data.my_encrypted_room_key) {
-
-                try {
-
-                    const rawKey = await crypto.subtle.decrypt(
-                        { name: 'RSA-OAEP' },
-                        myPrivateKey,
-                        base64ToBuf(data.my_encrypted_room_key)
-                    );
-
-                    activeRoomKey = await crypto.subtle.importKey(
-                        'raw',
-                        rawKey,
-                        { name: 'AES-GCM' },
-                        true,
-                        ['encrypt', 'decrypt']
-                    );
-
-                    return;
-
-                } catch (e) {
-                    console.error('Room key recovery failed:', e);
-                }
-            }
-
-            activeRoomKey = await crypto.subtle.generateKey(
-                { name: 'AES-GCM', length: 256 },
-                true,
-                ['encrypt', 'decrypt']
-            );
-
-            const rawRoomKey = await crypto.subtle.exportKey(
-                'raw',
-                activeRoomKey
-            );
-
-            const envelopes = [];
-
-            for (const item of data.participant_keys) {
-
-                try {
-
-                    const pubKey = await crypto.subtle.importKey(
-                        'jwk',
-                        item.public_key_jwk,
-                        {
-                            name: 'RSA-OAEP',
-                            hash: 'SHA-256'
-                        },
-                        false,
-                        ['encrypt']
-                    );
-
-                    const encKey = await crypto.subtle.encrypt(
-                        { name: 'RSA-OAEP' },
-                        pubKey,
-                        rawRoomKey
-                    );
-
-                    envelopes.push({
-                        user_id: item.user_id,
-                        encrypted_room_key: bufToBase64(encKey)
-                    });
-
-                } catch (e) {
-                    console.error('Participant key error:', e);
-                }
-            }
-
-            if (envelopes.length > 0) {
-
-                await fetch(`/chat/room/${roomId}/keys/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': CSRF_TOKEN
-                    },
-                    body: JSON.stringify({ envelopes })
-                });
-            }
-        }
-
-        async function encryptText(plainText) {
-
-            if (!activeRoomKey) {
-                return {
-                    ciphertext: plainText,
-                    iv: ''
-                };
-            }
-
-            const iv = crypto.getRandomValues(new Uint8Array(12));
-            const encoded = new TextEncoder().encode(plainText);
-
-            const encrypted = await crypto.subtle.encrypt(
-                { name: 'AES-GCM', iv },
-                activeRoomKey,
-                encoded
-            );
-
-            return {
-                ciphertext: bufToBase64(encrypted),
-                iv: bufToBase64(iv)
-            };
-        }
-
-        async function decryptText(ciphertext, iv) {
-
-            if (!iv || !activeRoomKey) {
-                return ciphertext;
-            }
-
-            try {
-
-                const decrypted = await crypto.subtle.decrypt(
-                    {
-                        name: 'AES-GCM',
-                        iv: base64ToBuf(iv)
-                    },
-                    activeRoomKey,
-                    base64ToBuf(ciphertext)
-                );
-
-                return new TextDecoder().decode(decrypted);
-
-            } catch (e) {
-                return '[Encrypted message]';
-            }
-        }
 
         function escapeHTML(value) {
             return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -1509,60 +1264,93 @@
             openRoom(data.room_id, data.name, 'DIRECT', el);
         }
 
+        let roomOpenSequence = 0;
+
         async function openRoom(roomId, roomName, roomType, el) {
+
+            const currentSequence = ++roomOpenSequence;
 
             if (chatSocket) {
                 chatSocket.close();
                 chatSocket = null;
             }
 
-            setActiveItem(el);
-
+            attachmentObjectUrls.forEach(url => URL.revokeObjectURL(url));
+            attachmentObjectUrls.clear();
             activeRoomId = roomId;
 
+            setActiveItem(el);
             resetSelectionMode();
 
             document.body.classList.add('chat-open');
 
             document.getElementById('activeRoomTitle').innerHTML =
-                `${escapeHTML(roomName)} <span class="e2ee-badge">E2E Encrypted</span>`;
+                `${escapeHTML(roomName)}`;
 
             document.getElementById('callActions').style.display = 'flex';
             document.getElementById('chatInputBar').style.display = 'flex';
             document.getElementById('messageToolbar').style.display = 'flex';
-
             document.getElementById('messagesFeed').innerHTML = '';
 
-            await setupRoomKey(roomId);
+            try {
 
-            const res = await fetch(`/chat/room/${roomId}/messages/`);
-            const data = await res.json();
+                if (currentSequence !== roomOpenSequence) {
+                    return;
+                }
 
-            if (!res.ok) {
-                alert(data.error || 'Unable to load messages.');
-                return;
+                if (currentSequence !== roomOpenSequence) {
+                    return;
+                }
+
+                const res = await fetch(`/chat/room/${roomId}/messages/`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.error || 'Unable to load messages.');
+                }
+
+                if (currentSequence !== roomOpenSequence) {
+                    return;
+                }
+
+                document.getElementById('activeRoomSub').textContent =
+                    roomType === 'DIRECT'
+                        ? 'Direct Message'
+                        : `${data.member_count} participants`;
+
+                const feed = document.getElementById('messagesFeed');
+                feed.innerHTML = '';
+
+                for (const msg of data.messages) {
+
+                    if (currentSequence !== roomOpenSequence) {
+                        return;
+                    }
+
+                    await renderMessage(msg);
+                }
+
+                if (!data.messages.length) {
+                    showEmptyConversation();
+                }
+
+                feed.scrollTop = feed.scrollHeight;
+                connectWebSocket(roomId);
+
+            } catch (error) {
+
+                console.error('Unable to open conversation:', error);
+
+                if (currentSequence === roomOpenSequence) {
+                            document.getElementById('messagesFeed').innerHTML = `
+                        <div class="empty-state">
+                            <h3>Chat unavailable</h3>
+                            <p>${escapeHTML(error.message || 'This conversation could not be opened safely.')}</p>
+                        </div>
+                    `;
+                    alert(error.message || 'Unable to open this conversation.');
+                }
             }
-
-            document.getElementById('activeRoomSub').textContent =
-                roomType === 'DIRECT'
-                    ? 'Direct Message'
-                    : `${data.member_count} participants`;
-
-            const feed = document.getElementById('messagesFeed');
-
-            feed.innerHTML = '';
-
-            for (const msg of data.messages) {
-                await renderMessage(msg);
-            }
-
-            if (!data.messages.length) {
-                showEmptyConversation();
-            }
-
-            feed.scrollTop = feed.scrollHeight;
-
-            connectWebSocket(roomId);
         }
 
         function showEmptyConversation() {
@@ -1572,7 +1360,7 @@
             feed.innerHTML = `
                 <div class="empty-state">
                     <h3>Start a Conversation</h3>
-                    <p>Send an encrypted message to begin communicating.</p>
+                    <p>Send a message to begin communicating.</p>
                 </div>
             `;
         }
@@ -1631,6 +1419,20 @@
             };
         }
 
+        /* ---------------- PLAIN MEDIA ATTACHMENTS ---------------- */
+
+        async function renderAttachment(msg) {
+            const url = escapeHTML(msg.attachment_url || '');
+            if (!url) return '<div class="msg-bubble">Attachment unavailable.</div>';
+            if (msg.message_type === 'image') {
+                return `<div class="msg-media"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Shared image"></a></div>`;
+            }
+            if (msg.message_type === 'video') {
+                return `<div class="msg-media"><video controls src="${url}" style="max-width:100%"></video></div>`;
+            }
+            return `<div class="msg-media"><audio controls src="${url}"></audio></div>`;
+        }
+
         /* ---------------- MESSAGE DISPLAY ---------------- */
 
         async function renderMessage(msg) {
@@ -1678,42 +1480,10 @@
                     </div>
                 `;
 
-            } else if (msg.message_type === 'image' && msg.attachment_url) {
-
-                const url = escapeHTML(msg.attachment_url);
-
-                contentHtml = `
-                    <div class="msg-media">
-                        <img src="${url}"
-                            onclick="window.open('${url}', '_blank')">
-                    </div>
-                `;
-
-            } else if (msg.message_type === 'video' && msg.attachment_url) {
-
-                contentHtml = `
-                    <div class="msg-media">
-                        <video controls src="${escapeHTML(msg.attachment_url)}"></video>
-                    </div>
-                `;
-
-            } else if (
-                (msg.message_type === 'audio' || msg.message_type === 'voice')
-                && msg.attachment_url
-            ) {
-
-                contentHtml = `
-                    <div class="msg-media">
-                        <audio controls src="${escapeHTML(msg.attachment_url)}"></audio>
-                    </div>
-                `;
-
+            } else if (['image', 'video', 'audio', 'voice'].includes(msg.message_type) && msg.attachment_url) {
+                contentHtml = await renderAttachment(msg);
             } else {
-
-                const plain = await decryptText(
-                    msg.ciphertext,
-                    msg.iv
-                );
+                const plain = msg.ciphertext || '';
 
                 contentHtml = `
                     <div class="msg-bubble">${escapeHTML(plain)}</div>
@@ -2051,22 +1821,10 @@ document.addEventListener('click', function(event) {
         /* ---------------- SEND TEXT MESSAGE ---------------- */
 
         async function sendTextMessage() {
-
             const input = document.getElementById('messageInput');
             const text = input.value.trim();
-
-            if (!text || !chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
-                return;
-            }
-
-            const encrypted = await encryptText(text);
-
-            chatSocket.send(JSON.stringify({
-                message_type: 'text',
-                ciphertext: encrypted.ciphertext,
-                iv: encrypted.iv
-            }));
-
+            if (!text || !chatSocket || chatSocket.readyState !== WebSocket.OPEN) return;
+            chatSocket.send(JSON.stringify({ message_type: 'text', ciphertext: text, iv: '' }));
             input.value = '';
         }
 
@@ -2103,43 +1861,34 @@ document.addEventListener('click', function(event) {
             });
 
         async function uploadAndBroadcast(fileOrBlob, msgType, filename = null) {
-
-            const formData = new FormData();
-
-            if (filename) {
-                formData.append('file', fileOrBlob, filename);
-            } else {
-                formData.append('file', fileOrBlob);
-            }
-
-            formData.append('message_type', msgType);
-
-            const res = await fetch(
-                `/chat/room/${activeRoomId}/upload/`,
-                {
+            try {
+                if (!activeRoomId) throw new Error('Open a conversation before uploading.');
+                const formData = new FormData();
+                formData.append('file', fileOrBlob, filename || fileOrBlob.name || `attachment_${Date.now()}`);
+                formData.append('message_type', msgType);
+                formData.append('ciphertext', '');
+                formData.append('iv', '');
+                const res = await fetch(`/chat/room/${activeRoomId}/upload/`, {
                     method: 'POST',
-                    headers: {
-                        'X-CSRFToken': CSRF_TOKEN
-                    },
+                    headers: { 'X-CSRFToken': CSRF_TOKEN },
                     body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload failed.');
+                if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+                    throw new Error('The file was uploaded, but live chat is disconnected. Reopen the conversation to refresh.');
                 }
-            );
-
-            const data = await res.json();
-
-            if (!res.ok) {
-                alert(data.error || 'Upload failed.');
-                return;
-            }
-
-            if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
-
                 chatSocket.send(JSON.stringify({
                     message_id: data.id,
                     message_type: data.message_type,
+                    ciphertext: data.ciphertext || '',
+                    iv: '',
                     attachment_url: data.attachment_url,
                     created_at: data.created_at
                 }));
+            } catch (error) {
+                console.error('Attachment upload failed:', error);
+                alert(error.message || 'The attachment could not be uploaded.');
             }
         }
 
@@ -2297,9 +2046,6 @@ document.addEventListener('click', function(event) {
 
         /* ---------------- INITIALIZATION ---------------- */
 
-        initUserKeys().catch(error => {
-            console.error('Encryption initialization failed:', error);
-        });
 
     </script>
 

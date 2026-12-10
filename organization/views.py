@@ -36,6 +36,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from careers.models import JobVacancy, JobApplication
 
+from django.core.paginator import Paginator
 from django.conf import settings
 
 User = get_user_model()
@@ -570,9 +571,21 @@ def departments_list(request):
         company=request.user.company
     ).order_by('name')
 
+    department_count = departments.count()
+    active_count = departments.filter(is_active=True).count()
+
+    # Paginate departments
+    department_paginator = Paginator(departments, 10)
+
+    department_page = department_paginator.get_page(
+        request.GET.get('department_page')
+    )
+
     return render(request, 'organization/departments/departments.html', {
-       'departments': departments,
-        'active_count': departments.filter(is_active=True).count()
+        'departments': department_page,
+        'department_page': department_page,
+        'department_count': department_count,
+        'active_count': active_count
     })
 
 
@@ -1257,7 +1270,6 @@ def accept_employee_invitation(request, invitation_code):
                 'success': False,
                 'message': 'Unable to create your account. Please try again.'
             })
-
     return render(
         request,
         'organization/invitations/accept_employee_invitation.html',
@@ -1307,13 +1319,32 @@ def employees_list(request):
         employees = employees.filter(department=selected_department)
         invitations = invitations.filter(department=selected_department)
 
+    employee_count = employees.count()
+    invitation_count = invitations.count()
+
+    # Paginate employees
+    employee_paginator = Paginator(employees, 10)
+    employee_page = employee_paginator.get_page(
+        request.GET.get('employee_page')
+    )
+
+    # Paginate invitations separately
+    invitation_paginator = Paginator(invitations, 10)
+    invitation_page = invitation_paginator.get_page(
+        request.GET.get('invitation_page')
+    )
+
     return render(request, 'organization/employees/employees.html', {
         'departments': departments,
         'selected_department': selected_department,
-        'employees': employees,
-        'invitations': invitations,
-        'employee_count': employees.count(),
-        'invitation_count': invitations.count(),
+
+        'employees': employee_page,
+        'employee_page': employee_page,
+        'employee_count': employee_count,
+
+        'invitations': invitation_page,
+        'invitation_page': invitation_page,
+        'invitation_count': invitation_count,
     })
 
 

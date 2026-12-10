@@ -629,12 +629,13 @@ class ProjectPaymentMilestone(models.Model):
     ]
 
     STATUS_CHOICES = [
-        ('PENDING', 'Waiting for Payment Request'),
+        ('PENDING', 'Pending'),
         ('REQUESTED', 'Payment Requested'),
         ('SUBMITTED', 'Payment Submitted'),
         ('VERIFIED', 'Verified'),
         ('REJECTED', 'Payment Rejected'),
-    ]
+        ('PAID', 'Paid'),
+]
 
     project = models.ForeignKey(
         Project,
@@ -791,4 +792,68 @@ class ProjectDeliveryDocument(models.Model):
 
     def __str__(self):
         return self.title
+
+
+
+
+# ==========================================
+# RAZORPAY PAYMENT
+# ==========================================
+
+class RazorpayPayment(models.Model):
+
+    STATUS_CHOICES = [
+        ('CREATED', 'Created'),
+        ('PAID', 'Paid'),
+        ('FAILED', 'Failed'),
+    ]
+
+    milestone = models.ForeignKey(
+        ProjectPaymentMilestone,
+        on_delete=models.PROTECT,
+        related_name='razorpay_payments'
+    )
+
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='razorpay_payments'
+    )
+
+    razorpay_order_id = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    razorpay_payment_id = models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
+    amount_paise = models.PositiveBigIntegerField()
+
+    currency = models.CharField(max_length=10, default='INR')
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='CREATED'
+    )
+
+    razorpay_signature = models.CharField(max_length=255, blank=True)
+
+    failure_reason = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.razorpay_order_id} - {self.status}"
+
+    class Meta:
+        ordering = ['-created_at']
+
 

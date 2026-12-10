@@ -2,51 +2,81 @@
 
 {% block title %}Request a Project | OrbiFlow{% endblock %}
 
-
-
 {% block customer_content %}
 
 <style>
     .request-page {
         max-width: 1050px;
         margin: auto;
+        padding-bottom: 20px;
     }
 
     .request-header {
-        margin-bottom: 28px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
     }
 
     .request-header h3 {
+        font-size: 23px;
         font-weight: 700;
         color: #0B192C;
-        margin-bottom: 8px;
+        margin-bottom: 5px;
     }
 
     .request-header p {
         color: #64748B;
-        margin-bottom: 0;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .request-header-badge {
+        background: #EFF6FF;
+        color: #2563EB;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
     }
 
     .request-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-radius: 16px;
-        padding: 30px;
-        margin-bottom: 25px;
+        border-radius: 13px;
+        padding: 22px;
+        margin-bottom: 16px;
     }
 
     .request-section-title {
         color: #0B192C;
-        font-size: 17px;
-        font-weight: 600;
-        margin-bottom: 22px;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 17px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .request-section-title span {
+        width: 27px;
+        height: 27px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #EFF6FF;
+        color: #2563EB;
+        border-radius: 7px;
+        font-size: 12px;
     }
 
     .request-form label {
-        color: #1E293B;
-        font-size: 13px;
+        color: #334155;
+        font-size: 12px;
         font-weight: 600;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
     }
 
     .request-form .form-control,
@@ -54,21 +84,27 @@
         background: #F8FAFC;
         border: 1px solid #E2E8F0;
         color: #0B192C;
-        border-radius: 9px;
-        padding: 11px 13px;
-        font-size: 14px;
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 13px;
+        min-height: 40px;
+    }
+
+    .request-form textarea.form-control {
+        min-height: 75px;
+        resize: vertical;
     }
 
     .request-form .form-control::placeholder {
-        color: #64748B;
+        color: #94A3B8;
     }
 
     .request-form .form-control:focus,
     .request-form .form-select:focus {
-        background: #F8FAFC;
+        background: #FFFFFF;
         color: #0B192C;
-        border-color: #B8892E;
-        box-shadow: 0 0 0 3px rgba(184, 137, 46, 0.12);
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
     }
 
     .request-form .form-select option {
@@ -76,94 +112,132 @@
         color: #0B192C;
     }
 
-    .request-form textarea {
-        resize: vertical;
-    }
-
     .request-hint {
         color: #64748B;
-        font-size: 12px;
-        margin-top: 6px;
+        font-size: 11px;
+        margin-top: 5px;
     }
 
     .request-divider {
         border-color: #E2E8F0;
-        margin: 28px 0;
+        margin: 19px 0;
+        opacity: 1;
     }
 
     .request-upload {
         background: #F8FAFC;
         border: 1px dashed #CBD5E1;
-        border-radius: 12px;
-        padding: 22px;
+        border-radius: 10px;
+        padding: 15px;
     }
 
     .request-upload input {
         color: #64748B;
         width: 100%;
+        font-size: 12px;
     }
 
     .request-upload p {
         color: #64748B;
-        font-size: 12px;
-        margin: 10px 0 0;
+        font-size: 11px;
+        margin: 8px 0 0;
+    }
+
+    .selected-file-item {
+        background: #EFF6FF;
+        color: #1D4ED8;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        margin: 5px 5px 0 0;
+        display: inline-block;
+        overflow-wrap: anywhere;
     }
 
     .request-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 12px;
-        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-top: 5px;
     }
 
     .request-submit-btn {
-        background: #B8892E;
-        color: #0B192C;
-        border: none;
-        border-radius: 9px;
-        padding: 12px 24px;
-        font-weight: 700;
-        transition: 0.2s;
+        background: #2563EB;
+        color: #FFFFFF;
+        border: 1px solid #2563EB;
+        border-radius: 8px;
+        padding: 10px 21px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background 0.2s ease;
     }
 
     .request-submit-btn:hover {
-        background: #A77D2F;
-        color: white;
-        transform: translateY(-1px);
+        background: #1D4ED8;
+        color: #FFFFFF;
     }
 
     .request-cancel-btn {
-        background: #F8FAFC;
-        color: #64748B;
+        background: #FFFFFF;
+        color: #475569;
         border: 1px solid #E2E8F0;
-        border-radius: 9px;
-        padding: 12px 22px;
+        border-radius: 8px;
+        padding: 10px 20px;
         text-decoration: none;
-        font-size: 14px;
+        font-size: 13px;
+        font-weight: 600;
     }
 
     .request-cancel-btn:hover {
-        background: #E2E8F0;
-        color: white;
+        background: #F1F5F9;
+        color: #0B192C;
     }
 
     .request-error {
-        color: #C24141;
+        color: #DC2626;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .date-validation-message {
+        display: none;
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #B91C1C;
+        border-radius: 7px;
+        padding: 9px 12px;
         font-size: 12px;
-        margin-top: 6px;
+        margin-top: 12px;
     }
 
     .request-messages {
-        margin-bottom: 20px;
+        margin-bottom: 15px;
     }
 
     .request-messages .alert {
-        border-radius: 10px;
+        border-radius: 9px;
+        font-size: 13px;
+        padding: 10px 14px;
+    }
+
+    .date-hint {
+        color: #64748B;
+        font-size: 10px;
+        margin-top: 4px;
     }
 
     @media (max-width: 576px) {
+        .request-page {
+            padding: 0 5px 20px;
+        }
+
+        .request-header h3 {
+            font-size: 20px;
+        }
+
         .request-card {
-            padding: 20px;
+            padding: 16px;
         }
 
         .request-actions {
@@ -182,8 +256,12 @@
 <div class="request-page">
 
     <div class="request-header">
-        <h3>Submit a Project Request</h3>
-        <p>Share your project idea with your management team for review and approval.</p>
+        <div>
+            <h3>Submit a Project Request</h3>
+            <p>Share your project requirements with the management team.</p>
+        </div>
+
+        <span class="request-header-badge">New Project Request</span>
     </div>
 
 
@@ -198,16 +276,21 @@
     {% endif %}
 
 
-    <form method="POST" enctype="multipart/form-data" class="request-form">
+    <form method="POST" enctype="multipart/form-data" class="request-form" id="projectRequestForm">
 
         {% csrf_token %}
 
 
+        <!-- PROJECT INFORMATION -->
+
         <div class="request-card">
 
-            <h5 class="request-section-title">Project Information</h5>
+            <h5 class="request-section-title">
+                <span>01</span>
+                Project Information
+            </h5>
 
-            <div class="row g-4">
+            <div class="row g-3">
 
                 <div class="col-md-8">
                     <label for="{{ form.title.id_for_label }}">Project Title *</label>
@@ -243,7 +326,7 @@
                     {% endfor %}
                 </div>
 
-                <div class="col-12">
+                <div class="col-md-6">
                     <label for="{{ form.problem_statement.id_for_label }}">Problem Statement</label>
                     {{ form.problem_statement }}
                     {% for error in form.problem_statement.errors %}
@@ -251,7 +334,7 @@
                     {% endfor %}
                 </div>
 
-                <div class="col-12">
+                <div class="col-md-6">
                     <label for="{{ form.expected_outcome.id_for_label }}">Expected Outcome</label>
                     {{ form.expected_outcome }}
                     {% for error in form.expected_outcome.errors %}
@@ -273,11 +356,16 @@
         </div>
 
 
+        <!-- PLANNING AND PRIORITY -->
+
         <div class="request-card">
 
-            <h5 class="request-section-title">Planning & Priority</h5>
+            <h5 class="request-section-title">
+                <span>02</span>
+                Planning & Priority
+            </h5>
 
-            <div class="row g-4">
+            <div class="row g-3">
 
                 <div class="col-md-4">
                     <label for="{{ form.priority.id_for_label }}">Priority *</label>
@@ -288,19 +376,29 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label for="{{ form.estimated_start_date.id_for_label }}">Estimated Start Date</label>
+                    <label for="{{ form.estimated_start_date.id_for_label }}">
+                        Estimated Start Date
+                    </label>
                     {{ form.estimated_start_date }}
+                    <div class="date-hint">Today or a future date.</div>
                     {% for error in form.estimated_start_date.errors %}
                     <div class="request-error">{{ error }}</div>
                     {% endfor %}
                 </div>
 
                 <div class="col-md-4">
-                    <label for="{{ form.expected_completion_date.id_for_label }}">Expected Completion Date</label>
+                    <label for="{{ form.expected_completion_date.id_for_label }}">
+                        Expected Completion Date
+                    </label>
                     {{ form.expected_completion_date }}
+                    <div class="date-hint">Must be on or after the start date.</div>
                     {% for error in form.expected_completion_date.errors %}
                     <div class="request-error">{{ error }}</div>
                     {% endfor %}
+                </div>
+
+                <div class="col-12">
+                    <div id="dateRangeError" class="date-validation-message" role="alert"></div>
                 </div>
 
                 <div class="col-md-6">
@@ -321,11 +419,18 @@
 
             </div>
 
+
             <hr class="request-divider">
 
-            <h5 class="request-section-title">Additional Information</h5>
 
-            <div class="row g-4">
+            <!-- ADDITIONAL INFORMATION -->
+
+            <h5 class="request-section-title">
+                <span>03</span>
+                Additional Information
+            </h5>
+
+            <div class="row g-3">
 
                 <div class="col-12">
                     <label for="{{ form.additional_notes.id_for_label }}">Additional Notes</label>
@@ -336,21 +441,24 @@
                 </div>
 
                 <div class="col-12">
-
                     <label>Supporting Documents</label>
 
                     <div class="request-upload">
-                        <input type="file" name="attachments" id="projectAttachments" multiple
-                            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt">
+
+                        <input type="file"
+                               name="attachments"
+                               id="projectAttachments"
+                               multiple
+                               accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt">
 
                         <p>
-                            Allowed formats: PDF, PNG, JPG, DOC, DOCX, XLS, XLSX and TXT.
+                            PDF, PNG, JPG, DOC, DOCX, XLS, XLSX and TXT.
                             Maximum 10 MB per file.
                         </p>
 
                         <div id="selectedFiles" class="request-hint"></div>
-                    </div>
 
+                    </div>
                 </div>
 
             </div>
@@ -358,13 +466,15 @@
         </div>
 
 
+        <!-- ACTION BUTTONS -->
+
         <div class="request-actions">
 
             <a href="{% url 'customer-dashboard' %}" class="request-cancel-btn">
                 Cancel
             </a>
 
-            <button type="submit" class="request-submit-btn">
+            <button type="submit" class="request-submit-btn" id="submitRequestBtn">
                 Submit Project Request
             </button>
 
@@ -376,6 +486,9 @@
 
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // CATEGORY SELECTION
 
     const categoryField = document.getElementById('{{ form.category.id_for_label }}');
     const customServiceField = document.getElementById('customServiceField');
@@ -391,22 +504,158 @@
     categoryField.addEventListener('change', toggleCustomService);
     toggleCustomService();
 
-    document.getElementById('projectAttachments').addEventListener('change', function () {
 
-        const selectedFiles = document.getElementById('selectedFiles');
+    // DATE VALIDATION
+
+    const startDateField = document.getElementById(
+        '{{ form.estimated_start_date.id_for_label }}'
+    );
+
+    const endDateField = document.getElementById(
+        '{{ form.expected_completion_date.id_for_label }}'
+    );
+
+    const dateRangeError = document.getElementById('dateRangeError');
+
+    const requestForm = document.getElementById('projectRequestForm');
+
+
+    function getTodayDate() {
+        const today = new Date();
+
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+
+    function showDateError(message) {
+        dateRangeError.textContent = message;
+        dateRangeError.style.display = 'block';
+    }
+
+
+    function clearDateError() {
+        dateRangeError.textContent = '';
+        dateRangeError.style.display = 'none';
+    }
+
+
+    function updateDateLimits() {
+        const today = getTodayDate();
+
+        // Start date cannot be before today.
+        startDateField.min = today;
+
+        // End date cannot be before today or the selected start date.
+        endDateField.min = startDateField.value || today;
+    }
+
+
+    function validateDates() {
+        const today = getTodayDate();
+        const startDate = startDateField.value;
+        const endDate = endDateField.value;
+
+        clearDateError();
+
+        if (startDate && startDate < today) {
+            showDateError('Start date cannot be earlier than today.');
+            return false;
+        }
+
+        if (endDate && endDate < today) {
+            showDateError('Completion date cannot be earlier than today.');
+            return false;
+        }
+
+        if (startDate && endDate && endDate < startDate) {
+            showDateError('Expected completion date cannot be earlier than the start date.');
+            return false;
+        }
+
+        return true;
+    }
+
+
+    startDateField.addEventListener('change', function () {
+
+        updateDateLimits();
+
+        if (
+            startDateField.value &&
+            endDateField.value &&
+            endDateField.value < startDateField.value
+        ) {
+            endDateField.value = '';
+
+            showDateError(
+                'Completion date was cleared because it was earlier than the new start date.'
+            );
+        } else {
+            validateDates();
+        }
+
+    });
+
+
+    endDateField.addEventListener('change', function () {
+        validateDates();
+    });
+
+
+    // INITIAL DATE SETTINGS
+
+    updateDateLimits();
+
+
+    // FORM SUBMISSION VALIDATION
+
+    requestForm.addEventListener('submit', function (event) {
+
+        if (!validateDates()) {
+
+            event.preventDefault();
+
+            dateRangeError.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+            return;
+        }
+
+        // Prevent accidental repeated clicks.
+        const submitButton = document.getElementById('submitRequestBtn');
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting...';
+
+    });
+
+
+    // FILE SELECTION
+
+    const attachmentInput = document.getElementById('projectAttachments');
+    const selectedFiles = document.getElementById('selectedFiles');
+
+    attachmentInput.addEventListener('change', function () {
 
         selectedFiles.innerHTML = '';
 
         if (this.files.length > 0) {
 
-            const heading = document.createElement('p');
+            const heading = document.createElement('div');
             heading.textContent = this.files.length + ' file(s) selected:';
             selectedFiles.appendChild(heading);
 
             Array.from(this.files).forEach(function (file) {
 
-                const fileItem = document.createElement('div');
+                const fileItem = document.createElement('span');
 
+                fileItem.className = 'selected-file-item';
                 fileItem.textContent = file.name;
 
                 selectedFiles.appendChild(fileItem);
@@ -417,6 +666,7 @@
 
     });
 
+});
 </script>
 
 {% endblock %}

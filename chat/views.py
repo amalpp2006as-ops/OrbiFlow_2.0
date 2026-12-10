@@ -6,6 +6,7 @@ from channels.layers import get_channel_layer
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
+from django.db import transaction
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
@@ -439,12 +440,32 @@ def save_public_key(request):
     if not jwk:
         return JsonResponse({'error': 'Missing key'}, status=400)
 
-    UserPublicKey.objects.update_or_create(
+    existing_key = UserPublicKey.objects.filter(
+        user=request.user
+    ).first()
+
+    if existing_key:
+        if existing_key.public_key_jwk != jwk:
+            return JsonResponse(
+                {
+                    'error': (
+                        'A different encryption public key is already registered '
+                        'for this account. The existing key was not replaced. '
+                        'Use the account key-recovery process before changing devices '
+                        'or browser storage.'
+                    )
+                },
+                status=409
+            )
+
+        return JsonResponse({'status': 'ok', 'status_detail': 'already_registered'})
+
+    UserPublicKey.objects.create(
         user=request.user,
-        defaults={'public_key_jwk': jwk},
+        public_key_jwk=jwk
     )
 
-    return JsonResponse({'status': 'ok'})
+    return JsonResponse({'status': 'ok', 'status_detail': 'created'})
 
 
 @login_required
@@ -456,32 +477,131 @@ def room_keys(request, room_id):
     )
 
     if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return JsonResponse({'error': 'Authentication required.'}, status=401)
+
         try:
-            body = json.loads(request.body)
+            body = json.loads(request.body or '{}')
         except json.JSONDecodeError:
             return JsonResponse({'error': 'Invalid request.'}, status=400)
 
-        envelopes = body.get('envelopes', [])
+        envelopes = body.get('envelopes')
+
+        if not isinstance(envelopes, list) or not envelopes:
+            return JsonResponse(
+                {'error': 'No room-key envelopes were provided.'},
+                status=400
+            )
+
+        participant_ids = set(
+            str(user_id)
+            for user_id in room.participants.values_list('id', flat=True)
+        )
+
+        submitted_ids = []
+        cleaned_envelopes = []
 
         for item in envelopes:
+            if not isinstance(item, dict):
+                return JsonResponse(
+                    {'error': 'Invalid room-key envelope.'},
+                    status=400
+                )
+
             target_id = item.get('user_id')
             encrypted_key = item.get('encrypted_room_key')
 
-            if target_id and encrypted_key:
-                if room.participants.filter(id=target_id).exists():
-                    RoomKeyEnvelope.objects.update_or_create(
+            if not target_id or not isinstance(encrypted_key, str) or not encrypted_key:
+                return JsonResponse(
+                    {'error': 'Every participant must have a valid encrypted room key.'},
+                    status=400
+                )
+
+            target_id = str(target_id)
+
+            if target_id not in participant_ids:
+                return JsonResponse(
+                    {'error': 'A room-key envelope targets a non-participant.'},
+                    status=400
+                )
+
+            if target_id in submitted_ids:
+                return JsonResponse(
+                    {'error': 'Duplicate room-key envelope.'},
+                    status=400
+                )
+
+            submitted_ids.append(target_id)
+            cleaned_envelopes.append((target_id, encrypted_key))
+
+        if set(submitted_ids) != participant_ids:
+            return JsonResponse(
+                {
+                    'error': (
+                        'A room key must be encrypted for every participant. '
+                        'No room keys were saved.'
+                    )
+                },
+                status=400
+            )
+
+        try:
+            with transaction.atomic():
+
+                existing_envelopes = {
+                    str(envelope.user_id): envelope.encrypted_room_key
+                    for envelope in RoomKeyEnvelope.objects.select_for_update().filter(
+                        room=room
+                    )
+                }
+
+                for target_id, encrypted_key in cleaned_envelopes:
+                    existing_value = existing_envelopes.get(target_id)
+
+                    if existing_value and existing_value != encrypted_key:
+                        return JsonResponse(
+                            {
+                                'error': (
+                                    'This conversation already has an encryption key. '
+                                    'Existing room keys cannot be overwritten.'
+                                )
+                            },
+                            status=409
+                        )
+
+                for target_id, encrypted_key in cleaned_envelopes:
+                    envelope, created = RoomKeyEnvelope.objects.get_or_create(
                         room=room,
                         user_id=target_id,
                         defaults={
                             'encrypted_room_key': encrypted_key
-                        },
+                        }
                     )
+
+                    if not created and envelope.encrypted_room_key != encrypted_key:
+                        return JsonResponse(
+                            {
+                                'error': (
+                                    'Another participant initialized this conversation '
+                                    'with a different key. Existing room keys were not changed.'
+                                )
+                            },
+                            status=409
+                        )
+
+        except Exception:
+            return JsonResponse(
+                {'error': 'Unable to save the conversation encryption keys.'},
+                status=500
+            )
 
         return JsonResponse({'status': 'ok'})
 
+    participant_users = room.participants.all()
+
     participant_keys = list(
         UserPublicKey.objects.filter(
-            user__in=room.participants.all()
+            user__in=participant_users
         ).values('user_id', 'public_key_jwk')
     )
 
@@ -492,6 +612,10 @@ def room_keys(request, room_id):
 
     return JsonResponse({
         'participant_keys': participant_keys,
+        'participant_count': participant_users.count(),
+        'room_envelope_count': RoomKeyEnvelope.objects.filter(
+            room=room
+        ).count(),
         'my_encrypted_room_key': (
             my_envelope.encrypted_room_key
             if my_envelope else None

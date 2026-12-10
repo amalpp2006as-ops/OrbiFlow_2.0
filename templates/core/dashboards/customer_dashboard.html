@@ -24,6 +24,8 @@
 </div>
 
 <div class="row g-4 mb-4">
+
+    <!-- Total Projects -->
     <div class="col-sm-6 col-xl-3">
         <div class="portal-card p-4 h-100">
             <div class="d-flex justify-content-between align-items-start mb-3">
@@ -32,11 +34,12 @@
                     <i class="bi bi-layers fs-5"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-1">0</h2>
+            <h2 class="fw-bold mb-1">{{ total_projects|default:0 }}</h2>
             <span class="text-muted small">All-time engagements</span>
         </div>
     </div>
 
+    <!-- Ongoing Projects -->
     <div class="col-sm-6 col-xl-3">
         <div class="portal-card p-4 h-100">
             <div class="d-flex justify-content-between align-items-start mb-3">
@@ -45,11 +48,12 @@
                     <i class="bi bi-lightning-charge fs-5"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-1">0</h2>
+            <h2 class="fw-bold mb-1">{{ ongoing_projects|default:0 }}</h2>
             <span class="text-muted small">Currently in production</span>
         </div>
     </div>
 
+    <!-- Completed Projects -->
     <div class="col-sm-6 col-xl-3">
         <div class="portal-card p-4 h-100">
             <div class="d-flex justify-content-between align-items-start mb-3">
@@ -58,11 +62,12 @@
                     <i class="bi bi-check2-circle fs-5"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-1">0</h2>
+            <h2 class="fw-bold mb-1">{{ completed_projects|default:0 }}</h2>
             <span class="text-muted small">Delivered & approved</span>
         </div>
     </div>
 
+    <!-- New Updates -->
     <div class="col-sm-6 col-xl-3">
         <div class="portal-card p-4 h-100">
             <div class="d-flex justify-content-between align-items-start mb-3">
@@ -71,10 +76,11 @@
                     <i class="bi bi-bell fs-5"></i>
                 </div>
             </div>
-            <h2 class="fw-bold mb-1">0</h2>
+            <h2 class="fw-bold mb-1">{{ new_updates|default:0 }}</h2>
             <span class="text-muted small">Unread activity</span>
         </div>
     </div>
+
 </div>
 
 <div class="row g-4">

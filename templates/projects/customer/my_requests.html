@@ -1,3 +1,4 @@
+
 {% extends "core/layouts/customer_base.html" %}
 
 {% block title %}Project Requests | OrbiFlow{% endblock %}
@@ -7,6 +8,7 @@
 <style>
 .my-requests-page {
     width: 100%;
+    color: #0B192C;
 }
 
 .my-requests-header {
@@ -14,31 +16,37 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 28px;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
 .my-requests-header h3 {
     color: #0B192C;
-    font-weight: 700;
-    margin-bottom: 8px;
+    font-size: 21px;
+    font-weight: 750;
+    margin: 0 0 5px;
 }
 
 .my-requests-header p {
     color: #64748B;
-    font-size: 14px;
+    font-size: 12px;
     margin: 0;
 }
 
 .new-request-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     background: #2563EB;
     color: #FFFFFF;
-    padding: 11px 19px;
-    border-radius: 9px;
+    padding: 9px 14px;
+    border-radius: 7px;
     text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    transition: background 0.2s ease;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #2563EB;
+    transition: background .15s ease;
 }
 
 .new-request-btn:hover {
@@ -46,41 +54,75 @@
     color: #FFFFFF;
 }
 
+.request-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.request-summary-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 12px 14px;
+}
+
+.request-summary-card span {
+    display: block;
+    color: #64748B;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.request-summary-card strong {
+    display: block;
+    color: #0B192C;
+    font-size: 20px;
+    font-weight: 750;
+}
+
 .request-list-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 25px;
-    margin-bottom: 20px;
+    border-radius: 10px;
+    padding: 15px 17px;
+    margin-bottom: 10px;
 }
 
 .request-card-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 17px;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.request-title-group {
+    min-width: 0;
 }
 
 .request-card-top h5 {
     color: #0B192C;
-    font-size: 17px;
-    font-weight: 700;
-    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 750;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
 }
 
 .request-category {
     color: #64748B;
-    font-size: 12px;
+    font-size: 10px;
 }
 
 .request-status {
-    display: inline-block;
-    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
     border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 9px;
+    font-weight: 750;
     white-space: nowrap;
 }
 
@@ -116,35 +158,35 @@
 
 .request-description {
     color: #64748B;
-    font-size: 13px;
-    line-height: 1.7;
-    margin-bottom: 21px;
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 0 0 12px;
 }
 
 .request-details {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    gap: 10px;
     border-top: 1px solid #E2E8F0;
-    padding-top: 19px;
+    padding-top: 11px;
 }
 
 .request-detail-item {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
 }
 
 .request-detail-item span:first-child {
     color: #64748B;
-    font-size: 11px;
+    font-size: 9px;
 }
 
 .request-detail-item span:last-child {
     color: #0B192C;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 650;
     overflow-wrap: anywhere;
 }
 
@@ -152,43 +194,87 @@
     background: #EFF6FF;
     border: 1px solid #BFDBFE;
     border-left: 3px solid #2563EB;
-    padding: 14px 16px;
-    border-radius: 9px;
-    margin-top: 19px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    margin-top: 11px;
 }
 
 .request-review-note h6 {
     color: #1D4ED8;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 7px;
+    font-size: 10px;
+    font-weight: 750;
+    margin-bottom: 4px;
 }
 
 .request-review-note p {
     color: #334155;
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: 11px;
+    line-height: 1.5;
     margin: 0;
 }
 
-.request-timeline {
-    margin-top: 22px;
-    padding-top: 19px;
+.request-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     border-top: 1px solid #E2E8F0;
+    padding-top: 10px;
+    margin-top: 11px;
+}
+
+.request-submitted {
+    color: #94A3B8;
+    font-size: 10px;
+}
+
+.request-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.request-expand-btn:hover {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.request-extra {
+    display: none;
+    margin-top: 12px;
+}
+
+.request-extra.show {
+    display: block;
+}
+
+.request-timeline {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 11px 13px;
 }
 
 .request-timeline h6 {
     color: #0B192C;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 16px;
+    font-size: 11px;
+    font-weight: 750;
+    margin-bottom: 12px;
 }
 
 .timeline-item {
     position: relative;
     border-left: 2px solid #BFDBFE;
-    padding: 0 0 17px 17px;
-    margin-left: 5px;
+    padding: 0 0 12px 14px;
+    margin-left: 4px;
 }
 
 .timeline-item:last-child {
@@ -198,10 +284,10 @@
 .timeline-item::before {
     content: "";
     position: absolute;
-    left: -6px;
+    left: -5px;
     top: 2px;
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #2563EB;
 }
@@ -209,60 +295,141 @@
 .timeline-item strong {
     display: block;
     color: #1E293B;
-    font-size: 12px;
-    margin-bottom: 4px;
+    font-size: 10px;
+    margin-bottom: 3px;
 }
 
 .timeline-item p {
     color: #64748B;
-    font-size: 12px;
-    line-height: 1.6;
+    font-size: 10px;
+    line-height: 1.5;
     margin: 0;
 }
 
 .timeline-item small {
     display: block;
     color: #94A3B8;
-    font-size: 11px;
-    margin-top: 5px;
+    font-size: 9px;
+    margin-top: 4px;
 }
 
 .request-empty {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 55px 20px;
+    border-radius: 10px;
+    padding: 40px 20px;
     text-align: center;
 }
 
 .request-empty h5 {
     color: #0B192C;
-    font-weight: 700;
-    margin-bottom: 10px;
+    font-weight: 750;
+    font-size: 16px;
+    margin-bottom: 7px;
 }
 
 .request-empty p {
     color: #64748B;
-    font-size: 14px;
-    margin-bottom: 20px;
+    font-size: 12px;
+    margin-bottom: 15px;
 }
 
-@media (max-width: 768px) {
+/* PAGINATION */
+
+.request-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 11px 14px;
+    margin-top: 15px;
+}
+
+.pagination-info {
+    color: #64748B;
+    font-size: 10px;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pagination-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 29px;
+    height: 29px;
+    padding: 0 9px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #334155;
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.pagination-btn:hover {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #BFDBFE;
+}
+
+.pagination-btn.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+}
+
+.pagination-btn.disabled {
+    opacity: .4;
+    pointer-events: none;
+}
+
+@media(max-width: 768px) {
     .request-details {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .request-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
-@media (max-width: 576px) {
-    .request-list-card {
-        padding: 19px;
-    }
-
+@media(max-width: 576px) {
     .my-requests-header {
         align-items: stretch;
     }
 
     .new-request-btn {
+        width: 100%;
+    }
+
+    .request-list-card {
+        padding: 13px;
+    }
+
+    .request-summary-card {
+        padding: 10px;
+    }
+
+    .request-summary-card strong {
+        font-size: 17px;
+    }
+
+    .request-pagination {
+        justify-content: center;
+    }
+
+    .pagination-info {
+        width: 100%;
         text-align: center;
     }
 }
@@ -271,69 +438,122 @@
 
 <div class="my-requests-page">
 
+    <!-- HEADER -->
+
     <div class="my-requests-header">
 
         <div>
             <h3>Project Requests</h3>
-            <p>Track your submitted requests, company reviews and service progress.</p>
+            <p>Track submitted requests and company responses.</p>
         </div>
 
-        <a href="{% url 'projects:customer-request-project' %}" class="new-request-btn">
-            <i class="bi bi-plus-lg me-1"></i> New Project Request
+        <a href="{% url 'projects:customer-request-project' %}"
+           class="new-request-btn">
+
+            <i class="bi bi-plus-lg"></i>
+            New Project Request
+
         </a>
 
     </div>
 
 
+    <!-- MESSAGES -->
+
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
+            <div class="alert alert-{{ message.tags }} py-2 small">
                 {{ message }}
             </div>
         {% endfor %}
     {% endif %}
 
 
+    <!-- SUMMARY -->
+
+    <div class="request-summary">
+
+        <div class="request-summary-card">
+            <span>Total Requests</span>
+            <strong>{{ project_requests.paginator.count|default:project_requests|length }}</strong>
+        </div>
+
+        <div class="request-summary-card">
+            <span>Current Page</span>
+            <strong>{{ project_requests.number|default:"1" }}</strong>
+        </div>
+
+        <div class="request-summary-card">
+            <span>Total Pages</span>
+            <strong>{{ project_requests.paginator.num_pages|default:"1" }}</strong>
+        </div>
+
+    </div>
+
+
+    <!-- REQUEST LIST -->
+
     {% for project_request in project_requests %}
 
         <div class="request-list-card">
 
+            <!-- TOP -->
+
             <div class="request-card-top">
 
-                <div>
+                <div class="request-title-group">
+
                     <h5>{{ project_request.title }}</h5>
 
                     <span class="request-category">
                         {{ project_request.get_category_display }}
                     </span>
+
                 </div>
 
+
                 {% if project_request.status == 'PENDING' %}
-                    <span class="request-status status-pending">Pending</span>
+                    <span class="request-status status-pending">
+                        Pending
+                    </span>
 
                 {% elif project_request.status == 'UNDER_REVIEW' %}
-                    <span class="request-status status-review">Under Review</span>
+                    <span class="request-status status-review">
+                        Under Review
+                    </span>
 
                 {% elif project_request.status == 'MORE_INFO' %}
-                    <span class="request-status status-info">More Information Required</span>
+                    <span class="request-status status-info">
+                        More Information Required
+                    </span>
 
                 {% elif project_request.status == 'APPROVED' %}
-                    <span class="request-status status-approved">Approved</span>
+                    <span class="request-status status-approved">
+                        Approved
+                    </span>
 
                 {% elif project_request.status == 'REJECTED' %}
-                    <span class="request-status status-rejected">Rejected</span>
+                    <span class="request-status status-rejected">
+                        Rejected
+                    </span>
 
                 {% elif project_request.status == 'CONVERTED' %}
-                    <span class="request-status status-converted">Converted to Project</span>
+                    <span class="request-status status-converted">
+                        Converted to Project
+                    </span>
                 {% endif %}
 
             </div>
 
 
+            <!-- DESCRIPTION -->
+
             <p class="request-description">
-                {{ project_request.description|truncatewords:35 }}
+                {{ project_request.description|truncatewords:25 }}
             </p>
 
+
+            <!-- DETAILS -->
 
             <div class="request-details">
 
@@ -344,7 +564,9 @@
 
                 <div class="request-detail-item">
                     <span>Department</span>
-                    <span>{{ project_request.department.name|default:"Awaiting assignment" }}</span>
+                    <span>
+                        {{ project_request.department.name|default:"Awaiting assignment" }}
+                    </span>
                 </div>
 
                 <div class="request-detail-item">
@@ -354,39 +576,88 @@
 
                 <div class="request-detail-item">
                     <span>Expected Completion</span>
-                    <span>{{ project_request.expected_completion_date|date:"d M Y"|default:"Not specified" }}</span>
+                    <span>
+                        {{ project_request.expected_completion_date|date:"d M Y"|default:"Not specified" }}
+                    </span>
                 </div>
 
             </div>
 
 
+            <!-- COMPANY RESPONSE -->
+
             {% if project_request.review_note %}
+
                 <div class="request-review-note">
-                    <h6><i class="bi bi-chat-left-text me-1"></i> Company Response</h6>
+
+                    <h6>
+                        <i class="bi bi-chat-left-text me-1"></i>
+                        Company Response
+                    </h6>
+
                     <p>{{ project_request.review_note }}</p>
+
                 </div>
+
             {% endif %}
 
 
-            <div class="request-timeline">
+            <!-- ACTIONS -->
 
-                <h6><i class="bi bi-clock-history me-1"></i> Request Activity</h6>
+            <div class="request-card-actions">
 
-                {% for activity in project_request.activities.all|slice:":3" %}
+                <span class="request-submitted">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    {{ project_request.created_at|date:"d M Y" }}
+                </span>
 
-                    <div class="timeline-item">
-                        <strong>{{ activity.action|title }}</strong>
-                        <p>{{ activity.description }}</p>
-                        <small>{{ activity.created_at|date:"d M Y, h:i A" }}</small>
-                    </div>
+                <button type="button"
+                        class="request-expand-btn"
+                        onclick="toggleRequestDetails(this)">
 
-                {% empty %}
+                    <span>View Activity</span>
+                    <i class="bi bi-chevron-down"></i>
 
-                    <p class="text-muted small">
-                        Your request has been submitted. Further updates will appear here.
-                    </p>
+                </button>
 
-                {% endfor %}
+            </div>
+
+
+            <!-- EXPANDABLE ACTIVITY -->
+
+            <div class="request-extra">
+
+                <div class="request-timeline">
+
+                    <h6>
+                        <i class="bi bi-clock-history me-1"></i>
+                        Request Activity
+                    </h6>
+
+                    {% for activity in project_request.activities.all|slice:":3" %}
+
+                        <div class="timeline-item">
+
+                            <strong>{{ activity.action|title }}</strong>
+
+                            <p>{{ activity.description }}</p>
+
+                            <small>
+                                {{ activity.created_at|date:"d M Y, h:i A" }}
+                            </small>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-muted small mb-0">
+                            Your request has been submitted.
+                            Further updates will appear here.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
 
             </div>
 
@@ -403,14 +674,146 @@
                 Start by sharing your requirements with OrbiFlow.
             </p>
 
-            <a href="{% url 'projects:customer-request-project' %}" class="new-request-btn">
-                <i class="bi bi-plus-lg me-1"></i> Submit Your First Request
+            <a href="{% url 'projects:customer-request-project' %}"
+               class="new-request-btn">
+
+                <i class="bi bi-plus-lg"></i>
+                Submit Your First Request
+
             </a>
 
         </div>
 
     {% endfor %}
 
+
+    <!-- PAGINATION -->
+
+    {% if project_requests.has_other_pages %}
+
+        <div class="request-pagination">
+
+            <div class="pagination-info">
+
+                Page {{ project_requests.number }}
+                of {{ project_requests.paginator.num_pages }}
+
+                &nbsp;·&nbsp;
+
+                {{ project_requests.paginator.count }} requests
+
+            </div>
+
+
+            <div class="pagination-controls">
+
+                {% if project_requests.has_previous %}
+
+                    <a href="?page=1"
+                       class="pagination-btn"
+                       title="First page">
+
+                        <i class="bi bi-chevron-double-left"></i>
+
+                    </a>
+
+                    <a href="?page={{ project_requests.previous_page_number }}"
+                       class="pagination-btn">
+
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+
+                    </a>
+
+                {% else %}
+
+                    <span class="pagination-btn disabled">
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+                    </span>
+
+                {% endif %}
+
+
+                {% for page_num in project_requests.paginator.page_range %}
+
+                    {% if page_num == project_requests.number %}
+
+                        <span class="pagination-btn active">
+                            {{ page_num }}
+                        </span>
+
+                    {% elif page_num > project_requests.number|add:"-3" and page_num < project_requests.number|add:"3" %}
+
+                        <a href="?page={{ page_num }}"
+                           class="pagination-btn">
+                            {{ page_num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                {% if project_requests.has_next %}
+
+                    <a href="?page={{ project_requests.next_page_number }}"
+                       class="pagination-btn">
+
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                    <a href="?page={{ project_requests.paginator.num_pages }}"
+                       class="pagination-btn"
+                       title="Last page">
+
+                        <i class="bi bi-chevron-double-right"></i>
+
+                    </a>
+
+                {% else %}
+
+                    <span class="pagination-btn disabled">
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
 </div>
+
+
+<script>
+function toggleRequestDetails(button) {
+
+    const card = button.closest(".request-list-card");
+    const details = card.querySelector(".request-extra");
+    const icon = button.querySelector("i");
+    const label = button.querySelector("span");
+
+    const isOpen = details.classList.toggle("show");
+
+    if (isOpen) {
+
+        label.textContent = "Hide Activity";
+        icon.className = "bi bi-chevron-up";
+
+    } else {
+
+        label.textContent = "View Activity";
+        icon.className = "bi bi-chevron-down";
+
+    }
+
+}
+</script>
 
 {% endblock %}

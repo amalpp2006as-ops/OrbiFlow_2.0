@@ -1,17 +1,31 @@
+# Standard Library
+import json
 from datetime import date
+from decimal import Decimal, InvalidOperation
+
+# Third-party Packages
+import razorpay
+
+# Django Imports
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, Count
 from django.db.models.functions import TruncMonth
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+# Local Application Imports
 from organization.models import CustomerRelationship, Department
 from notifications.models import Notification
+from notifications.utils import send_notification_to_user
+
 from .decorators import customer_required, employee_company_required
 from .forms import ProjectRequestForm
 from .models import (
@@ -28,10 +42,21 @@ from .models import (
     ProjectPaymentMilestone,
     ProjectDelivery,
     ProjectDeliveryDocument,
+    RazorpayPayment,
 )
 
-from decimal import Decimal, InvalidOperation
-from .utils import validate_project_attachments, validate_work_submission_attachments
+from .utils import (
+    validate_project_attachments,
+    validate_work_submission_attachments,
+)
+
+# Razorpay Client
+razorpay_client = razorpay.Client(
+    auth=(
+        settings.RAZORPAY_KEY_ID,
+        settings.RAZORPAY_KEY_SECRET,
+    )
+)
 
 
 def _get_manager_dept(user):
@@ -154,13 +179,40 @@ def customer_request_project(request):
                         description='Project request submitted by customer.'
                     )
 
-                messages.success(request, 'Your project request has been submitted successfully.')
+                owners = get_user_model().objects.filter(
+                    company=company,
+                    role='BUSINESS_OWNER',
+                    is_active=True
+                )
+
+                for owner in owners:
+                    notification = Notification.objects.create(
+                        company=company,
+                        recipient=owner,
+                        sender=request.user,
+                        title='New customer project request',
+                        message=f'{request.user.username} submitted a new project request: "{project_request.title}".',
+                        priority='IMPORTANT',
+                        notification_type='PROJECT',
+                        link='/project-management/owner/projects/'
+                    )
+
+                    send_notification_to_user(notification)
+
+                messages.success(
+                    request,
+                    'Your project request has been submitted successfully.'
+                )
                 return redirect('projects:customer-project-requests')
+
     else:
         form = ProjectRequestForm()
 
-    return render(request, 'projects/customer/request_project.html', {'form': form})
-
+    return render(
+        request,
+        'projects/customer/request_project.html',
+        {'form': form}
+    )
 
 @customer_required
 def customer_project_requests(request):
@@ -236,20 +288,57 @@ def customer_projects(request):
 
 @login_required
 def owner_projects_hub(request):
+
     if request.user.role != 'BUSINESS_OWNER':
         return redirect('dashboard-redirect')
 
     User = get_user_model()
     company = request.user.company
 
-    project_requests = ProjectRequest.objects.filter(
+    # ==========================================
+    # PROJECT REQUESTS QUERYSET
+    # ==========================================
+
+    project_requests_qs = ProjectRequest.objects.filter(
         company=company
     ).select_related(
         'requested_by',
         'department'
     ).order_by('-created_at')
 
-    projects = Project.objects.filter(
+
+    # ==========================================
+    # PROJECT REQUESTS COUNT
+    # ==========================================
+
+    pending_requests_count = project_requests_qs.filter(
+        status__in=[
+            'PENDING',
+            'UNDER_REVIEW',
+            'MORE_INFO'
+        ]
+    ).count()
+
+
+    # ==========================================
+    # PROJECT REQUESTS PAGINATION
+    # ==========================================
+
+    project_requests_paginator = Paginator(
+        project_requests_qs,
+        10
+    )
+
+    project_requests = project_requests_paginator.get_page(
+        request.GET.get('request_page')
+    )
+
+
+    # ==========================================
+    # OFFICIAL PROJECTS QUERYSET
+    # ==========================================
+
+    projects_qs = Project.objects.filter(
         company=company
     ).select_related(
         'customer',
@@ -260,12 +349,50 @@ def owner_projects_hub(request):
         'payment_milestones'
     ).order_by('-created_at')
 
-    # Identify the next eligible payment for each project.
+
+    # ==========================================
+    # OFFICIAL PROJECTS COUNTS
+    # ==========================================
+
+    total_projects_count = projects_qs.count()
+
+    active_projects_count = projects_qs.filter(
+        status__in=[
+            'NOT_STARTED',
+            'IN_PROGRESS'
+        ]
+    ).count()
+
+    completed_projects_count = projects_qs.filter(
+        status='COMPLETED'
+    ).count()
+
+
+    # ==========================================
+    # OFFICIAL PROJECTS PAGINATION
+    # ==========================================
+
+    projects_paginator = Paginator(
+        projects_qs,
+        5
+    )
+
+    projects = projects_paginator.get_page(
+        request.GET.get('project_page')
+    )
+
+
+    # ==========================================
+    # NEXT PAYMENT IDENTIFICATION
+    # ==========================================
+
     for project in projects:
 
         commercial = getattr(project, 'commercial', None)
 
-        milestones = list(project.payment_milestones.all())
+        milestones = list(
+            project.payment_milestones.all()
+        )
 
         project.payment_milestones_list = milestones
 
@@ -289,6 +416,75 @@ def owner_projects_hub(request):
                 ):
                     project.next_payment_request = next_payment
 
+
+    # ==========================================
+    # DEPARTMENTS
+    # ==========================================
+
+    departments = Department.objects.filter(
+        company=company,
+        is_active=True
+    ).order_by('name')
+
+
+    # ==========================================
+    # MANAGERS
+    # ==========================================
+
+    managers = User.objects.filter(
+        company=company,
+        role='MANAGER',
+        is_active=True
+    ).order_by(
+        'first_name',
+        'username'
+    )
+
+
+    # ==========================================
+    # CONTEXT
+    # ==========================================
+
+    context = {
+        'project_requests': project_requests,
+        'projects': projects,
+
+        'departments': departments,
+        'managers': managers,
+
+        'pending_requests_count': pending_requests_count,
+        'active_projects_count': active_projects_count,
+        'completed_projects_count': completed_projects_count,
+        'total_projects_count': total_projects_count,
+
+        'status_choices': Project.STATUS_CHOICES,
+        'priority_choices': ProjectRequest.PRIORITY_CHOICES,
+    }
+
+    return render(
+        request,
+        'projects/owner/owner_projects_hub.html',
+        context
+    )
+
+@login_required
+def review_project_request(request, request_id):
+    if request.user.role != 'BUSINESS_OWNER':
+        return redirect('dashboard-redirect')
+
+    User = get_user_model()
+    company = request.user.company
+
+    project_request = get_object_or_404(
+        ProjectRequest.objects.select_related(
+            'requested_by',
+            'department',
+            'assigned_reviewer'
+        ),
+        id=request_id,
+        company=company
+    )
+
     departments = Department.objects.filter(
         company=company,
         is_active=True
@@ -300,49 +496,17 @@ def owner_projects_hub(request):
         is_active=True
     ).order_by('first_name', 'username')
 
-    return render(request, 'projects/owner/owner_projects_hub.html', {
-        'project_requests': project_requests,
-        'projects': projects,
-        'departments': departments,
-        'managers': managers,
-        'pending_requests_count': project_requests.filter(
-            status__in=['PENDING', 'UNDER_REVIEW', 'MORE_INFO']
-        ).count(),
-        'active_projects_count': projects.filter(
-            status__in=['NOT_STARTED', 'IN_PROGRESS']
-        ).count(),
-        'completed_projects_count': projects.filter(
-            status='COMPLETED'
-        ).count(),
-        'total_projects_count': projects.count(),
-        'status_choices': Project.STATUS_CHOICES,
-        'priority_choices': ProjectRequest.PRIORITY_CHOICES,
-    })
-
-@login_required
-def review_project_request(request, request_id):
-    if request.user.role != 'BUSINESS_OWNER':
-        return redirect('dashboard-redirect')
-
-    User = get_user_model()
-    company = request.user.company
-
-    project_request = get_object_or_404(
-        ProjectRequest.objects.select_related('requested_by', 'department', 'assigned_reviewer'),
-        id=request_id,
-        company=company
-    )
-
-    departments = Department.objects.filter(company=company, is_active=True).order_by('name')
-    managers = User.objects.filter(company=company, role='MANAGER', is_active=True).order_by('first_name', 'username')
-
     if request.method == 'POST':
         action = request.POST.get('action')
         review_note = request.POST.get('review_note', '').strip()
 
         if action == 'convert':
+
             if Project.objects.filter(project_request=project_request).exists():
-                messages.error(request, 'This request has already been converted into an official project.')
+                messages.error(
+                    request,
+                    'This request has already been converted into an official project.'
+                )
                 return redirect('projects:owner-projects-hub')
 
             start_date = request.POST.get('start_date') or project_request.estimated_start_date
@@ -355,17 +519,29 @@ def review_project_request(request, request_id):
             ).select_related('manager').first()
 
             if not department:
-                messages.error(request, 'Product & Project Management Department not found.')
-                return redirect('projects:review-project-request', request_id=project_request.id)
+                messages.error(
+                    request,
+                    'Product & Project Management Department not found.'
+                )
+                return redirect(
+                    'projects:review-project-request',
+                    request_id=project_request.id
+                )
 
             manager = department.manager
 
             if not manager or manager.role != 'MANAGER' or not manager.is_active:
-                messages.error(request, 'Please assign an active manager to the Product & Project Management Department.')
-                return redirect('projects:review-project-request', request_id=project_request.id)
+                messages.error(
+                    request,
+                    'Please assign an active manager to the Product & Project Management Department.'
+                )
+                return redirect(
+                    'projects:review-project-request',
+                    request_id=project_request.id
+                )
 
             with transaction.atomic():
-                Project.objects.create(
+                project = Project.objects.create(
                     company=company,
                     customer=project_request.requested_by if project_request.requested_by.role == 'CUSTOMER' else None,
                     project_request=project_request,
@@ -393,10 +569,41 @@ def review_project_request(request, request_id):
                     description=review_note or 'Approved by Business Owner and converted to an official company project.'
                 )
 
-            messages.success(request, f'"{project_request.title}" is now an official company project.')
+            if project_request.requested_by.role == 'CUSTOMER':
+                notification = Notification.objects.create(
+                    company=company,
+                    recipient=project_request.requested_by,
+                    sender=request.user,
+                    title='Project request approved',
+                    message=f'Your project request "{project_request.title}" has been converted into an official project.',
+                    priority='IMPORTANT',
+                    notification_type='PROJECT',
+                    link='/project-management/customer/projects/'
+                )
+
+                send_notification_to_user(notification)
+
+            notification = Notification.objects.create(
+                company=company,
+                recipient=manager,
+                sender=request.user,
+                title='New project assigned',
+                message=f'You have been assigned as project manager for "{project.title}".',
+                priority='IMPORTANT',
+                notification_type='PROJECT',
+                link='/project-management/manager/projects/'
+            )
+
+            send_notification_to_user(notification)
+
+            messages.success(
+                request,
+                f'"{project_request.title}" is now an official company project.'
+            )
             return redirect('projects:owner-projects-hub')
 
         elif action in ['APPROVED', 'UNDER_REVIEW', 'MORE_INFO', 'REJECTED']:
+
             project_request.status = action
             project_request.assigned_reviewer = request.user
             project_request.review_note = review_note
@@ -410,21 +617,44 @@ def review_project_request(request, request_id):
                 description=review_note or f'Status changed to {project_request.get_status_display()}.'
             )
 
-            messages.success(request, f'"{project_request.title}" has been approved successfully.')
+            if project_request.requested_by.role == 'CUSTOMER':
+                notification = Notification.objects.create(
+                    company=company,
+                    recipient=project_request.requested_by,
+                    sender=request.user,
+                    title=f'Project request {project_request.get_status_display()}',
+                    message=review_note or f'Your project request "{project_request.title}" is now {project_request.get_status_display()}.',
+                    priority='IMPORTANT',
+                    notification_type='PROJECT',
+                    link='/project-management/customer/projects/'
+                )
+
+                send_notification_to_user(notification)
+
+            messages.success(
+                request,
+                f'"{project_request.title}" status updated successfully.'
+            )
 
             if action == 'APPROVED':
                 return redirect('projects:owner-projects-hub')
 
-            return redirect('projects:review-project-request', request_id=project_request.id)
+            return redirect(
+                'projects:review-project-request',
+                request_id=project_request.id
+            )
 
-    return render(request, 'projects/owner/review_project_request.html', {
-        'project_request': project_request,
-        'attachments': project_request.attachments.all(),
-        'activities': project_request.activities.select_related('performed_by').all(),
-        'departments': departments,
-        'managers': managers,
-    })
-
+    return render(
+        request,
+        'projects/owner/review_project_request.html',
+        {
+            'project_request': project_request,
+            'attachments': project_request.attachments.all(),
+            'activities': project_request.activities.select_related('performed_by').all(),
+            'departments': departments,
+            'managers': managers,
+        }
+    )
 
 @login_required
 @require_POST
@@ -432,17 +662,42 @@ def update_project_status(request, project_id):
     if request.user.role != 'BUSINESS_OWNER':
         return redirect('dashboard-redirect')
 
-    project = get_object_or_404(Project, id=project_id, company=request.user.company)
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        company=request.user.company
+    )
+
     new_status = request.POST.get('status')
     valid_statuses = [choice[0] for choice in Project.STATUS_CHOICES]
 
     if new_status in valid_statuses:
-        project.status = new_status
-        project.save(update_fields=['status', 'updated_at'])
-        messages.success(request, f'"{project.title}" status updated to {project.get_status_display()}.')
+        old_status = project.status
+
+        if old_status != new_status:
+            project.status = new_status
+            project.save(update_fields=['status', 'updated_at'])
+
+            if project.customer:
+                notification = Notification.objects.create(
+                    company=project.company,
+                    recipient=project.customer,
+                    sender=request.user,
+                    title='Project status updated',
+                    message=f'The status of your project "{project.title}" has been changed to {project.get_status_display()}.',
+                    priority='IMPORTANT',
+                    notification_type='PROJECT',
+                    link='/project-management/customer/projects/'
+                )
+
+                send_notification_to_user(notification)
+
+        messages.success(
+            request,
+            f'"{project.title}" status updated to {project.get_status_display()}.'
+        )
 
     return redirect('projects:owner-projects-hub')
-
 
 @login_required
 @require_POST
@@ -555,7 +810,7 @@ def create_task(request):
     department = Department.objects.filter(id=department_id, company=company).first() if department_id else project.department
     assignee = User.objects.filter(id=assigned_to_id, company=company, role__in=['MANAGER', 'EMPLOYEE']).first() if assigned_to_id else None
 
-    Task.objects.create(
+    task = Task.objects.create(
         company=company,
         project=project,
         department=department,
@@ -567,6 +822,20 @@ def create_task(request):
         due_date=due_date,
     )
 
+    if assignee:
+        notification = Notification.objects.create(
+            company=company,
+            recipient=assignee,
+            sender=request.user,
+            title='New task assigned',
+            message=f'You have been assigned a new task: "{task.title}".',
+            priority='IMPORTANT',
+            notification_type='TASK',
+            link='/project-management/employee/tasks/'
+        )
+
+        send_notification_to_user(notification)
+
     messages.success(request, f'Task "{title}" created.')
     return redirect('projects:owner-tasks-board')
 
@@ -577,17 +846,41 @@ def update_task_status(request, task_id):
     if request.user.role != 'BUSINESS_OWNER':
         return redirect('dashboard-redirect')
 
-    task = get_object_or_404(Task, id=task_id, company=request.user.company)
+    task = get_object_or_404(
+        Task,
+        id=task_id,
+        company=request.user.company
+    )
+
     new_status = request.POST.get('status')
     valid_statuses = [choice[0] for choice in Task.STATUS_CHOICES]
 
     if new_status in valid_statuses:
         task.status = new_status
         task.save(update_fields=['status', 'updated_at'])
-        messages.success(request, f'Task "{task.title}" moved to {task.get_status_display()}.')
 
-    return redirect(request.META.get('HTTP_REFERER') or 'projects:owner-tasks-board')
+        if task.assigned_to:
+            notification = Notification.objects.create(
+                company=task.company,
+                recipient=task.assigned_to,
+                sender=request.user,
+                title='Task status updated',
+                message=f'The status of your task "{task.title}" has been changed to {task.get_status_display()}.',
+                priority='GENERAL',
+                notification_type='TASK',
+                link='/project-management/employee/tasks/'
+            )
 
+            send_notification_to_user(notification)
+
+        messages.success(
+            request,
+            f'Task "{task.title}" moved to {task.get_status_display()}.'
+        )
+
+    return redirect(
+        request.META.get('HTTP_REFERER') or 'projects:owner-tasks-board'
+    )
 
 @login_required
 @require_POST
@@ -781,7 +1074,7 @@ def manager_create_task(request):
             assignee_qs = assignee_qs.filter(department=dept)
         assignee = assignee_qs.first()
 
-    Task.objects.create(
+    task = Task.objects.create(
         company=request.user.company,
         project=project,
         department=dept or project.department,
@@ -791,8 +1084,22 @@ def manager_create_task(request):
         created_by=request.user,
         status='TODO',
         priority=priority if priority in dict(ProjectRequest.PRIORITY_CHOICES) else 'MEDIUM',
-        due_date=due_date,
+        due_date=due_date
     )
+
+    if assignee:
+        notification = Notification.objects.create(
+            company=task.company,
+            recipient=assignee,
+            sender=request.user,
+            title='New task assigned',
+            message=f'You have been assigned a new task: "{task.title}".',
+            priority='IMPORTANT',
+            notification_type='TASK',
+            link='/project-management/employee/tasks/'
+        )
+
+        send_notification_to_user(notification)
     messages.success(request, f'Task "{title}" created.')
     return redirect('projects:manager-tasks')
 
@@ -805,9 +1112,12 @@ def manager_update_task_status(request, task_id):
 
     dept = _get_manager_dept(request.user)
     tasks_qs = Task.objects.filter(company=request.user.company)
+
     if dept:
         tasks_qs = tasks_qs.filter(
-            Q(department=dept) | Q(project__department=dept) | Q(project__project_manager=request.user)
+            Q(department=dept) |
+            Q(project__department=dept) |
+            Q(project__project_manager=request.user)
         ).distinct()
 
     task = get_object_or_404(tasks_qs, id=task_id)
@@ -817,10 +1127,27 @@ def manager_update_task_status(request, task_id):
     if new_status in valid_statuses:
         task.status = new_status
         task.save(update_fields=['status', 'updated_at'])
-        messages.success(request, f'Task "{task.title}" moved to {task.get_status_display()}.')
+
+        if task.assigned_to:
+            notification = Notification.objects.create(
+                company=task.company,
+                recipient=task.assigned_to,
+                sender=request.user,
+                title='Task status updated',
+                message=f'The status of your task "{task.title}" has been changed to {task.get_status_display()}.',
+                priority='GENERAL',
+                notification_type='TASK',
+                link='/project-management/employee/tasks/'
+            )
+
+            send_notification_to_user(notification)
+
+        messages.success(
+            request,
+            f'Task "{task.title}" moved to {task.get_status_display()}.'
+        )
 
     return redirect('manager-dashboard')
-
 
 @login_required
 @require_POST
@@ -920,7 +1247,7 @@ def manager_create_work_package(request):
         is_active=True
     ).exclude(
         id=dept.id
-    ).first()
+    ).select_related('manager').first()
 
     if not target_department:
         messages.error(request, 'Please select a valid target department.')
@@ -937,7 +1264,7 @@ def manager_create_work_package(request):
         messages.error(request, 'Deadline cannot be before the start date.')
         return redirect('projects:manager-projects')
 
-    DepartmentWorkPackage.objects.create(
+    work_package = DepartmentWorkPackage.objects.create(
         project=project,
         department=target_department,
         title=title,
@@ -947,6 +1274,22 @@ def manager_create_work_package(request):
         deadline=deadline,
         created_by=request.user,
     )
+
+    target_manager = target_department.manager
+
+    if target_manager and target_manager.is_active:
+        notification = Notification.objects.create(
+            company=company,
+            recipient=target_manager,
+            sender=request.user,
+            title='New work package allocated',
+            message=f'A new work package "{work_package.title}" has been allocated to your department for project "{project.title}".',
+            priority='IMPORTANT',
+            notification_type='PROJECT',
+            link='/project-management/manager/projects/'
+        )
+
+        send_notification_to_user(notification)
 
     messages.success(
         request,
@@ -1412,12 +1755,23 @@ def manager_request_changes(request, task_id):
     task.status = 'IN_PROGRESS'
     task.save(update_fields=['status', 'updated_at'])
 
-    messages.success(
-        request,
-        f'Changes requested for "{task.title}".'
+    notification = Notification.objects.create(
+        company=company,
+        recipient=task.assigned_to,
+        sender=request.user,
+        title='Changes requested on your task',
+        message=f'Your task "{task.title}" needs changes. Feedback: {feedback}',
+        priority='IMPORTANT',
+        notification_type='REVISION',
+        link='/project-management/employee/rework-requests/'
     )
 
+    send_notification_to_user(notification)
+
+    messages.success(request, f'Changes requested for "{task.title}".')
+
     return redirect('projects:manager-task-reviews')
+
 
 @login_required
 def employee_rework_requests(request):
@@ -1479,6 +1833,148 @@ def employee_resubmit_revision(request, revision_id):
     revision.task.status = 'IN_REVIEW'
     revision.task.save(update_fields=['status', 'updated_at'])
 
+    if revision.requested_by:
+        notification = Notification.objects.create(
+            company=revision.task.company,
+            recipient=revision.requested_by,
+            sender=request.user,
+            title='Task revision resubmitted',
+            message=f'{request.user.username} has resubmitted the corrected work for "{revision.task.title}".',
+            priority='IMPORTANT',
+            notification_type='REVISION',
+            link='/project-management/manager/task-reviews/'
+        )
+
+        send_notification_to_user(notification)
+
+    messages.success(
+        request,
+        'Your corrected work has been resubmitted for review.'
+    )
+
+    return redirect('projects:employee-rework-requests')
+
+
+@login_required
+@require_POST
+def manager_approve_revision(request, revision_id):
+    if request.user.role != 'MANAGER':
+        return redirect('dashboard-redirect')
+
+    dept = _get_manager_dept(request.user)
+
+    revisions = TaskRevision.objects.filter(
+        task__company=request.user.company,
+        status='RESUBMITTED'
+    )
+
+    if dept:
+        revisions = revisions.filter(
+            Q(task__department=dept) |
+            Q(task__project__department=dept) |
+            Q(task__project__project_manager=request.user)
+        ).distinct()
+    else:
+        revisions = revisions.filter(
+            Q(task__created_by=request.user) |
+            Q(task__project__project_manager=request.user)
+        ).distinct()
+
+    revision = get_object_or_404(revisions, id=revision_id)
+
+    revision.status = 'APPROVED'
+    revision.reviewed_at = timezone.now()
+    revision.save(update_fields=['status', 'reviewed_at'])
+
+    task = revision.task
+    task.status = 'COMPLETED'
+    task.save(update_fields=['status', 'updated_at'])
+
+    if task.assigned_to:
+        notification = Notification.objects.create(
+            company=task.company,
+            recipient=task.assigned_to,
+            sender=request.user,
+            title='Revised work approved',
+            message=f'Your revised work for "{task.title}" has been approved.',
+            priority='IMPORTANT',
+            notification_type='REVISION',
+            link='/project-management/employee/tasks/'
+        )
+
+        send_notification_to_user(notification)
+
+    messages.success(request, f'Task "{task.title}" has been approved.')
+
+    return redirect('projects:manager-task-reviews')
+    
+    @login_required
+    def employee_rework_requests(request):
+        if request.user.role != 'EMPLOYEE':
+            return redirect('dashboard-redirect')
+
+        revisions = TaskRevision.objects.filter(
+            task__company=request.user.company,
+            task__assigned_to=request.user
+        ).select_related(
+            'task',
+            'task__project',
+            'requested_by'
+        ).order_by('-requested_at')
+
+        context = {
+            'revisions': revisions,
+            'pending_count': revisions.filter(status='PENDING').count(),
+            'resubmitted_count': revisions.filter(status='RESUBMITTED').count(),
+            'approved_count': revisions.filter(status='APPROVED').count(),
+        }
+
+        return render(
+            request,
+            'projects/employee/employee_rework_requests.html',
+            context
+        )
+
+
+    revision = get_object_or_404(
+        TaskRevision,
+        id=revision_id,
+        task__company=request.user.company,
+        task__assigned_to=request.user,
+        status='PENDING'
+    )
+
+    response = request.POST.get('employee_response', '').strip()
+
+    if not response:
+        messages.error(request, 'Please describe the corrections you made.')
+        return redirect('projects:employee-rework-requests')
+
+    revision.employee_response = response
+    revision.status = 'RESUBMITTED'
+    revision.resubmitted_at = timezone.now()
+    revision.save(update_fields=[
+        'employee_response',
+        'status',
+        'resubmitted_at'
+    ])
+
+    revision.task.status = 'IN_REVIEW'
+    revision.task.save(update_fields=['status', 'updated_at'])
+
+    notification = Notification.objects.create(
+        company=revision.task.company,
+        recipient=revision.requested_by,
+        sender=request.user,
+        title='Task revision resubmitted',
+        message=f'{request.user.username} has resubmitted the corrected work for "{revision.task.title}".',
+        priority='IMPORTANT',
+        notification_type='REVISION',
+        link='/project-management/manager/task-reviews/'
+    )
+
+    send_notification_to_user(notification)
+
     messages.success(
         request,
         'Your corrected work has been resubmitted for review.'
@@ -1517,12 +2013,26 @@ def manager_approve_revision(request, revision_id):
     revision.reviewed_at = timezone.now()
     revision.save(update_fields=['status', 'reviewed_at'])
 
-    revision.task.status = 'COMPLETED'
-    revision.task.save(update_fields=['status', 'updated_at'])
+    task = revision.task
+    task.status = 'COMPLETED'
+    task.save(update_fields=['status', 'updated_at'])
+
+    notification = Notification.objects.create(
+        company=task.company,
+        recipient=task.assigned_to,
+        sender=request.user,
+        title='Revised work approved',
+        message=f'Your revised work for "{task.title}" has been approved.',
+        priority='IMPORTANT',
+        notification_type='REVISION',
+        link='/project-management/employee/tasks/'
+    )
+
+    send_notification_to_user(notification)
 
     messages.success(
         request,
-        f'Task "{revision.task.title}" has been approved.'
+        f'Task "{task.title}" has been approved.'
     )
 
     return redirect('projects:manager-task-reviews')
@@ -1949,6 +2459,8 @@ def employee_submit_work(request, task_id):
     if task.department and task.department.manager_id:
         manager_ids.add(task.department.manager_id)
 
+    manager_ids.discard(None)
+
     managers = get_user_model().objects.filter(
         id__in=manager_ids,
         company=task.company,
@@ -1956,8 +2468,8 @@ def employee_submit_work(request, task_id):
         is_active=True
     )
 
-    Notification.objects.bulk_create([
-        Notification(
+    for manager in managers:
+        notification = Notification.objects.create(
             company=task.company,
             recipient=manager,
             sender=request.user,
@@ -1967,13 +2479,15 @@ def employee_submit_work(request, task_id):
             notification_type='TASK',
             link='/project-management/manager/task-reviews/'
         )
-        for manager in managers
-    ])
 
-    messages.success(request, 'Your work has been submitted successfully.')
+        send_notification_to_user(notification)
+
+    messages.success(
+        request,
+        'Your work has been submitted successfully.'
+    )
 
     return redirect('projects:employee-tasks')
-
 
 @login_required
 @require_POST
@@ -2073,7 +2587,7 @@ def manager_request_submission_changes(request, submission_id):
     task.status = 'IN_PROGRESS'
     task.save(update_fields=['status', 'updated_at'])
 
-    Notification.objects.create(
+    notification = Notification.objects.create(
         company=task.company,
         recipient=submission.submitted_by,
         sender=request.user,
@@ -2084,9 +2598,7 @@ def manager_request_submission_changes(request, submission_id):
         link='/project-management/employee/tasks/'
     )
 
-    messages.success(request, 'Changes requested. The employee has been notified.')
-    return redirect('projects:manager-task-reviews')
-
+    send_notification_to_user(notification)
 
 @login_required
 def manager_work_submissions(request):
@@ -2249,7 +2761,7 @@ def owner_project_quotation(request, project_id):
 def customer_accept_quotation(request, project_id):
 
     project = get_object_or_404(
-        Project.objects.select_related('commercial'),
+        Project.objects.select_related('company', 'customer'),
         id=project_id,
         customer=request.user
     )
@@ -2260,7 +2772,10 @@ def customer_accept_quotation(request, project_id):
     )
 
     if commercial.quote_status != 'SENT':
-        messages.error(request, 'This quotation is not available for acceptance.')
+        messages.error(
+            request,
+            'This quotation is not available for acceptance.'
+        )
         return redirect('projects:customer-projects')
 
     commercial.quote_status = 'ACCEPTED'
@@ -2271,7 +2786,33 @@ def customer_accept_quotation(request, project_id):
         'updated_at'
     ])
 
-    messages.success(request, 'Quotation accepted successfully.')
+    owner = get_user_model().objects.filter(
+        company=project.company,
+        role='BUSINESS_OWNER',
+        is_active=True
+    ).first()
+
+    if owner:
+        notification = Notification.objects.create(
+            company=project.company,
+            recipient=owner,
+            sender=request.user,
+            title='Quotation accepted',
+            message=(
+                f'{request.user.username} accepted the quotation '
+                f'for "{project.title}".'
+            ),
+            priority='IMPORTANT',
+            notification_type='PROJECT',
+            link='/project-management/owner/projects/'
+        )
+
+        send_notification_to_user(notification)
+
+    messages.success(
+        request,
+        'Quotation accepted successfully.'
+    )
 
     return redirect('projects:customer-projects')
 
@@ -2281,7 +2822,7 @@ def customer_accept_quotation(request, project_id):
 def customer_decline_quotation(request, project_id):
 
     project = get_object_or_404(
-        Project,
+        Project.objects.select_related('company', 'customer'),
         id=project_id,
         customer=request.user
     )
@@ -2292,15 +2833,152 @@ def customer_decline_quotation(request, project_id):
     )
 
     if commercial.quote_status != 'SENT':
-        messages.error(request, 'This quotation cannot be declined.')
+        messages.error(
+            request,
+            'This quotation is not available for declining.'
+        )
         return redirect('projects:customer-projects')
 
     commercial.quote_status = 'DECLINED'
     commercial.save(update_fields=['quote_status', 'updated_at'])
 
-    messages.success(request, 'Quotation declined.')
+    owner = get_user_model().objects.filter(
+        company=project.company,
+        role='BUSINESS_OWNER',
+        is_active=True
+    ).first()
+
+    if owner:
+        notification = Notification.objects.create(
+            company=project.company,
+            recipient=owner,
+            sender=request.user,
+            title='Quotation declined',
+            message=(
+                f'{request.user.username} declined the quotation '
+                f'for "{project.title}".'
+            ),
+            priority='IMPORTANT',
+            notification_type='PROJECT',
+            link='/project-management/owner/projects/'
+        )
+
+        send_notification_to_user(notification)
+
+    messages.success(
+        request,
+        'You have declined the quotation.'
+    )
 
     return redirect('projects:customer-projects')
+
+@login_required
+def customer_submit_payment(request, project_id, milestone_id):
+
+    project = get_object_or_404(
+        Project.objects.select_related('commercial'),
+        id=project_id,
+        customer=request.user
+    )
+
+    if project.commercial.quote_status != 'ACCEPTED':
+        messages.error(request, 'Accept the quotation before making payments.')
+        return redirect('projects:customer-projects')
+
+    milestone = get_object_or_404(
+        ProjectPaymentMilestone,
+        id=milestone_id,
+        project=project
+    )
+
+    milestones = list(project.payment_milestones.order_by('id'))
+
+    next_payment = next(
+        (item for item in milestones if item.status != 'VERIFIED'),
+        None
+    )
+
+    if next_payment is None or next_payment.id != milestone.id:
+        messages.error(request, 'This payment is not currently available.')
+        return redirect('projects:customer-projects')
+
+    if milestone.status not in ['REQUESTED', 'REJECTED']:
+        messages.error(
+            request,
+            'The owner has not requested this payment yet.'
+        )
+        return redirect('projects:customer-projects')
+
+    if milestone.stage == 'FINAL' and project.status != 'COMPLETED':
+        messages.error(
+            request,
+            'Final payment is available only after project completion.'
+        )
+        return redirect('projects:customer-projects')
+
+    if request.method == 'POST':
+
+        if milestone.status not in ['REQUESTED', 'REJECTED']:
+            messages.error(
+                request,
+                'This payment has not been requested or has already been submitted.'
+            )
+            return redirect('projects:customer-projects')
+
+        reference = request.POST.get('transaction_reference', '').strip()
+        note = request.POST.get('customer_note', '').strip()
+        proof = request.FILES.get('payment_proof')
+
+        if not reference:
+            messages.error(request, 'Please enter the transaction reference.')
+            return redirect(
+                'projects:customer-submit-payment',
+                project_id=project.id,
+                milestone_id=milestone.id
+            )
+
+        milestone.transaction_reference = reference
+        milestone.customer_note = note
+        milestone.payment_proof = proof
+        milestone.status = 'SUBMITTED'
+        milestone.submitted_at = timezone.now()
+        milestone.owner_note = ''
+        milestone.verified_by = None
+        milestone.verified_at = None
+
+        milestone.save()
+
+        owner = get_user_model().objects.filter(
+            company=project.company,
+            role='BUSINESS_OWNER',
+            is_active=True
+        ).first()
+
+        if owner:
+            notification = Notification.objects.create(
+                company=project.company,
+                recipient=owner,
+                sender=request.user,
+                title='Payment submitted for verification',
+                message=f'{request.user.username} submitted a payment for the {milestone.stage} milestone of "{project.title}".',
+                priority='IMPORTANT',
+                notification_type='PROJECT',
+                link='/project-management/owner/projects/'
+            )
+
+            send_notification_to_user(notification)
+
+        messages.success(request, 'Payment submitted for verification.')
+        return redirect('projects:customer-projects')
+
+    return render(
+        request,
+        'projects/customer/submit_payment.html',
+        {
+            'project': project,
+            'milestone': milestone,
+        }
+    )
 
 @login_required
 def customer_submit_payment(request, project_id, milestone_id):
@@ -2411,19 +3089,27 @@ def owner_project_payments(request):
         }
     )
 
-def owner_verify_project_payment(request, milestone_id):
+@login_required
+@require_POST
+def owner_verify_project_payment(request, project_id, milestone_id):
 
     if request.user.role != 'BUSINESS_OWNER':
         return redirect('dashboard-redirect')
 
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        company=request.user.company
+    )
+
     milestone = get_object_or_404(
-        ProjectPaymentMilestone.objects.select_related('project'),
+        ProjectPaymentMilestone,
         id=milestone_id,
-        project__company=request.user.company
+        project=project
     )
 
     if milestone.status != 'SUBMITTED':
-        messages.error(request, 'This payment is not awaiting verification.')
+        messages.error(request, 'This payment is not waiting for verification.')
         return redirect('projects:owner-projects-hub')
 
     action = request.POST.get('action')
@@ -2431,13 +3117,12 @@ def owner_verify_project_payment(request, milestone_id):
 
     if action == 'VERIFY':
 
-        earlier_payments = ProjectPaymentMilestone.objects.filter(
-            project=milestone.project,
+        previous_pending = project.payment_milestones.filter(
             id__lt=milestone.id
-        ).exclude(status='VERIFIED')
+        ).exclude(status='VERIFIED').exists()
 
-        if earlier_payments.exists():
-            messages.error(request, 'Verify earlier payments first.')
+        if previous_pending:
+            messages.error(request, 'Verify the previous payments first.')
             return redirect('projects:owner-projects-hub')
 
         milestone.status = 'VERIFIED'
@@ -2446,18 +3131,50 @@ def owner_verify_project_payment(request, milestone_id):
         milestone.owner_note = owner_note
         milestone.save()
 
-        messages.success(request, 'Payment verified successfully.')
+        notification_title = 'Payment verified'
+        notification_message = (
+            f'Your payment for the {milestone.stage} milestone '
+            f'of "{project.title}" has been verified.'
+        )
 
     elif action == 'REJECT':
+
+        if not owner_note:
+            messages.error(request, 'Please provide a reason for rejecting the payment.')
+            return redirect('projects:owner-projects-hub')
 
         milestone.status = 'REJECTED'
         milestone.owner_note = owner_note
         milestone.save()
 
-        messages.warning(request, 'Payment rejected.')
+        notification_title = 'Payment rejected'
+        notification_message = (
+            f'Your payment for the {milestone.stage} milestone '
+            f'of "{project.title}" was rejected. Reason: {owner_note}'
+        )
 
     else:
         messages.error(request, 'Invalid payment action.')
+        return redirect('projects:owner-projects-hub')
+
+    if project.customer:
+        notification = Notification.objects.create(
+            company=project.company,
+            recipient=project.customer,
+            sender=request.user,
+            title=notification_title,
+            message=notification_message,
+            priority='IMPORTANT',
+            notification_type='PROJECT',
+            link='/project-management/customer/projects/'
+        )
+
+        send_notification_to_user(notification)
+
+    if action == 'VERIFY':
+        messages.success(request, 'Payment verified successfully.')
+    else:
+        messages.success(request, 'Payment rejected.')
 
     return redirect('projects:owner-projects-hub')
 
@@ -2504,9 +3221,226 @@ def owner_send_payment_request(request, milestone_id):
     milestone.status = 'REQUESTED'
     milestone.save(update_fields=['status', 'updated_at'])
 
+    if project.customer:
+        notification = Notification.objects.create(
+            company=project.company,
+            recipient=project.customer,
+            sender=request.user,
+            title='Payment request received',
+            message=f'The Business Owner has requested payment for "{milestone.title}" in project "{project.title}".',
+            priority='IMPORTANT',
+            notification_type='PROJECT',
+            link='/project-management/customer/projects/'
+        )
+
+        send_notification_to_user(notification)
+
     messages.success(
         request,
         f'{milestone.title} request sent to the customer.'
     )
 
     return redirect('projects:owner-projects-hub')
+
+@login_required
+@require_POST
+def create_razorpay_order(request, project_id, milestone_id):
+
+    project = get_object_or_404(
+        Project,
+        id=project_id,
+        customer=request.user
+    )
+
+    milestone = get_object_or_404(
+        ProjectPaymentMilestone,
+        id=milestone_id,
+        project=project
+    )
+
+    # Check quotation acceptance
+    if project.commercial.quote_status != 'ACCEPTED':
+        return JsonResponse({
+            'success': False,
+            'message': 'Quotation has not been accepted.'
+        }, status=400)
+
+    # Check payment eligibility
+    if milestone.status != 'REQUESTED':
+        return JsonResponse({
+            'success': False,
+            'message': 'This milestone is not available for payment.'
+        }, status=400)
+
+    # Check previous milestones
+    previous_milestones = ProjectPaymentMilestone.objects.filter(
+        project=project,
+        id__lt=milestone.id
+    )
+
+    if previous_milestones.exclude(
+        status__in=['PAID', 'VERIFIED']
+    ).exists():
+        return JsonResponse({
+            'success': False,
+            'message': 'Previous milestone payment is pending.'
+        }, status=400)
+
+    # Final payment restriction
+    if milestone.stage == 'FINAL' and project.status != 'COMPLETED':
+        return JsonResponse({
+            'success': False,
+            'message': 'Final payment is available after project completion.'
+        }, status=400)
+
+    amount_paise = int(
+        Decimal(str(milestone.amount)) * 100
+    )
+
+    if amount_paise <= 0:
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid payment amount.'
+        }, status=400)
+
+    try:
+
+        razorpay_order = razorpay_client.order.create({
+            'amount': amount_paise,
+            'currency': 'INR',
+            'receipt': f'project_{project.id}_milestone_{milestone.id}',
+        })
+
+        RazorpayPayment.objects.create(
+            milestone=milestone,
+            customer=request.user,
+            razorpay_order_id=razorpay_order['id'],
+            amount_paise=amount_paise,
+            currency='INR'
+        )
+
+        return JsonResponse({
+            'success': True,
+            'order_id': razorpay_order['id'],
+            'amount': amount_paise,
+            'currency': 'INR',
+            'key': settings.RAZORPAY_KEY_ID,
+            'customer_name': request.user.get_full_name(),
+            'customer_email': request.user.email,
+        })
+
+    except Exception as e:
+
+        return JsonResponse({
+            'success': False,
+            'message': 'Unable to create payment order.'
+        }, status=500)
+
+@login_required
+@require_POST
+def verify_razorpay_payment(request):
+
+    try:
+        data = json.loads(request.body)
+
+        razorpay_order_id = data.get('razorpay_order_id')
+        razorpay_payment_id = data.get('razorpay_payment_id')
+        razorpay_signature = data.get('razorpay_signature')
+
+        if not all([
+            razorpay_order_id,
+            razorpay_payment_id,
+            razorpay_signature
+        ]):
+            return JsonResponse({
+                'success': False,
+                'message': 'Missing payment details.'
+            }, status=400)
+
+        payment = get_object_or_404(
+            RazorpayPayment,
+            razorpay_order_id=razorpay_order_id,
+            customer=request.user
+        )
+
+        if payment.status == 'PAID':
+            return JsonResponse({
+                'success': True,
+                'message': 'Payment already verified.'
+            })
+
+        razorpay_client.utility.verify_payment_signature({
+            'razorpay_order_id': razorpay_order_id,
+            'razorpay_payment_id': razorpay_payment_id,
+            'razorpay_signature': razorpay_signature
+        })
+
+        with transaction.atomic():
+
+            payment = RazorpayPayment.objects.select_for_update().get(
+                id=payment.id
+            )
+
+            if payment.status == 'PAID':
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Payment already verified.'
+                })
+
+            if payment.status != 'CREATED':
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Payment is not in a valid state.'
+                }, status=400)
+
+            payment.razorpay_payment_id = razorpay_payment_id
+            payment.razorpay_signature = razorpay_signature
+            payment.status = 'PAID'
+            payment.paid_at = timezone.now()
+            payment.save()
+
+            milestone = ProjectPaymentMilestone.objects.select_for_update().get(
+                id=payment.milestone_id
+            )
+
+            milestone.status = 'PAID'
+            milestone.save(update_fields=['status'])
+
+        project = milestone.project
+
+        owner = get_user_model().objects.filter(
+            company=project.company,
+            role='BUSINESS_OWNER',
+            is_active=True
+        ).first()
+
+        if owner:
+            notification = Notification.objects.create(
+                company=project.company,
+                recipient=owner,
+                sender=request.user,
+                title='Payment received',
+                message=f'{request.user.username} completed the Razorpay payment for "{milestone.title}" in project "{project.title}".',
+                priority='IMPORTANT',
+                notification_type='PROJECT',
+                link='/project-management/owner/projects/'
+            )
+
+            send_notification_to_user(notification)
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Payment verified successfully.'
+        })
+
+    except razorpay.errors.SignatureVerificationError:
+        return JsonResponse({
+            'success': False,
+            'message': 'Payment signature verification failed.'
+        }, status=400)
+
+    except Exception:
+        return JsonResponse({
+            'success': False,
+            'message': 'Unable to verify payment.'
+        }, status=500)

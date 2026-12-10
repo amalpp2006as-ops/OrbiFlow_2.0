@@ -15,165 +15,636 @@ Project Quotation
 <style>
     .quote-shell {
         color: #E7EDF7;
+        max-width: 1250px;
+        margin: auto;
+        font-size: 13px;
+    }
+
+    .quote-shell * {
+        box-sizing: border-box;
+    }
+
+    .quote-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .quote-back {
+        color: #8EACF5;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .quote-back:hover {
+        color: #B6C9FF;
+    }
+
+    .quote-page-label {
+        color: #8191A9;
+        font-size: 10px;
+        letter-spacing: .8px;
+        text-transform: uppercase;
     }
 
     .quote-panel {
-        background: rgba(25, 39, 61, 0.92);
+        background: #19273D;
         border: 1px solid #30415C;
-        border-radius: 14px;
-        padding: 24px;
-        margin-bottom: 24px;
+        border-radius: 11px;
+        padding: 17px 19px;
+        margin-bottom: 13px;
     }
 
-    .quote-panel h5 {
+    .quote-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 11px;
+        margin-bottom: 13px;
+        border-bottom: 1px solid #30415C;
+    }
+
+    .quote-heading-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quote-section-number {
+        width: 27px;
+        height: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(142, 172, 245, .12);
+        border: 1px solid rgba(142, 172, 245, .22);
+        border-radius: 7px;
+        color: #AFC5FA;
+        font-size: 11px;
+        font-weight: 750;
+        flex-shrink: 0;
+    }
+
+    .quote-panel-title {
         color: #E7EDF7;
+        font-size: 14px;
         font-weight: 700;
-        margin-bottom: 18px;
+        margin: 0;
+    }
+
+    .quote-panel-subtitle {
+        color: #8191A9;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .quote-panel-icon {
+        color: #8EACF5;
+        font-size: 16px;
+    }
+
+    .quote-project-card {
+        background: #111E32;
+        border: 1px solid #2B3D57;
+        border-radius: 9px;
+        padding: 13px 15px;
+    }
+
+    .quote-project-main {
+        margin-bottom: 12px;
+    }
+
+    .quote-project-name {
+        color: #F0F3FA;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 3px;
+        overflow-wrap: anywhere;
+    }
+
+    .quote-project-caption {
+        color: #8191A9;
+        font-size: 10px;
+    }
+
+    .quote-info-item {
+        border-top: 1px solid #293B54;
+        padding-top: 10px;
+    }
+
+    .quote-info-label {
+        display: block;
+        color: #8191A9;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        margin-bottom: 5px;
+    }
+
+    .quote-info-value {
+        color: #E7EDF7;
+        font-size: 12px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .quote-status {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: rgba(142, 172, 245, .12);
+        border: 1px solid rgba(142, 172, 245, .2);
+        color: #AFC5FA;
+        font-size: 10px;
+        font-weight: 700;
     }
 
     .quote-label {
         display: block;
-        color: #AAB8CC;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 7px;
+        color: #B5C1D2;
+        font-size: 11px;
+        font-weight: 650;
+        margin-bottom: 6px;
     }
 
     .quote-input {
         width: 100%;
-        background: #16263D;
-        border: 1px solid #30415C;
-        border-radius: 8px;
-        padding: 11px 13px;
-        color: #E7EDF7;
+        background: #111E32 !important;
+        border: 1px solid #354963 !important;
+        border-radius: 7px !important;
+        padding: 9px 11px !important;
+        color: #E7EDF7 !important;
+        font-size: 12px !important;
         outline: none;
-        margin-bottom: 18px;
+        box-shadow: none !important;
     }
 
     .quote-input:focus {
-        border-color: #dfa667;
+        border-color: #8EACF5 !important;
+        box-shadow: 0 0 0 2px rgba(142, 172, 245, .08) !important;
     }
 
-    .quote-help {
-        color: #AAB8CC;
-        font-size: 12px;
-        margin-top: -12px;
-        margin-bottom: 18px;
+    .quote-input::placeholder {
+        color: #687B95;
+    }
+
+    .quote-input option {
+        background: #111E32;
+        color: #E7EDF7;
+    }
+
+    textarea.quote-input {
+        min-height: 65px;
+        resize: vertical;
+    }
+
+    .quote-form-group {
+        margin-bottom: 14px;
+    }
+
+    .quote-amount-box {
+        background: #111E32;
+        border: 1px solid #354963;
+        border-left: 3px solid #8EACF5;
+        border-radius: 8px;
+        padding: 12px 14px;
+    }
+
+    .quote-amount-input {
+        font-size: 17px !important;
+        font-weight: 750;
+    }
+
+    .quote-currency {
+        color: #8EACF5;
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .quote-milestone-card {
+        background: #111E32;
+        border: 1px solid #30415C;
+        border-radius: 9px;
+        padding: 12px;
+        height: 100%;
+    }
+
+    .quote-milestone-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 11px;
+    }
+
+    .quote-milestone-name {
+        color: #E7EDF7;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .quote-milestone-icon {
+        color: #8EACF5;
+        font-size: 13px;
+    }
+
+    .quote-milestone-card .quote-input {
+        text-align: center;
+        font-weight: 750;
+        font-size: 14px !important;
+        padding: 8px !important;
+    }
+
+    .quote-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: #111E32;
+        border: 1px solid #30415C;
+        border-radius: 8px;
+        padding: 10px 13px;
+        margin-top: 11px;
+    }
+
+    .quote-summary-label {
+        color: #C4D0E1;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .quote-summary-caption {
+        color: #8191A9;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .quote-summary-value {
+        color: #AFC5FA;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .quote-percentage-message {
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .quote-percentage-message.valid {
+        color: #55D6A0;
+    }
+
+    .quote-percentage-message.invalid {
+        color: #FF777F;
+    }
+
+    .quote-note {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        background: rgba(142, 172, 245, .07);
+        border: 1px solid rgba(142, 172, 245, .18);
+        border-radius: 7px;
+        padding: 10px 12px;
+        color: #AFC5FA;
+        font-size: 11px;
+        line-height: 1.5;
+        margin-bottom: 14px;
+    }
+
+    .quote-note i {
+        margin-top: 2px;
+    }
+
+    .quote-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        border-top: 1px solid #30415C;
+        padding-top: 13px;
+        margin-top: 12px;
     }
 
     .quote-btn {
-        background: #dfa667;
-        color: #111827;
-        border: none;
-        border-radius: 8px;
-        padding: 11px 20px;
-        font-weight: 700;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        background: #8EACF5;
+        color: #101B2D !important;
+        border: 1px solid #8EACF5;
+        border-radius: 7px;
+        padding: 8px 13px;
+        font-size: 11px;
+        font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
     }
 
     .quote-btn:hover {
-        background: #edbd86;
+        background: #AFC5FA;
+        border-color: #AFC5FA;
     }
 
-    .quote-back {
-        color: #dfa667;
+    .quote-btn:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+    }
+
+    .quote-cancel {
+        color: #AAB8CC;
+        border: 1px solid #40516A;
+        background: transparent;
+        border-radius: 7px;
+        padding: 7px 12px;
+        font-size: 11px;
         text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
+        cursor: pointer;
     }
 
-    .quote-back:hover {
-        color: #edbd86;
+    .quote-cancel:hover {
+        color: #E7EDF7;
+        border-color: #8EACF5;
+    }
+
+    .quote-table-wrap {
+        width: 100%;
+        overflow-x: auto;
     }
 
     .quote-table {
         width: 100%;
         border-collapse: collapse;
-    }
-
-    .quote-table th,
-    .quote-table td {
-        padding: 12px;
-        border-bottom: 1px solid #30415C;
-        text-align: left;
-        font-size: 13px;
+        min-width: 480px;
     }
 
     .quote-table th {
-        color: #AAB8CC;
+        background: #111E32;
+        color: #8191A9;
+        padding: 10px 12px;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: .7px;
         text-transform: uppercase;
-        font-size: 11px;
+        text-align: left;
+        border-bottom: 1px solid #30415C;
     }
 
     .quote-table td {
+        padding: 11px 12px;
         color: #E7EDF7;
+        font-size: 11px;
+        border-bottom: 1px solid #293B54;
     }
 
-    .quote-note {
-        background: rgba(223, 166, 103, 0.10);
-        border: 1px solid rgba(223, 166, 103, 0.3);
-        color: #edbd86;
-        padding: 13px;
-        border-radius: 8px;
+    .quote-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .quote-stage {
+        font-weight: 700;
+    }
+
+    .quote-payment-status {
+        display: inline-block;
+        background: rgba(142, 172, 245, .12);
+        color: #AFC5FA;
+        border: 1px solid rgba(142, 172, 245, .18);
+        border-radius: 20px;
+        padding: 4px 8px;
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* SAVED QUOTATION */
+
+    .quote-saved-box {
+        background: #111E32;
+        border: 1px solid #30415C;
+        border-radius: 9px;
+        padding: 15px;
+    }
+
+    .quote-saved-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+        flex-wrap: wrap;
+    }
+
+    .quote-saved-title {
+        color: #E7EDF7;
         font-size: 13px;
-        margin-bottom: 20px;
+        font-weight: 750;
+        margin: 0;
     }
 
-    @media(max-width: 600px) {
+    .quote-saved-amount {
+        color: #AFC5FA;
+        font-size: 22px;
+        font-weight: 800;
+        margin-top: 4px;
+    }
+
+    .quote-saved-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: 12px;
+    }
+
+    .quote-saved-item {
+        background: #19273D;
+        border: 1px solid #30415C;
+        border-radius: 7px;
+        padding: 10px;
+    }
+
+    .quote-saved-item span {
+        display: block;
+        color: #8191A9;
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 5px;
+    }
+
+    .quote-saved-item strong {
+        color: #E7EDF7;
+        font-size: 12px;
+    }
+
+    .quote-saved-terms {
+        border-top: 1px solid #30415C;
+        margin-top: 13px;
+        padding-top: 11px;
+    }
+
+    .quote-saved-terms p {
+        color: #C4D0E1;
+        font-size: 11px;
+        line-height: 1.6;
+        margin: 5px 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .quote-edit-btn {
+        background: transparent;
+        color: #AFC5FA !important;
+        border: 1px solid #526B95;
+        border-radius: 7px;
+        padding: 7px 11px;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .quote-edit-btn:hover {
+        background: rgba(142, 172, 245, .1);
+        border-color: #8EACF5;
+    }
+
+    .quote-hidden {
+        display: none !important;
+    }
+
+    @media(max-width: 767px) {
         .quote-panel {
-            padding: 17px;
+            padding: 13px;
         }
 
-        .quote-table {
-            min-width: 500px;
+        .quote-page-label {
+            display: none;
         }
 
-        .quote-table-wrap {
-            overflow-x: auto;
+        .quote-project-name {
+            font-size: 15px;
+        }
+
+        .quote-actions {
+            flex-direction: column-reverse;
+        }
+
+        .quote-actions button,
+        .quote-actions a {
+            width: 100%;
+            text-align: center;
+        }
+
+        .quote-summary-value {
+            font-size: 16px;
+        }
+
+        .quote-saved-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 
+
 <div class="quote-shell">
 
-    <div class="mb-4">
-        <a href="{% url 'projects:owner-projects-hub' %}" class="quote-back">
-            ← Back to Projects
+    <!-- HEADER -->
+
+    <div class="quote-topbar">
+
+        <a href="{% url 'projects:owner-projects-hub' %}"
+           class="quote-back">
+            <i class="fa fa-arrow-left"></i>
+            Back to Projects
         </a>
+
+        <span class="quote-page-label">
+            Commercial Management / Quotation
+        </span>
+
     </div>
+
+
+    <!-- PROJECT OVERVIEW -->
 
     <div class="quote-panel">
 
-        <h5>Project Information</h5>
+        <div class="quote-panel-header">
 
-        <div class="row">
+            <div class="quote-heading-group">
+                <div class="quote-section-number">01</div>
 
-            <div class="col-md-6 mb-3">
-                <div class="quote-label">Project</div>
-                <div>{{ project.title }}</div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <div class="quote-label">Customer</div>
                 <div>
-                    {{ project.customer.get_full_name|default:project.customer.username }}
+                    <h5 class="quote-panel-title">Project Overview</h5>
+                    <div class="quote-panel-subtitle">
+                        Project and customer details
+                    </div>
                 </div>
             </div>
 
-            <div class="col-md-6 mb-3">
-                <div class="quote-label">Project Status</div>
-                <div>{{ project.get_status_display }}</div>
+            <i class="fa fa-briefcase quote-panel-icon"></i>
+
+        </div>
+
+        <div class="quote-project-card">
+
+            <div class="quote-project-main">
+
+                <div class="quote-project-name">
+                    {{ project.title }}
+                </div>
+
+                <div class="quote-project-caption">
+                    Project quotation and payment configuration
+                </div>
+
             </div>
 
-            <div class="col-md-6 mb-3">
-                <div class="quote-label">Quotation Status</div>
-                <div>
-                    {% if commercial %}
-                        {{ commercial.get_quote_status_display }}
-                    {% else %}
-                        Not Created
-                    {% endif %}
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="quote-info-item">
+                        <span class="quote-info-label">Customer</span>
+                        <div class="quote-info-value">
+                            {{ project.customer.get_full_name|default:project.customer.username }}
+                        </div>
+                    </div>
                 </div>
+
+                <div class="col-md-4">
+                    <div class="quote-info-item">
+                        <span class="quote-info-label">Project Status</span>
+                        <div class="quote-info-value">
+                            {{ project.get_status_display }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="quote-info-item">
+                        <span class="quote-info-label">Quotation Status</span>
+                        <div class="quote-info-value">
+
+                            {% if commercial %}
+                                <span class="quote-status">
+                                    {{ commercial.get_quote_status_display }}
+                                </span>
+                            {% else %}
+                                <span class="quote-status">Not Created</span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
         </div>
@@ -181,108 +652,318 @@ Project Quotation
     </div>
 
 
+    <!-- QUOTATION -->
+
     <div class="quote-panel">
 
-        <h5>Create Project Quotation</h5>
+        <div class="quote-panel-header">
+
+            <div class="quote-heading-group">
+                <div class="quote-section-number">02</div>
+
+                <div>
+                    <h5 class="quote-panel-title">
+                        {% if commercial %}
+                            Saved Quotation
+                        {% else %}
+                            Quotation Configuration
+                        {% endif %}
+                    </h5>
+
+                    <div class="quote-panel-subtitle">
+                        {% if commercial %}
+                            Review or update the existing quotation
+                        {% else %}
+                            Set project amount and payment allocation
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <i class="fa fa-file-invoice-dollar quote-panel-icon"></i>
+
+        </div>
+
+
+        {% if commercial %}
+
+        <!-- READ-ONLY SAVED QUOTATION -->
+
+        <div id="savedQuotation" class="quote-saved-box">
+
+            <div class="quote-saved-heading">
+
+                <div>
+                    <div class="quote-info-label">Total Project Amount</div>
+
+                    <div class="quote-saved-amount">
+                        ₹{{ commercial.total_amount }}
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="quote-edit-btn"
+                        id="editQuotation">
+
+                    <i class="fa fa-pen"></i>
+                    Edit Quotation
+
+                </button>
+
+            </div>
+
+
+            <div class="quote-info-label">
+                Payment Milestones
+            </div>
+
+            <div class="quote-saved-grid">
+
+                {% for milestone in milestones %}
+
+                <div class="quote-saved-item">
+
+                    <span>{{ milestone.title }}</span>
+
+                    <strong>
+                        {{ milestone.percentage }}%
+                        &nbsp;·&nbsp;
+                        ₹{{ milestone.amount }}
+                    </strong>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="quote-saved-terms">
+
+                <div class="quote-info-label">
+                    Payment Terms and Conditions
+                </div>
+
+                <p>{% if commercial.payment_terms %}{{ commercial.payment_terms }}{% else %}No payment terms added.{% endif %}</p>
+
+            </div>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- FIRST-TIME QUOTATION NOTICE -->
 
         <div class="quote-note">
-            Set the total project price and divide it into three payment
-            milestones. The percentages must add up to exactly 100%.
+            <i class="fa fa-circle-info"></i>
+
+            <div>
+                <strong>Payment allocation:</strong>
+                The three milestone percentages must add up to exactly 100%.
+            </div>
         </div>
 
-        <form method="POST">
+        {% endif %}
 
-            {% csrf_token %}
 
-            <div class="row">
+        <!-- QUOTATION FORM -->
 
-                <div class="col-md-12">
-                    <label class="quote-label">
-                        Total Project Amount (₹)
-                    </label>
+        <div id="quotationEditor"
+             {% if commercial %}class="quote-hidden"{% endif %}>
 
-                    <input
-                        type="number"
-                        name="total_amount"
-                        class="quote-input"
-                        min="0.01"
-                        step="0.01"
-                        value="{% if commercial %}{{ commercial.total_amount }}{% endif %}"
-                        placeholder="Enter total quotation amount"
-                        required
-                    >
+            {% if commercial %}
+
+            <div class="quote-note">
+                <i class="fa fa-pen-to-square"></i>
+
+                <div>
+                    You are editing the existing quotation.
+                    Save your changes to update the quotation.
                 </div>
+            </div>
 
-                <div class="col-md-4">
+            {% endif %}
 
-                    <label class="quote-label">
-                        Advance Payment (%)
-                    </label>
 
-                    <input
-                        type="number"
-                        name="advance_percentage"
-                        class="quote-input"
-                        min="0.01"
-                        max="99.99"
-                        step="0.01"
-                        value="30"
-                        required
-                    >
+            <form method="POST" id="quotationForm">
 
-                    <div class="quote-help">
-                        Paid before project work begins.
+                {% csrf_token %}
+
+
+                <!-- AMOUNT -->
+
+                <div class="quote-form-group">
+
+                    <div class="quote-amount-box">
+
+                        <label class="quote-label">
+                            Total Project Amount (₹)
+                        </label>
+
+                        <div class="quote-currency">
+                            <i class="fa fa-indian-rupee-sign"></i>
+                            PROJECT VALUE
+                        </div>
+
+                        <input
+                            type="number"
+                            name="total_amount"
+                            id="totalAmount"
+                            class="quote-input quote-amount-input"
+                            min="0.01"
+                            step="0.01"
+                            value="{% if commercial %}{{ commercial.total_amount }}{% endif %}"
+                            placeholder="Enter total project amount"
+                            required
+                        >
+
                     </div>
 
                 </div>
 
-                <div class="col-md-4">
+
+                <!-- MILESTONES -->
+
+                <div class="quote-form-group">
 
                     <label class="quote-label">
-                        Development Payment (%)
+                        Payment Milestones
                     </label>
 
-                    <input
-                        type="number"
-                        name="development_percentage"
-                        class="quote-input"
-                        min="0.01"
-                        max="99.99"
-                        step="0.01"
-                        value="40"
-                        required
-                    >
+                    <div class="row g-2">
 
-                    <div class="quote-help">
-                        Paid at the agreed development milestone.
+                        <div class="col-md-4">
+
+                            <div class="quote-milestone-card">
+
+                                <div class="quote-milestone-top">
+                                    <span class="quote-milestone-name">
+                                        Advance Payment
+                                    </span>
+
+                                    <i class="fa fa-wallet quote-milestone-icon"></i>
+                                </div>
+
+                                <input
+                                    type="number"
+                                    name="advance_percentage"
+                                    id="advancePercentage"
+                                    class="quote-input percentage-input"
+                                    min="0.01"
+                                    max="99.99"
+                                    step="0.01"
+                                    value="{% if milestones %}{{ milestones.0.percentage }}{% else %}30{% endif %}"
+                                    required
+                                >
+
+                                <div class="quote-help">
+                                    Before development begins.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <div class="quote-milestone-card">
+
+                                <div class="quote-milestone-top">
+                                    <span class="quote-milestone-name">
+                                        Development Payment
+                                    </span>
+
+                                    <i class="fa fa-code quote-milestone-icon"></i>
+                                </div>
+
+                                <input
+                                    type="number"
+                                    name="development_percentage"
+                                    id="developmentPercentage"
+                                    class="quote-input percentage-input"
+                                    min="0.01"
+                                    max="99.99"
+                                    step="0.01"
+                                    value="{% if milestones|length > 1 %}{{ milestones.1.percentage }}{% else %}40{% endif %}"
+                                    required
+                                >
+
+                                <div class="quote-help">
+                                    At the development milestone.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <div class="quote-milestone-card">
+
+                                <div class="quote-milestone-top">
+                                    <span class="quote-milestone-name">
+                                        Final Payment
+                                    </span>
+
+                                    <i class="fa fa-flag-checkered quote-milestone-icon"></i>
+                                </div>
+
+                                <input
+                                    type="number"
+                                    name="final_percentage"
+                                    id="finalPercentage"
+                                    class="quote-input percentage-input"
+                                    min="0.01"
+                                    max="99.99"
+                                    step="0.01"
+                                    value="{% if milestones|length > 2 %}{{ milestones.2.percentage }}{% else %}30{% endif %}"
+                                    required
+                                >
+
+                                <div class="quote-help">
+                                    Before final project handover.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="quote-summary">
+
+                        <div>
+                            <div class="quote-summary-label">
+                                Total Payment Allocation
+                            </div>
+
+                            <div class="quote-summary-caption">
+                                Combined milestone percentages
+                            </div>
+
+                            <div class="quote-percentage-message"
+                                 id="percentageMessage">
+                                Checking allocation...
+                            </div>
+                        </div>
+
+                        <div class="quote-summary-value"
+                             id="percentageTotal">
+                            100.00%
+                        </div>
+
                     </div>
 
                 </div>
 
-                <div class="col-md-4">
 
-                    <label class="quote-label">
-                        Final Payment (%)
-                    </label>
+                <!-- PAYMENT TERMS -->
 
-                    <input
-                        type="number"
-                        name="final_percentage"
-                        class="quote-input"
-                        min="0.01"
-                        max="99.99"
-                        step="0.01"
-                        value="30"
-                        required
-                    >
-
-                    <div class="quote-help">
-                        Paid before final project release.
-                    </div>
-
-                </div>
-
-                <div class="col-12">
+                <div class="quote-form-group">
 
                     <label class="quote-label">
                         Payment Terms and Conditions
@@ -291,28 +972,84 @@ Project Quotation
                     <textarea
                         name="payment_terms"
                         class="quote-input"
-                        rows="5"
-                        placeholder="Enter payment terms, conditions, and important details..."
+                        rows="3"
+                        placeholder="Enter payment conditions, delivery expectations and other details..."
                     >{% if commercial %}{{ commercial.payment_terms }}{% endif %}</textarea>
 
                 </div>
 
-            </div>
 
-            <button type="submit" class="quote-btn">
-                Send Quotation to Customer
-            </button>
+                <!-- ACTIONS -->
 
-        </form>
+                <div class="quote-actions">
+
+                    {% if commercial %}
+
+                    <button type="button"
+                            class="quote-cancel"
+                            id="cancelQuotationEdit">
+                        Cancel Editing
+                    </button>
+
+                    {% else %}
+
+                    <a href="{% url 'projects:owner-projects-hub' %}"
+                       class="quote-cancel">
+                        Cancel
+                    </a>
+
+                    {% endif %}
+
+
+                    <button type="submit"
+                            class="quote-btn"
+                            id="submitQuotation">
+
+                        <i class="fa fa-paper-plane"></i>
+
+                        {% if commercial %}
+                            Update Quotation
+                        {% else %}
+                            Send Quotation
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
 
     </div>
 
+
+    <!-- PAYMENT SCHEDULE -->
 
     {% if milestones %}
 
     <div class="quote-panel">
 
-        <h5>Existing Payment Schedule</h5>
+        <div class="quote-panel-header">
+
+            <div class="quote-heading-group">
+
+                <div class="quote-section-number">03</div>
+
+                <div>
+                    <h5 class="quote-panel-title">Payment Schedule</h5>
+
+                    <div class="quote-panel-subtitle">
+                        Existing milestone payment status
+                    </div>
+                </div>
+
+            </div>
+
+            <i class="fa fa-calendar-check quote-panel-icon"></i>
+
+        </div>
+
 
         <div class="quote-table-wrap">
 
@@ -332,13 +1069,27 @@ Project Quotation
                     {% for milestone in milestones %}
 
                     <tr>
-                        <td>{{ milestone.title }}</td>
 
-                        <td>{{ milestone.percentage }}%</td>
+                        <td>
+                            <span class="quote-stage">
+                                {{ milestone.title }}
+                            </span>
+                        </td>
 
-                        <td>₹{{ milestone.amount }}</td>
+                        <td>
+                            {{ milestone.percentage }}%
+                        </td>
 
-                        <td>{{ milestone.get_status_display }}</td>
+                        <td>
+                            <strong>₹{{ milestone.amount }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="quote-payment-status">
+                                {{ milestone.get_status_display }}
+                            </span>
+                        </td>
+
                     </tr>
 
                     {% endfor %}
@@ -354,5 +1105,163 @@ Project Quotation
     {% endif %}
 
 </div>
+
+
+<!-- QUOTATION EDITING AND VALIDATION -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const quotationForm = document.getElementById("quotationForm");
+    const quotationEditor = document.getElementById("quotationEditor");
+
+    const savedQuotation = document.getElementById("savedQuotation");
+    const editButton = document.getElementById("editQuotation");
+    const cancelEditButton = document.getElementById("cancelQuotationEdit");
+
+    const percentageInputs = document.querySelectorAll(".percentage-input");
+
+    const percentageTotal = document.getElementById("percentageTotal");
+    const percentageMessage = document.getElementById("percentageMessage");
+
+    const submitButton = document.getElementById("submitQuotation");
+    const totalAmount = document.getElementById("totalAmount");
+
+
+    // OPEN EDIT MODE
+
+    if (editButton) {
+
+        editButton.addEventListener("click", function () {
+
+            savedQuotation.classList.add("quote-hidden");
+            quotationEditor.classList.remove("quote-hidden");
+
+            quotationEditor.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        });
+
+    }
+
+
+    // CANCEL EDIT MODE
+
+    if (cancelEditButton) {
+
+        cancelEditButton.addEventListener("click", function () {
+
+            quotationEditor.classList.add("quote-hidden");
+            savedQuotation.classList.remove("quote-hidden");
+
+        });
+
+    }
+
+
+    // PERCENTAGE VALIDATION
+
+    function calculatePercentage() {
+
+        let total = 0;
+        let validInputs = true;
+
+        percentageInputs.forEach(function (input) {
+
+            const value = input.value.trim();
+            const number = parseFloat(value);
+
+            if (
+                value === "" ||
+                !Number.isFinite(number) ||
+                number <= 0 ||
+                number >= 100
+            ) {
+                validInputs = false;
+            }
+
+            total += Number.isFinite(number) ? number : 0;
+
+        });
+
+
+        total = Math.round(total * 100) / 100;
+
+        percentageTotal.textContent = total.toFixed(2) + "%";
+
+        const isValid = validInputs && total === 100;
+
+        if (isValid) {
+
+            percentageMessage.textContent =
+                "Payment allocation is valid.";
+
+            percentageMessage.className =
+                "quote-percentage-message valid";
+
+            submitButton.disabled = false;
+
+        } else {
+
+            percentageMessage.textContent =
+                "All three percentages must total exactly 100%.";
+
+            percentageMessage.className =
+                "quote-percentage-message invalid";
+
+            submitButton.disabled = true;
+
+        }
+
+        return isValid;
+
+    }
+
+
+    percentageInputs.forEach(function (input) {
+
+        input.addEventListener("input", calculatePercentage);
+
+    });
+
+
+    // FORM SUBMISSION VALIDATION
+
+    quotationForm.addEventListener("submit", function (event) {
+
+        if (!calculatePercentage()) {
+
+            event.preventDefault();
+
+            alert("Payment percentages must add up to exactly 100%.");
+
+            return;
+
+        }
+
+
+        const amount = parseFloat(totalAmount.value);
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+
+            event.preventDefault();
+
+            alert("Please enter a valid project quotation amount.");
+
+            totalAmount.focus();
+
+            return;
+
+        }
+
+    });
+
+
+    calculatePercentage();
+
+});
+</script>
 
 {% endblock %}

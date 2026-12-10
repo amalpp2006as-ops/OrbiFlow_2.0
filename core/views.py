@@ -69,14 +69,82 @@ def _resolve_manager_department(user):
     ).first()
 
 
+@login_required
 def owner_dashboard(request):
-    if not request.user.is_authenticated:
-        return redirect('login-page')
 
     if request.user.role != 'BUSINESS_OWNER':
         return redirect('dashboard-redirect')
 
-    return render(request, 'core/dashboards/owner_dashboard.html')
+    user = request.user
+    company = user.company
+
+    User = get_user_model()
+
+    # Default values
+    total_departments = 0
+    total_managers = 0
+    total_employees = 0
+    active_projects = 0
+    pending_tasks = 0
+    recent_departments = []
+
+    if company:
+
+        # Department count
+        departments = Department.objects.filter(
+            company=company,
+            is_active=True
+        )
+
+        total_departments = departments.count()
+
+        # Recent departments
+        recent_departments = departments.order_by('-id')[:5]
+
+        # Manager count
+        total_managers = User.objects.filter(
+            company=company,
+            role='MANAGER',
+            is_active=True
+        ).count()
+
+        # Employee count
+        total_employees = User.objects.filter(
+            company=company,
+            role='EMPLOYEE',
+            is_active=True
+        ).count()
+
+        # Active projects
+        active_projects = Project.objects.filter(
+            company=company,
+            status__in=[
+                'NOT_STARTED',
+                'IN_PROGRESS',
+                'ON_HOLD'
+            ]
+        ).count()
+
+        # Pending tasks
+        pending_tasks = Task.objects.filter(
+            company=company,
+            status='TODO'
+        ).count()
+
+    context = {
+        'total_departments': total_departments,
+        'total_managers': total_managers,
+        'total_employees': total_employees,
+        'active_projects': active_projects,
+        'pending_tasks': pending_tasks,
+        'recent_departments': recent_departments,
+    }
+
+    return render(
+        request,
+        'core/dashboards/owner_dashboard.html',
+        context
+    )
 
 
 @login_required
@@ -267,14 +335,46 @@ def employee_dashboard(request):
     )
 
 
+@login_required
 def customer_dashboard(request):
-    if not request.user.is_authenticated:
-        return redirect('login-page')
 
     if request.user.role != 'CUSTOMER':
         return redirect('dashboard-redirect')
 
-    return render(request, 'core/dashboards/customer_dashboard.html')
+    user = request.user
+
+    # Get projects belonging to the logged-in customer
+    customer_projects = Project.objects.filter(
+        customer=user
+    )
+
+    # Project statistics
+    total_projects = customer_projects.count()
+
+    ongoing_projects = customer_projects.filter(
+        status__in=[
+            'NOT_STARTED',
+            'IN_PROGRESS',
+            'ON_HOLD'
+        ]
+    ).count()
+
+    completed_projects = customer_projects.filter(
+        status='COMPLETED'
+    ).count()
+
+    context = {
+        'total_projects': total_projects,
+        'ongoing_projects': ongoing_projects,
+        'completed_projects': completed_projects,
+        'new_updates': 0,
+    }
+
+    return render(
+        request,
+        'core/dashboards/customer_dashboard.html',
+        context
+    )
 
 
 def profile_page(request):

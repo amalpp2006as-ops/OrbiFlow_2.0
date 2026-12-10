@@ -5,10 +5,6 @@
 {% block customer_content %}
 
 <style>
-/* =========================================
-   CUSTOMER PROJECTS PAGE
-========================================= */
-
 .customer-projects-page {
     width: 100%;
     max-width: 100%;
@@ -19,10 +15,6 @@
 .customer-projects-page * {
     box-sizing: border-box;
 }
-
-/* =========================================
-   PAGE HEADER
-========================================= */
 
 .projects-header {
     margin-bottom: 28px;
@@ -42,10 +34,6 @@
     margin: 0;
 }
 
-/* =========================================
-   SECTION
-========================================= */
-
 .projects-section {
     margin-bottom: 35px;
     min-width: 0;
@@ -57,10 +45,6 @@
     font-weight: 700;
     margin-bottom: 18px;
 }
-
-/* =========================================
-   PROJECT CARDS
-========================================= */
 
 .project-card,
 .request-card {
@@ -94,10 +78,6 @@
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
-
-/* =========================================
-   STATUS BADGES
-========================================= */
 
 .status-badge {
     display: inline-block;
@@ -144,10 +124,6 @@
     color: #6D28D9;
 }
 
-/* =========================================
-   PROJECT DESCRIPTION
-========================================= */
-
 .card-description {
     color: #64748B;
     font-size: 13px;
@@ -155,10 +131,6 @@
     margin: 18px 0;
     overflow-wrap: anywhere;
 }
-
-/* =========================================
-   PROJECT DETAILS
-========================================= */
 
 .project-details {
     display: grid;
@@ -187,10 +159,6 @@
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
-
-/* =========================================
-   TASK PROGRESS
-========================================= */
 
 .progress-area {
     margin-top: 22px;
@@ -221,10 +189,6 @@
     background: #2563EB;
     border-radius: 20px;
 }
-
-/* =========================================
-   TIMELINE
-========================================= */
 
 .request-timeline {
     margin-top: 20px;
@@ -266,10 +230,6 @@
     margin-top: 4px;
 }
 
-/* =========================================
-   REVIEW NOTE
-========================================= */
-
 .request-review-note {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
@@ -282,10 +242,6 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
-
-/* =========================================
-   EMPTY STATE
-========================================= */
 
 .empty-state {
     width: 100%;
@@ -308,10 +264,6 @@
     line-height: 1.6;
     margin: 8px 0 0;
 }
-
-/* =========================================
-   BUTTONS
-========================================= */
 
 .new-request-btn {
     display: inline-block;
@@ -340,10 +292,6 @@
     outline: 3px solid rgba(37, 99, 235, 0.3);
     outline-offset: 3px;
 }
-
-/* =========================================
-   ACTIVE PROJECT TWO-COLUMN LAYOUT
-========================================= */
 
 .project-main-grid {
     display: grid;
@@ -374,8 +322,6 @@
     margin-top: 24px;
 }
 
-/* Prevent payment forms from overflowing */
-
 .project-payment-column form {
     max-width: 100%;
 }
@@ -388,12 +334,7 @@
     max-width: 100%;
 }
 
-/* =========================================
-   LARGE LAPTOPS AND DESKTOPS
-========================================= */
-
 @media (min-width: 1200px) {
-
     .projects-header h3 {
         font-size: 30px;
     }
@@ -402,15 +343,9 @@
     .request-card {
         padding: 26px;
     }
-
 }
 
-/* =========================================
-   TABLETS AND SMALL LAPTOPS
-========================================= */
-
 @media (max-width: 991px) {
-
     .project-main-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 22px;
@@ -419,15 +354,9 @@
     .project-payment-panel {
         padding: 18px;
     }
-
 }
 
-/* =========================================
-   MOBILE DEVICES
-========================================= */
-
 @media (max-width: 767px) {
-
     .projects-header {
         margin-bottom: 24px;
     }
@@ -480,15 +409,9 @@
     .request-review-note {
         font-size: 12px;
     }
-
 }
 
-/* =========================================
-   SMALL MOBILE DEVICES
-========================================= */
-
 @media (max-width: 480px) {
-
     .projects-header h3 {
         font-size: 22px;
     }
@@ -537,15 +460,9 @@
     .empty-state {
         padding: 28px 15px;
     }
-
 }
 
-/* =========================================
-   VERY SMALL SCREENS
-========================================= */
-
 @media (max-width: 360px) {
-
     .project-details {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -562,7 +479,6 @@
     .project-main-grid {
         gap: 16px;
     }
-
 }
 </style>
 
@@ -639,12 +555,10 @@
                     </div>
 
                     {% if item.review_note %}
-
                     <div class="request-review-note">
                         <strong>Company Response:</strong><br>
                         {{ item.review_note }}
                     </div>
-
                     {% endif %}
 
                     <div class="request-timeline">
@@ -682,10 +596,8 @@
             {% empty %}
 
             <div class="col-12">
-
                 <div class="empty-state">
                     <h5>No project requests yet</h5>
-
                     <p>Submit a service request to get started with OrbiFlow.</p>
 
                     <a href="{% url 'projects:customer-request-project' %}"
@@ -693,7 +605,6 @@
                         Request a Service
                     </a>
                 </div>
-
             </div>
 
             {% endfor %}
@@ -702,7 +613,7 @@
 
     </section>
 
-    <!-- OFFICIAL PROJECTS -->
+    <!-- ACTIVE PROJECTS -->
 
     <section class="projects-section">
 
@@ -748,7 +659,7 @@
 
                     <div class="project-main-grid">
 
-                        <!-- LEFT COLUMN: PROJECT INFORMATION -->
+                        <!-- LEFT COLUMN -->
 
                         <div class="project-info-column">
 
@@ -788,7 +699,6 @@
                             <div class="progress-area">
 
                                 <div class="progress-heading">
-
                                     <strong>Task Progress</strong>
 
                                     {% if project.total_tasks %}
@@ -796,15 +706,12 @@
                                     {% else %}
                                         <span>0%</span>
                                     {% endif %}
-
                                 </div>
 
                                 <div class="progress-track">
-
                                     <div class="progress-fill"
                                          style="width: {% if project.total_tasks %}{% widthratio project.completed_tasks project.total_tasks 100 %}{% else %}0{% endif %}%;">
                                     </div>
-
                                 </div>
 
                                 <div class="card-subtitle mt-2">
@@ -824,7 +731,6 @@
                                 {% for activity in project.project_request.activities.all|slice:":3" %}
 
                                 <div class="timeline-item">
-
                                     <strong>{{ activity.action|title }}</strong>
 
                                     <div class="card-subtitle">
@@ -834,7 +740,6 @@
                                     <small>
                                         {{ activity.created_at|date:"d M Y, h:i A" }}
                                     </small>
-
                                 </div>
 
                                 {% empty %}
@@ -861,6 +766,8 @@
 
                                 <h6>Project Quotation & Payments</h6>
 
+                                <!-- QUOTATION DETAILS -->
+
                                 <div class="project-details mb-3">
 
                                     <div class="detail-item">
@@ -886,39 +793,13 @@
 
                                 {% endif %}
 
-                                <!-- PAYMENT SCHEDULE -->
-
-                                <h6 class="mt-3">Payment Schedule</h6>
-                                {% if project.commercial.quote_status != 'ACCEPTED' %}
-                                
-                                {% for payment in project.payment_milestones.all %}
-
-                                <div class="request-review-note mb-2">
-
-                                    <div class="d-flex justify-content-between flex-wrap gap-2">
-                                        <strong>{{ payment.title }}</strong>
-                                        <strong>₹{{ payment.amount }}</strong>
-                                    </div>
-
-                                    <div class="card-subtitle mt-2">
-                                        {{ payment.percentage }}% · {{ payment.get_status_display }}
-                                    </div>
-
-                                </div>
-
-                                {% empty %}
-
-                                <div class="request-review-note">
-                                    No payment milestones have been created yet.
-                                </div>
-
-                                {% endfor %}
-                                
-                                {% endif %}
-
-                                <!-- QUOTATION ACTIONS -->
+                                <!-- QUOTATION SENT -->
 
                                 {% if project.commercial.quote_status == 'SENT' %}
+
+                                <div class="request-review-note mt-3">
+                                    Please review and accept the quotation to proceed with payments.
+                                </div>
 
                                 <div class="d-flex flex-wrap gap-2 mt-3">
 
@@ -944,9 +825,11 @@
 
                                 </div>
 
-                                <!-- ACCEPTED QUOTATION: PAYMENT ACTIONS -->
+                                <!-- QUOTATION ACCEPTED -->
 
                                 {% elif project.commercial.quote_status == 'ACCEPTED' %}
+
+                                <h6 class="mt-3">Payment Schedule</h6>
 
                                 {% for payment in project.payment_milestones.all %}
 
@@ -958,17 +841,34 @@
                                     </div>
 
                                     <div class="card-subtitle mt-2">
-                                        {{ payment.percentage }}% · {{ payment.get_status_display }}
+                                        {{ payment.percentage }}% ·
+                                        {{ payment.get_status_display }}
                                     </div>
 
-                                    {% if payment.status == 'REQUESTED' or payment.status == 'REJECTED' %}
+                                    {% if payment.status == 'PAID' or payment.status == 'VERIFIED' %}
+
+                                    <div class="mt-2" style="color:#15803D;font-weight:700;">
+                                        ✓ Payment completed
+                                    </div>
+
+                                    {% elif payment.status == 'REQUESTED' %}
 
                                         {% if payment.stage != 'FINAL' or project.status == 'COMPLETED' %}
 
-                                        <a href="{% url 'projects:customer-submit-payment' project.id payment.id %}"
-                                           class="new-request-btn">
-                                            Pay {{ payment.title }}
-                                        </a>
+                                        <button
+                                            type="button"
+                                            class="new-request-btn razorpay-pay-btn"
+                                            data-order-url="{% url 'projects:create-razorpay-order' project.id payment.id %}"
+                                            data-payment-title="{{ payment.title|escape }}"
+                                        >
+                                            Pay Now
+                                        </button>
+
+                                        {% else %}
+
+                                        <div class="card-subtitle mt-2">
+                                            Final payment will be available after project completion.
+                                        </div>
 
                                         {% endif %}
 
@@ -978,26 +878,10 @@
                                         Waiting for the Business Owner to send the payment request.
                                     </div>
 
-                                    {% elif payment.status == 'SUBMITTED' %}
+                                    {% else %}
 
                                     <div class="card-subtitle mt-2">
-                                        Payment submitted successfully. Waiting for verification.
-                                    </div>
-
-                                    {% elif payment.status == 'VERIFIED' %}
-
-                                    <div class="card-subtitle mt-2">
-                                        Payment verified successfully.
-                                    </div>
-
-                                    {% endif %}
-
-                                    {% if payment.status == 'REJECTED' %}
-
-                                    <div class="mt-2">
-                                        Payment rejected: {{ payment.owner_note }}
-                                        <br>
-                                        Please submit the payment again.
+                                        Payment is not currently available.
                                     </div>
 
                                     {% endif %}
@@ -1013,15 +897,21 @@
                                 {% endfor %}
 
                                 <div class="request-review-note">
-                                    Payment requests and verification are managed by the Business Owner.
+                                    Payments are processed securely through Razorpay.
                                 </div>
 
-                                <!-- DECLINED QUOTATION -->
+                                <!-- QUOTATION DECLINED -->
 
                                 {% elif project.commercial.quote_status == 'DECLINED' %}
 
-                                <div class="request-review-note">
+                                <div class="request-review-note mt-3">
                                     This quotation was declined. Please contact the company for further discussion.
+                                </div>
+
+                                {% else %}
+
+                                <div class="request-review-note mt-3">
+                                    The quotation is being prepared.
                                 </div>
 
                                 {% endif %}
@@ -1041,12 +931,10 @@
             {% empty %}
 
             <div class="col-12">
-
                 <div class="empty-state">
                     <h5>No active projects yet</h5>
                     <p>Your approved projects will appear here.</p>
                 </div>
-
             </div>
 
             {% endfor %}
@@ -1056,5 +944,171 @@
     </section>
 
 </div>
+
+<!-- RAZORPAY CHECKOUT -->
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const payButtons = document.querySelectorAll(".razorpay-pay-btn");
+
+    function getCookie(name) {
+        let cookieValue = null;
+
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+
+                if (cookie.startsWith(name + "=")) {
+                    cookieValue = decodeURIComponent(
+                        cookie.substring(name.length + 1)
+                    );
+                    break;
+                }
+            }
+        }
+
+        return cookieValue;
+    }
+
+    const csrfToken = getCookie("csrftoken");
+
+    payButtons.forEach(button => {
+
+        button.addEventListener("click", async function () {
+
+            const orderUrl = button.dataset.orderUrl;
+            const originalText = button.textContent.trim();
+
+            button.disabled = true;
+            button.textContent = "Processing...";
+
+            try {
+
+                // CREATE RAZORPAY ORDER
+
+                const orderResponse = await fetch(orderUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken,
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                const orderData = await orderResponse.json();
+
+                if (!orderResponse.ok || !orderData.success) {
+                    throw new Error(
+                        orderData.message ||
+                        "Unable to create payment order."
+                    );
+                }
+
+                // OPEN RAZORPAY CHECKOUT
+
+                const options = {
+                    key: orderData.key,
+                    amount: orderData.amount,
+                    currency: orderData.currency,
+                    name: "OrbiFlow",
+                    description: button.dataset.paymentTitle,
+                    order_id: orderData.order_id,
+
+                    prefill: {
+                        name: orderData.customer_name,
+                        email: orderData.customer_email
+                    },
+
+                    theme: {
+                        color: "#1D4ED8"
+                    },
+
+                    // VERIFY PAYMENT
+
+                    handler: async function (response) {
+
+                        try {
+
+                            const verifyResponse = await fetch(
+                                "{% url 'projects:verify-razorpay-payment' %}",
+                                {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                        "X-CSRFToken": csrfToken
+                                    },
+                                    body: JSON.stringify({
+                                        razorpay_order_id: response.razorpay_order_id,
+                                        razorpay_payment_id: response.razorpay_payment_id,
+                                        razorpay_signature: response.razorpay_signature
+                                    })
+                                }
+                            );
+
+                            const verifyData = await verifyResponse.json();
+
+                            if (!verifyResponse.ok || !verifyData.success) {
+                                throw new Error(
+                                    verifyData.message ||
+                                    "Payment verification failed."
+                                );
+                            }
+
+                            alert("Payment completed successfully!");
+                            window.location.reload();
+
+                        } catch (error) {
+
+                            alert(
+                                error.message ||
+                                "Payment verification could not be completed. Please refresh the page or contact support."
+                            );
+
+                            button.disabled = false;
+                            button.textContent = originalText;
+                        }
+                    },
+
+                    modal: {
+                        ondismiss: function () {
+                            button.disabled = false;
+                            button.textContent = originalText;
+                        }
+                    }
+                };
+
+                const razorpayCheckout = new Razorpay(options);
+
+                razorpayCheckout.on("payment.failed", function (response) {
+
+                    alert(
+                        response.error.description ||
+                        "Payment failed. Please try again."
+                    );
+
+                    button.disabled = false;
+                    button.textContent = originalText;
+                });
+
+                razorpayCheckout.open();
+
+            } catch (error) {
+
+                alert(
+                    error.message ||
+                    "Something went wrong."
+                );
+
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+    });
+});
+</script>
 
 {% endblock %}

@@ -1,113 +1,194 @@
 <div class="notification-wrapper" id="notificationWrapper">
 
+    <!-- Notification Bell -->
     <button type="button"
             class="notification-bell"
             id="notificationBell"
             aria-label="Notifications"
-            aria-expanded="false">
+            aria-expanded="false"
+            aria-controls="notificationPanel">
 
-        <span class="notification-bell-icon">&#128276;</span>
+        <svg class="notification-bell-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M10 21h4"></path>
+
+        </svg>
+
         <span class="notification-total" id="notificationTotal">0</span>
 
     </button>
 
-    <div class="notification-panel" id="notificationPanel" hidden>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel"
+         id="notificationPanel"
+         hidden>
 
         <!-- Header -->
         <div class="notification-panel-header">
 
-            <div>
-                <h6>Notifications</h6>
-                <small id="notificationSummary">Stay updated</small>
+            <div class="notification-header-info">
+
+                <div class="notification-header-title">
+                    <h6>Notifications</h6>
+                    <span class="notification-live-indicator"></span>
+                </div>
+
+                <small id="notificationSummary">
+                    Stay updated with OrbiFlow
+                </small>
+
             </div>
 
-            <div class="notification-menu-wrap">
 
-                <button type="button"
-                        id="notificationMenuButton"
-                        class="notification-menu-button"
-                        aria-label="More options">
-                    &#8942;
-                </button>
+            <div class="notification-header-actions">
 
-                <div id="notificationMenu"
-                     class="notification-menu"
-                     hidden>
+                <div class="notification-menu-wrap">
 
-                    <button type="button" id="notificationClearAll">
-                        Clear all notifications
+                    <button type="button"
+                            id="notificationMenuButton"
+                            class="notification-menu-button"
+                            aria-label="Notification options"
+                            aria-expanded="false">
+
+                        <span>⋮</span>
+
                     </button>
 
-                    {% if request.user.role == 'BUSINESS_OWNER' %}
-                    <button type="button" id="notificationSendOpen">
-                        Send notification
-                    </button>
-                    {% endif %}
+
+                    <div id="notificationMenu"
+                         class="notification-menu"
+                         hidden>
+
+                        <button type="button"
+                                id="notificationClearAll">
+
+                            Clear all notifications
+
+                        </button>
+
+                        {% if request.user.role == 'BUSINESS_OWNER' %}
+
+                        <button type="button"
+                                id="notificationSendOpen">
+
+                            Send notification
+
+                        </button>
+
+                        {% endif %}
+
+                    </div>
 
                 </div>
+
+
+                <button type="button"
+                        id="notificationClose"
+                        class="notification-close"
+                        aria-label="Close notifications">
+
+                    &times;
+
+                </button>
+
             </div>
 
-            <button type="button"
-                    id="notificationClose"
-                    aria-label="Close notifications">
-                &times;
-            </button>
-
         </div>
 
-        <!-- Priority counters -->
+
+        <!-- Priority Summary -->
         <div class="notification-priority-counts">
 
-            <span class="priority-count urgent">
-                <i></i>
+            <div class="priority-count urgent">
+                <span class="priority-indicator"></span>
+                <span>Urgent</span>
                 <b id="urgentCount">0</b>
-            </span>
+            </div>
 
-            <span class="priority-count important">
-                <i></i>
+            <div class="priority-count important">
+                <span class="priority-indicator"></span>
+                <span>Important</span>
                 <b id="importantCount">0</b>
-            </span>
+            </div>
 
-            <span class="priority-count general">
-                <i></i>
+            <div class="priority-count general">
+                <span class="priority-indicator"></span>
+                <span>General</span>
                 <b id="generalCount">0</b>
-            </span>
+            </div>
 
         </div>
 
-        <!-- Broadcast form -->
+
+        <!-- Owner Broadcast Form -->
         {% if request.user.role == 'BUSINESS_OWNER' %}
 
         <div id="notificationSendForm"
              class="notification-send-form"
              hidden>
 
-            <h6>Send Notification</h6>
+            <div class="notification-form-heading">
+
+                <div>
+                    <h6>Send Notification</h6>
+                    <small>Broadcast an update to your company.</small>
+                </div>
+
+            </div>
+
 
             <form id="notificationBroadcastForm">
 
+                <label for="notificationTitle">Title</label>
+
                 <input type="text"
+                       id="notificationTitle"
                        name="title"
-                       placeholder="Notification title"
+                       placeholder="Enter notification title"
                        maxlength="150"
                        required>
 
-                <textarea name="message"
+
+                <label for="notificationMessage">Message</label>
+
+                <textarea id="notificationMessage"
+                          name="message"
                           placeholder="Write your notification..."
                           required></textarea>
 
-                <select name="priority">
+
+                <label for="notificationPriority">Priority</label>
+
+                <select id="notificationPriority"
+                        name="priority">
+
                     <option value="GENERAL">General</option>
                     <option value="IMPORTANT">Important</option>
                     <option value="URGENT">Urgent</option>
+
                 </select>
+
 
                 <div class="notification-send-actions">
 
-                    <button type="submit">Send</button>
+                    <button type="submit">
+                        Send Notification
+                    </button>
 
-                    <button type="button" id="notificationSendCancel">
+                    <button type="button"
+                            id="notificationSendCancel">
+
                         Cancel
+
                     </button>
 
                 </div>
@@ -120,22 +201,56 @@
 
         {% endif %}
 
-        <!-- Notification list -->
-        <div class="notification-list" id="notificationList">
 
-            <div class="notification-empty">
-                Loading notifications...
+        <!-- Notification List -->
+        <div class="notification-list-wrapper">
+
+            <div class="notification-list-heading">
+
+                <span>Recent activity</span>
+
+                <span class="notification-list-label">
+                    Latest updates
+                </span>
+
+            </div>
+
+
+            <div class="notification-list"
+                 id="notificationList">
+
+                <div class="notification-empty">
+
+                    <span class="notification-empty-icon">♧</span>
+
+                    <strong>Loading notifications...</strong>
+
+                    <small>Your latest updates will appear here.</small>
+
+                </div>
+
             </div>
 
         </div>
 
+
         <!-- Footer -->
         <div class="notification-panel-footer">
 
-            <label>
-                <input type="checkbox" id="notificationSoundToggle">
-                Notification sound
+            <label class="notification-sound-control">
+
+                <input type="checkbox"
+                       id="notificationSoundToggle">
+
+                <span class="notification-sound-text">
+                    Notification sound
+                </span>
+
             </label>
+
+            <span class="notification-footer-brand">
+                ORBIFLOW
+            </span>
 
         </div>
 
